@@ -58,7 +58,7 @@ const sidebarOpen = ref(false)
 const isRTL = computed(() => locale.value === 'ar')
 
 const titleKeys = {
-  dashboard: 'pages.dashboard', products: 'pages.products', categories: 'pages.categories', clients: 'pages.clients',
+  dashboard: 'pages.dashboard', 'sales-journal': 'pages.salesJournal', backup: 'pages.backup', products: 'pages.products', categories: 'pages.categories', clients: 'pages.clients',
   reports: 'pages.reports', team: 'pages.team', organizations: 'organizations.title', profile: 'profile.title', 'invoice-new': 'pages.newInvoice', invoices: 'pages.invoices', 'invoice-detail': 'pages.detail'
 }
 const pageTitle = computed(() => t(titleKeys[route.name] || ''))

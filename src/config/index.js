@@ -33,8 +33,12 @@ export const STORAGE_KEYS = {
   theme: 'pharmaopt-theme',
   session: 'pharmaopt_session',
   localDb: 'pharmaopt_db',
-  localAuth: 'pharmaopt_auth'
+  localAuth: 'pharmaopt_auth',
+  lastBackup: 'pharmaopt-last-backup'
 }
+
+/** Rappel de sauvegarde sur le tableau de bord au-delà de ce nombre de jours. */
+export const BACKUP_REMINDER_DAYS = 7
 
 /** Anciennes clés School Store, lues une fois pour reprendre les préférences existantes. */
 export const LEGACY_STORAGE_KEYS = {

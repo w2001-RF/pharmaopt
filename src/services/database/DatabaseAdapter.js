@@ -47,6 +47,33 @@ export class DatabaseAdapter {
   // Ajouter dans la classe abstraite :
   async rpc(_fnName, _params = {}) { throw this._e('rpc') }
 
+  // ============== TRANSACTIONS ==============
+  /**
+   * Applique plusieurs écritures. Les adapters locaux (SQLite, local) les rendent
+   * atomiques ; l'implémentation par défaut est séquentielle (non atomique) et doit
+   * être surchargée dès que le moteur le permet.
+   * @param {Array<{ type: 'create'|'update', resource: string, id?: string, data: object }>} operations
+   * @returns {Promise<object[]>} les enregistrements créés ou mis à jour, dans l'ordre
+   */
+  async transaction(operations) {
+    const results = []
+    for (const op of operations) {
+      if (op.type === 'create') results.push(await this.create(op.resource, op.data))
+      else if (op.type === 'update') results.push(await this.update(op.resource, op.id, op.data))
+      else throw new Error(`Opération de transaction inconnue : ${op.type}`)
+    }
+    return results
+  }
+
+  // ============== SAUVEGARDE ==============
+  /** null si l'adapter ne gère pas la sauvegarde locale, sinon { format, extension, mime }. */
+  get backupFormat() { return null }
+  async exportBackup() { throw this._e('exportBackup') }
+  async validateBackup(_bytes) { throw this._e('validateBackup') }
+  async restoreBackup(_bytes) { throw this._e('restoreBackup') }
+  async listSnapshots() { return [] }
+  async readSnapshot(_name) { throw this._e('readSnapshot') }
+
   _e(method) {
     return new Error(`DatabaseAdapter: méthode "${method}" non implémentée`)
   }
