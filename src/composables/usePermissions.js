@@ -46,6 +46,19 @@ export const CAPABILITIES = {
   'user.view':        ['manager'],
   'user.manage':     ['manager'],
 
+  // Journal des ventes (PharmaOpt)
+  'sales.view':       ['agent', 'manager'],
+  'sales.create':     ['agent', 'manager'],
+  'sales.correct':    ['manager'],
+  'sales.cancel':     ['manager'],
+  'sales.import':     ['manager'],
+  'sales.export':     ['manager'],
+  'sales.history':    ['manager'],
+
+  // Sauvegarde / restauration
+  'backup.export':    ['manager'],
+  'backup.restore':   ['manager'],
+
   // Rapports / Dashboard
   'dashboard.viewRevenue': ['manager'],
   'dashboard.viewStats':   ['agent', 'manager']

@@ -179,6 +179,63 @@ export class LocalAdapter extends DatabaseAdapter {
 
   async rpc() { throw new Error('RPC non supporté en mode local') }
 
+  /** Écritures tout-ou-rien : appliquées sur une copie, écrites en une seule fois. */
+  async transaction(operations) {
+    const db = this._read()
+    const now = new Date().toISOString()
+    const results = []
+    for (const op of operations) {
+      const rows = db[op.resource] || []
+      if (op.type === 'create') {
+        const record = { id: this._uid(), created_at: now, ...op.data }
+        db[op.resource] = [...rows, record]
+        results.push(record)
+      } else if (op.type === 'update') {
+        const idx = rows.findIndex(r => r.id === op.id)
+        if (idx === -1) throw new Error(`${op.resource} ${op.id} introuvable`)
+        rows[idx] = { ...rows[idx], ...op.data, updated_at: now }
+        results.push(rows[idx])
+      } else {
+        throw new Error(`Opération de transaction inconnue : ${op.type}`)
+      }
+    }
+    this._write(db)
+    return results
+  }
+
+  // ============ Sauvegarde (JSON) ============
+  get backupFormat() {
+    return { format: 'json', extension: '.json', mime: 'application/json' }
+  }
+
+  /** Données métier uniquement : les identifiants locaux (mot de passe en clair) sont exclus. */
+  async exportBackup() {
+    const payload = { app: 'pharmaopt', format: 1, exported_at: new Date().toISOString(), data: this._read() }
+    return new TextEncoder().encode(JSON.stringify(payload))
+  }
+
+  async validateBackup(bytes) {
+    try {
+      const payload = JSON.parse(new TextDecoder().decode(bytes))
+      const data = payload?.data
+      if (payload?.app !== 'pharmaopt' || !data || typeof data !== 'object') return { ok: false, error: 'format' }
+      if (Object.values(data).some(rows => !Array.isArray(rows))) return { ok: false, error: 'format' }
+      const count = name => data[name]?.length || 0
+      return { ok: true, counts: { sales_entries: count('sales_entries'), products: count('products'), categories: count('categories'), profiles: count('profiles'), audit_log: count('audit_log') } }
+    } catch {
+      return { ok: false, error: 'not_json' }
+    }
+  }
+
+  async restoreBackup(bytes) {
+    const check = await this.validateBackup(bytes)
+    if (!check.ok) throw new Error(`Sauvegarde invalide (${check.error})`)
+    const safetyCopy = `${this.STORAGE_KEY}.avant-restauration`
+    localStorage.setItem(safetyCopy, localStorage.getItem(this.STORAGE_KEY) || '{}')
+    this._write(JSON.parse(new TextDecoder().decode(bytes)).data)
+    return { ...check, safetyCopy }
+  }
+
   // ============ Real-time (no-op en local) ============
   subscribe() { return null }
   unsubscribe() { return true }

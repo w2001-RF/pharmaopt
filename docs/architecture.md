@@ -115,3 +115,32 @@ La base locale passe de `school_store.db` à `pharmaopt.db`. Au démarrage, si
 **copié** (l'ancien fichier est conservé). Même principe pour les clés `localStorage`
 de l'adaptateur `local`, de la langue et du thème. Retour arrière : l'ancien fichier
 reste intact, il suffit de redéfinir `VITE_SQLITE_DB_NAME=school_store.db`.
+
+## 6. État d'avancement et limites connues (6 décembre 2026)
+
+Livré (branches locales, non poussées) :
+
+| Branche | Contenu |
+| --- | --- |
+| `feat/pharmaopt-foundation` | Phase 0 : audit, CI, tests propres, cette note, CONTRIBUTING |
+| `feat/pharmaopt-phase-1-rebranding` | Phase 1 : PharmaOpt, MAD « 12,50 DH », fr/ar, masquage facturation/POS/clients/rapports, reprise `school_store.db` |
+| `feat/pharmaopt-phase-2-sales-journal` | Phase 2 : journal des ventes, audit, import historique, export CSV/XLSX, sauvegarde/restauration |
+
+Correctif hérité : `_ensureSchema` lisait le nom de colonne à l'index 2 de
+`PRAGMA table_info` (c'est l'index 1). Le contrôle `password_hash` échouait toujours et
+le `try/catch` sautait **toutes** les migrations suivantes des bases School Store.
+
+Limites connues :
+
+- Le journal est chargé entièrement en mémoire et filtré côté client : adapté à quelques
+  dizaines de milliers de lignes ; à revoir (filtres SQL, pagination serveur) avant les
+  tests de charge pluriannuels (phase 8).
+- Les instantanés automatiques restent dans l'OPFS du même poste ; seul l'export manuel
+  protège contre la perte du poste ou l'effacement des données du navigateur.
+- Le composant `Pagination` hérité a des libellés codés en dur en français (affichés
+  aussi en arabe).
+- Supabase : la migration `20261206_sales_journal.sql` n'a pas été exécutée sur un projet
+  réel ; `SupabaseAdapter.transaction` est séquentiel (non atomique).
+- Les comptes de démonstration (`demo1234`) et le hachage local non cryptographique
+  doivent être remplacés avant un usage réel.
+- « Équipe » reste visible dans le menu mais nécessite Supabase (comportement hérité).

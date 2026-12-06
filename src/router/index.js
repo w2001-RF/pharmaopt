@@ -13,6 +13,8 @@ const router = createRouter({
       children: [
         { path: '', redirect: '/dashboard' },
         { path: 'dashboard', name: 'dashboard', component: () => import('../views/DashboardView.vue') },
+        { path: 'journal', name: 'sales-journal', component: () => import('../views/SalesJournalView.vue') },
+        { path: 'backup', name: 'backup', component: () => import('../views/BackupView.vue'), meta: { roles: ['manager'] } },
         { path: 'products', name: 'products', component: () => import('../views/ProductsView.vue'), meta: { roles: ['manager'] } },
         { path: 'categories', name: 'categories', component: () => import('../views/CategoriesView.vue'), meta: { roles: ['manager'] } },
         { path: 'clients', name: 'clients', component: () => import('../views/ClientsView.vue'), meta: { roles: ['manager'], legacySales: true } },

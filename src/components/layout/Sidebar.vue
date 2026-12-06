@@ -8,6 +8,9 @@
       <router-link to="/dashboard" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🏠</span> {{ $t('nav.dashboard') }}
       </router-link>
+      <router-link to="/journal" class="nav-item" @click="$emit('close')">
+        <span aria-hidden="true">✍️</span> {{ $t('nav.salesJournal') }}
+      </router-link>
       <router-link v-if="auth.isManager" to="/products" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">📦</span> {{ $t('nav.products') }}
       </router-link>
@@ -25,6 +28,9 @@
       </router-link>
       <router-link v-if="auth.isSuperAdmin" to="/organizations" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🏢</span> {{ $t('organizations.title') }}
+      </router-link>
+      <router-link v-if="auth.isManager" to="/backup" class="nav-item" @click="$emit('close')">
+        <span aria-hidden="true">💾</span> {{ $t('nav.backup') }}
       </router-link>
       <router-link to="/profile" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">👤</span> {{ $t('profile.title') }}
