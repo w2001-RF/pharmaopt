@@ -1,6 +1,8 @@
 import { createI18n } from 'vue-i18n'
+import { APP_CONFIG, STORAGE_KEYS, LEGACY_STORAGE_KEYS, readWithLegacy } from '../config/index.js'
+import { pharmaMessages } from './pharmaopt.js'
 
-const messages = {
+const baseMessages = {
   fr: {
     bulkImport: { chooseFile: 'Choisir un fichier', formats: 'Formats : CSV, JSON, Excel, SQL/Dump, Access (.mdb/.accdb)', paste: 'Collez ici un CSV ou un JSON', preview: 'Aperçu : {count} ligne(s)', importing: 'Importation...', importRows: 'Importer {count} ligne(s)' },
     language: 'Langue',
@@ -115,10 +117,25 @@ const messages = {
   }
 }
 
-const supportedLocales = Object.keys(messages)
-const savedLocale = localStorage.getItem('school-store-locale')
+function mergeMessages(base, overlay) {
+  const result = { ...base }
+  for (const [key, value] of Object.entries(overlay || {})) {
+    result[key] = value && typeof value === 'object' && !Array.isArray(value)
+      ? mergeMessages(base?.[key] || {}, value)
+      : value
+  }
+  return result
+}
+
+export const messages = mergeMessages(baseMessages, pharmaMessages)
+
+// Toutes les langues restent chargées (repli) ; seules les langues visibles sont proposées.
+const supportedLocales = APP_CONFIG.visibleLocales.filter(code => code in messages)
+const savedLocale = readWithLegacy(localStorage, STORAGE_KEYS.locale, LEGACY_STORAGE_KEYS.locale)
 const browserLocale = navigator.language?.slice(0, 2)
-const locale = supportedLocales.includes(savedLocale) ? savedLocale : supportedLocales.includes(browserLocale) ? browserLocale : 'fr'
+const locale = supportedLocales.includes(savedLocale)
+  ? savedLocale
+  : supportedLocales.includes(browserLocale) ? browserLocale : APP_CONFIG.defaultLocale
 
 document.documentElement.lang = locale
 document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
@@ -128,9 +145,9 @@ export const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'fr', me
 export function setLocale(nextLocale) {
   if (!supportedLocales.includes(nextLocale)) return
   i18n.global.locale.value = nextLocale
-  localStorage.setItem('school-store-locale', nextLocale)
+  localStorage.setItem(STORAGE_KEYS.locale, nextLocale)
   document.documentElement.lang = nextLocale
   document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr'
 }
 
-export { supportedLocales }
+export { supportedLocales, mergeMessages }

@@ -1,15 +1,20 @@
 {
-  "name": "School Store Manager",
-  "short_name": "School Store",
-  "description": "Gestion de boutique scolaire : produits, factures, clients, caisse.",
+  "name": "PharmaOpt",
+  "short_name": "PharmaOpt",
+  "description": "Gestion et aide à la décision pour pharmacie : journal des ventes, catalogue, sauvegarde.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "theme_color": "#0f766e",
   "lang": "fr",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

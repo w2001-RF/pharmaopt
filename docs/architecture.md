@@ -9,7 +9,7 @@ jour à chaque décision structurante.
 Mesurés sur la branche `feat/pharmaopt-foundation` au point de départ (Node 24, npm 11).
 
 | Commande | Résultat initial | Après correction phase 0 |
-|---|---|---|
+| --- | --- | --- |
 | `npm ci` | OK (avertissement `allowScripts` pour `protobufjs`, tiré par `firebase`) | idem |
 | `npm run lint` | OK, aucune erreur | OK |
 | `npm run test:run` | 61 tests verts **mais 4 erreurs non gérées** : l'import des stores instancie le singleton SQLite, dont le `.wasm` est introuvable sous jsdom → code de sortie non nul | 61 tests verts, 0 erreur : `VITE_DB_ADAPTER=local` est forcé dans `test.env` (`vite.config.js`) |
@@ -47,7 +47,7 @@ Une intégration continue (`.github/workflows/ci.yml`) exécute `lint`, `test:ru
 ### 2.2 Flux qui modifient le stock
 
 | Flux | Fichier | Comportement |
-|---|---|---|
+| --- | --- | --- |
 | Validation de facture | `src/stores/invoices.js` (`createInvoice`) | Vérifie le stock, puis décrémente « best-effort » : RPC `decrement_stock` (Supabase) sinon `db.update(stock = max(0, stock − qté))`. **Non atomique hors Supabase ; stock négatif écrasé à 0.** |
 | Transaction de facture | `supabase/migrations/20260901000001_create_invoice_transaction.sql` | RPC `create_invoice_transaction` atomique, écrit dans `stock_movements` (Supabase uniquement). |
 | Retour d'articles | `src/stores/invoices.js` (`returnItems`) | Réincrémente le stock, non atomique. |
@@ -60,7 +60,7 @@ jamais de stock.
 ### 2.3 Écarts entre le plan et le code
 
 | Hypothèse du plan | Réalité constatée |
-|---|---|
+| --- | --- |
 | « Journal d'audit (`20260901_audit_trail.sql`) » | Cette migration crée seulement `stock_adjustments` et `payments`. **Il n'existe pas de journal d'audit générique.** Une table `audit_log` est créée en phase 2. |
 | « Table `stock_movements` existante » | N'existe que côté Supabase. SQLite a `stock_adjustments`. La phase 5 devra unifier. |
 | Six rôles (`owner`, `manager`, `cashier`…) | Ils n'existent que dans `organization_members` (Supabase). Côté SQLite/local et dans `usePermissions`, seuls `manager` et `agent` existent. |
@@ -70,7 +70,7 @@ jamais de stock.
 ## 3. Décisions (section 3 du plan)
 
 | Décision | Choix retenu pour le MVP |
-|---|---|
+| --- | --- |
 | Source de vérité | **Un poste principal**, adaptateur `sqlite` (par défaut). Pas de saisie concurrente multi-appareils. Navigateur : Chrome ou Edge, toujours la même URL. |
 | Supabase | Optionnel. Les migrations des nouvelles tables sont fournies pour garder la porte ouverte, mais le fonctionnement quotidien n'en dépend pas. |
 | Firebase | **Non utilisé** par PharmaOpt. L'adaptateur reste dans le code (aucune suppression sans confirmation, plan §12) ; le retrait de la dépendance `firebase` (et du chunk associé) est proposé dans une PR séparée. |
@@ -89,7 +89,7 @@ Choix de codage (les valeurs stockées sont ASCII pour éviter les erreurs d'enc
 les libellés affichés sont traduits) :
 
 | Champ | Valeurs |
-|---|---|
+| --- | --- |
 | `sale_date_precision` | `jour`, `approximative`, `inconnue` |
 | `status` | `active`, `annulee` |
 

@@ -23,7 +23,7 @@
             </select>
           </label>
           <span class="user-name">{{ auth.user.fullName }}</span>
-          <span class="role-badge" :class="auth.user.role">{{ auth.user.role }}</span>
+          <span class="role-badge" :class="auth.user.role">{{ $te(`roles.${auth.user.role}`) ? $t(`roles.${auth.user.role}`) : auth.user.role }}</span>
           <router-link to="/profile" class="btn-icon" :title="$t('profile.shortcut')" :aria-label="$t('profile.shortcut')">👤</router-link>
           <router-link v-if="auth.isSuperAdmin" to="/organizations" class="btn-icon" :title="$t('organizations.shortcut')" :aria-label="$t('organizations.shortcut')">🏢</router-link>
           <button class="btn-icon" @click="logout" :title="$t('actions.logout')" :aria-label="$t('actions.logout')">

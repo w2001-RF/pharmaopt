@@ -32,7 +32,7 @@ jobs:
 
       - name: Create production environment
         run: |
-          echo "VITE_BASE_PATH=/school-store/" > .env.production
+          echo "VITE_BASE_PATH=/pharmaopt/" > .env.production
           echo "VITE_DB_ADAPTER=supabase" >> .env.production
           echo "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" >> .env.production
           echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env.production
