@@ -73,6 +73,7 @@ locale. Schéma, rôles et mise en place : [`supabase/README.md`](supabase/READM
 | `npm run test:run` | Lance les tests |
 | `npm run lint` | Vérifie le code |
 | `npm run db:build` | Régénère `data/pharmaopt.db` à partir du fichier officiel |
+| `npm run db:export-supabase -- <id>` | Prépare le catalogue pour une pharmacie Supabase (voir [`supabase/README.md`](supabase/README.md)) |
 
 ## Configuration
 

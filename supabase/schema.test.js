@@ -69,11 +69,28 @@ beforeAll(async () => {
 }, 60000)
 
 describe('supabase/schema.sql', () => {
-  it('is the same file as the initial migration', () => {
-    const migrations = readdirSync(path.join(dir, 'migrations')).filter(f => f.endsWith('.sql'))
-    expect(migrations).toEqual(['20261206000000_pharmaopt_init.sql'])
-    expect(readFileSync(path.join(dir, 'migrations', migrations[0]), 'utf8')).toBe(schema)
-  })
+  it('matches the database built by applying the migrations in order', async () => {
+    const files = readdirSync(path.join(dir, 'migrations')).filter(f => f.endsWith('.sql')).sort()
+    expect(files[0]).toBe('20261206000000_pharmaopt_init.sql')
+    const fromMigrations = new PGlite()
+    await fromMigrations.exec(AUTH_STUB)
+    for (const f of files) await fromMigrations.exec(readFileSync(path.join(dir, 'migrations', f), 'utf8'))
+    // Colonnes, contraintes, index et politiques RLS du schéma public.
+    const shape = async db => {
+      const q = async sql => (await db.query(sql)).rows.map(r => Object.values(r).join(' | '))
+      return {
+        columns: await q(`SELECT table_name, column_name, data_type, is_nullable, column_default
+          FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2`),
+        constraints: await q(`SELECT conrelid::regclass::text, pg_get_constraintdef(oid) FROM pg_constraint
+          WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2`),
+        indexes: await q(`SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' ORDER BY 1`),
+        policies: await q(`SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies
+          WHERE schemaname = 'public' ORDER BY 1, 2`)
+      }
+    }
+    expect(await shape(fromMigrations)).toEqual(await shape(pg))
+    await fromMigrations.close()
+  }, 60000)
 
   it('makes only the first account owner and ignores self-declared roles', async () => {
     const { rows } = await pg.query('SELECT id, role FROM profiles ORDER BY email')

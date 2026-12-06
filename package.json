@@ -10,7 +10,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "eslint . --ext .vue,.js",
-    "db:build": "node scripts/build-reference-db.mjs"
+    "db:build": "node scripts/build-reference-db.mjs",
+    "db:export-supabase": "node scripts/export-catalog-to-supabase.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

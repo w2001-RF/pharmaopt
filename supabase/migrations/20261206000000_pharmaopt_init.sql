@@ -1,10 +1,9 @@
 -- =====================================================================
--- PharmaOpt — schéma Supabase complet (projet NEUF)
+-- PharmaOpt — migration initiale (déjà appliquée : NE PLUS MODIFIER)
 -- ---------------------------------------------------------------------
--- Ce fichier est identique à supabase/migrations/20261206000000_pharmaopt_init.sql
--- (un test le vérifie). Pour un projet neuf : `supabase db push`, ou coller ce fichier
--- dans l'éditeur SQL. Il ne reprend AUCUNE donnée ni table de School Store
--- (archivées dans supabase/legacy/school-store/, non appliquées).
+-- Toute évolution passe par une nouvelle migration datée. supabase/schema.sql est la
+-- photo du schéma obtenu après toutes les migrations (un test le vérifie).
+-- Il ne reprend AUCUNE donnée ni table de School Store.
 --
 -- Principes (plan-pharmaopt-corrige.md, docs/architecture.md) :
 --   * Isolation stricte par pharmacie (organization_id) via RLS sur toutes les tables.
@@ -288,14 +287,11 @@ CREATE TABLE IF NOT EXISTS public.products (
   ppv_cents INTEGER CHECK (ppv_cents IS NULL OR ppv_cents > 0),               -- prix public de vente réglementé
   hospital_price_cents INTEGER CHECK (hospital_price_cents IS NULL OR hospital_price_cents > 0),
   practiced_price_cents INTEGER CHECK (practiced_price_cents IS NULL OR practiced_price_cents > 0), -- parapharmacie
-  reimbursement_rate INTEGER CHECK (reimbursement_rate IS NULL OR reimbursement_rate BETWEEN 0 AND 100), -- % AMO
-  is_generic BOOLEAN,          -- NULL = non renseigné
   is_medicine BOOLEAN,         -- NULL = non renseigné
   requires_prescription BOOLEAN,
   -- Stock en cache, recalculable depuis stock_movements (phase 5). Peut devenir négatif :
   -- c'est une anomalie à signaler, jamais ramenée silencieusement à zéro.
-  -- NULL = inconnu (référence importée, jamais inventoriée).
-  stock INTEGER DEFAULT 0,
+  stock INTEGER NOT NULL DEFAULT 0,
   low_stock_threshold INTEGER CHECK (low_stock_threshold IS NULL OR low_stock_threshold >= 0),
   image_url TEXT,
   source TEXT,                 -- origine de la fiche : saisie, import, liste officielle…

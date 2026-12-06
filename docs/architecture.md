@@ -99,11 +99,11 @@ l'interface est contournée :
 
 ## 4. Données en ligne (Supabase, facultatif)
 
-`supabase/schema.sql` crée une base PharmaOpt **neuve**. Ce fichier est identique à
-l'unique migration `supabase/migrations/20261206000000_pharmaopt_init.sql`, et
-`supabase/schema.test.js` l'exécute dans PostgreSQL. L'ancien schéma School Store est
-archivé dans `supabase/legacy/school-store/` et n'est jamais appliqué. Mise en place,
-rôles et sécurité : `supabase/README.md`.
+`supabase/migrations/` crée une base PharmaOpt **neuve** ; `supabase/schema.sql` est la
+photo du schéma obtenu après toutes les migrations, et `supabase/schema.test.js` vérifie
+les deux dans PostgreSQL. Rien n'est repris de l'ancien schéma School Store. Le
+catalogue officiel se charge avec `npm run db:export-supabase`. Mise en place, rôles et
+sécurité : `supabase/README.md`.
 
 Points clés :
 
