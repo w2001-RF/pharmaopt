@@ -2,7 +2,7 @@
 // (noms hashés = immuables), network-first pour la navigation (avec repli hors-ligne),
 // stale-while-revalidate pour le reste. Portée = dossier où ce fichier est servi (respecte
 // VITE_BASE_PATH pour les déploiements en sous-répertoire, ex. GitHub Pages).
-const CACHE_NAME = 'school-store-v1'
+const CACHE_NAME = 'pharmaopt-v1'
 
 self.addEventListener('install', () => {
   self.skipWaiting()

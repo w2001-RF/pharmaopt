@@ -6,7 +6,7 @@
         <h2>{{ $t('dashboard.greeting', { name: auth.user?.fullName }) }} <span aria-hidden="true">👋</span></h2>
         <p class="welcome-copy">{{ $t('dashboard.welcomeCopy') }}</p>
       </div>
-      <router-link to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
+      <router-link v-if="legacySales" to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
     </section>
     <div class="stats-grid">
       <div class="stat-card">
@@ -23,25 +23,25 @@
           <div class="stat-label">{{ $t('dashboard.categories') }}</div>
         </div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">🧾</div>
         <div class="stat-info">
           <div class="stat-value">{{ stats.invoices }}</div>
           <div class="stat-label">{{ $t('dashboard.invoices') }}</div>
         </div>
       </div>
-      <div class="stat-card highlight">
+      <div v-if="legacySales" class="stat-card highlight">
         <div class="stat-icon">💰</div>
         <div class="stat-info">
           <div class="stat-value">{{ formatMoney(stats.totalRevenue) }}</div>
           <div class="stat-label">{{ $t('dashboard.revenue') }}</div>
         </div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">👥</div>
         <div class="stat-info"><div class="stat-value">{{ stats.clients }}</div><div class="stat-label">{{ $t('dashboard.clients') }}</div></div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">⏳</div>
         <div class="stat-info"><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">{{ $t('dashboard.pending') }}</div></div>
       </div>
@@ -51,7 +51,7 @@
       </div>
     </div>
     <div class="quick-actions">
-      <router-link to="/invoices/new" class="action-card">
+      <router-link v-if="legacySales" to="/invoices/new" class="action-card">
         <span class="action-icon">➕</span>
         <span>{{ $t('dashboard.createInvoice') }}</span>
       </router-link>
@@ -59,14 +59,14 @@
         <span class="action-icon">📦</span>
         <span>{{ $t('dashboard.manageProducts') }}</span>
       </router-link>
-      <router-link to="/invoices" class="action-card">
+      <router-link v-if="legacySales" to="/invoices" class="action-card">
         <span class="action-icon">📋</span>
         <span>{{ $t('dashboard.history') }}</span>
       </router-link>
-      <router-link v-if="auth.isManager" to="/clients" class="action-card">
+      <router-link v-if="legacySales && auth.isManager" to="/clients" class="action-card">
         <span class="action-icon">👥</span><span>{{ $t('dashboard.manageClients') }}</span>
       </router-link>
-      <router-link v-if="auth.isManager" to="/reports" class="action-card">
+      <router-link v-if="legacySales && auth.isManager" to="/reports" class="action-card">
         <span class="action-icon">📊</span><span>{{ $t('nav.reports') }}</span>
       </router-link>
     </div>
@@ -79,7 +79,7 @@
         </router-link>
       </div>
     </section>
-    <section class="history">
+    <section v-if="legacySales" class="history">
       <div class="section-head"><h3>{{ $t('actions.recent') }}</h3><div class="section-actions"><button type="button" :disabled="loading" :title="$t('actions.refresh')" @click="refreshDashboard">↻ {{ $t('actions.refresh') }}</button><router-link to="/invoices">{{ $t('actions.viewAll') }}</router-link></div></div>
       <div v-if="recentInvoices.length === 0" class="empty">{{ $t('dashboard.noInvoices') }}</div>
       <div v-else class="invoice-list">
@@ -94,6 +94,7 @@
 </template>
 
 <script setup>
+import { APP_CONFIG } from '../config/index.js'
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
@@ -102,6 +103,7 @@ import { formatMoney } from '../utils/format.js'
 import { useI18n } from 'vue-i18n'
 
 const auth = useAuthStore()
+const legacySales = APP_CONFIG.features.legacySales
 const { t } = useI18n()
 const stats = ref({ products: 0, categories: 0, clients: 0, invoices: 0, pending: 0, totalRevenue: 0, lowStock: 0 })
 const recentInvoices = ref([])

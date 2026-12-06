@@ -1,32 +1,104 @@
 import { DatabaseAdapter } from './DatabaseAdapter.js'
+import { STORAGE_KEYS } from '../../config/index.js'
+
+export const DEFAULT_DB_NAME = 'pharmaopt.db'
+export const LEGACY_DB_NAME = 'school_store.db'
+
+/**
+ * Stockage des fichiers SQLite dans l'OPFS (Origin Private File System), dossier `sqlite/`.
+ * Les données sont liées à l'origine (URL) et au navigateur : voir docs/architecture.md.
+ */
+export function createOpfsStorage(directoryName = 'sqlite') {
+  async function directory() {
+    if (!navigator.storage?.getDirectory) {
+      throw new Error('Le stockage local des fichiers n’est pas supporté par ce navigateur')
+    }
+    const root = await navigator.storage.getDirectory()
+    return root.getDirectoryHandle(directoryName, { create: true })
+  }
+  return {
+    async read(name) {
+      try {
+        const handle = await (await directory()).getFileHandle(name)
+        return await (await handle.getFile()).arrayBuffer()
+      } catch (error) {
+        if (error.name === 'NotFoundError') return null
+        throw error
+      }
+    },
+    async write(name, bytes) {
+      const handle = await (await directory()).getFileHandle(name, { create: true })
+      const writable = await handle.createWritable()
+      await writable.write(bytes)
+      await writable.close()
+    },
+    async remove(name) {
+      try { await (await directory()).removeEntry(name) } catch (error) {
+        if (error.name !== 'NotFoundError') throw error
+      }
+    },
+    async list() {
+      const names = []
+      for await (const [name, handle] of (await directory()).entries()) {
+        if (handle.kind === 'file') names.push(name)
+      }
+      return names.sort()
+    }
+  }
+}
+
+/** Stockage en mémoire (tests, ou navigateur sans OPFS). */
+export function createMemoryStorage(initial = {}) {
+  const files = new Map(Object.entries(initial))
+  return {
+    files,
+    async read(name) { return files.has(name) ? files.get(name).slice().buffer : null },
+    async write(name, bytes) { files.set(name, new Uint8Array(bytes)) },
+    async remove(name) { files.delete(name) },
+    async list() { return [...files.keys()].sort() }
+  }
+}
 
 /**
  * SQLiteAdapter - base de données SQL réelle via sql.js.
  *
  * Charge sql.js dynamiquement pour éviter les problèmes d'import Vite
  * et garantir que le WASM est correctement résolu en dev comme en prod.
+ *
+ * Options :
+ *   dbName        nom du fichier (défaut pharmaopt.db)
+ *   legacyDbName  ancien fichier repris (copié) si dbName n'existe pas encore
+ *   storage       { read, write, remove, list } (défaut : OPFS)
+ *   locateFile    résolution du .wasm (tests Node)
+ *   seed          false pour ne pas créer les données de démonstration
  */
 export class SQLiteAdapter extends DatabaseAdapter {
   constructor(config = {}) {
     super()
-    this.dbName = config.dbName || 'school_store.db'
+    this.dbName = config.dbName || DEFAULT_DB_NAME
+    this.legacyDbName = config.legacyDbName === undefined ? LEGACY_DB_NAME : config.legacyDbName
+    this.storage = config.storage || createOpfsStorage()
+    this.locateFile = config.locateFile || null
+    this.seedDemoData = config.seed !== false
+    this.sessionStorage = config.sessionStorage || globalThis.sessionStorage
+    this.migratedFromLegacy = false
     this.db = null
     this.SQL = null
     this.ready = this._init()
   }
 
+  async _loadSqlJs() {
+    const initSqlJs = (await import('sql.js')).default
+    if (this.locateFile) return initSqlJs({ locateFile: this.locateFile })
+    // Récupération de l'URL du WASM de manière fiable (Vite)
+    const sqlWasmUrl = (await import('sql.js/dist/sql-wasm.wasm?url')).default
+    return initSqlJs({ locateFile: () => sqlWasmUrl })
+  }
+
   async _init() {
     try {
-      // ✅ Import dynamique de sql.js
-      const initSqlJs = (await import('sql.js')).default
-      
-      // Récupération de l'URL du WASM de manière fiable
-      const sqlWasmUrl = (await import('sql.js/dist/sql-wasm.wasm?url')).default
-      
-      this.SQL = await initSqlJs({
-        locateFile: () => sqlWasmUrl
-      })
-      
+      this.SQL = await this._loadSqlJs()
+
       const fileBuffer = await this._loadFromFile()
       this.db = fileBuffer
         ? new this.SQL.Database(new Uint8Array(fileBuffer))
@@ -34,12 +106,11 @@ export class SQLiteAdapter extends DatabaseAdapter {
 
       if (!fileBuffer) {
         this._createSchema()
-        this._seed()
-        await this._saveToFile()
-      } else {
-        this._ensureSchema()
+        if (this.seedDemoData) this._seed()
       }
-      
+      this._ensureSchema()
+      await this._saveToFile()
+
       console.log('✅ SQLite initialisé')
     } catch (e) {
       console.error('❌ Échec init SQLite :', e)
@@ -47,32 +118,23 @@ export class SQLiteAdapter extends DatabaseAdapter {
     }
   }
 
-  // ============== Persistance fichier local (OPFS) ==============
-  async _getSqliteFile(create = false) {
-    if (!navigator.storage?.getDirectory) {
-      throw new Error('Le stockage local des fichiers n’est pas supporté par ce navigateur')
-    }
-    const root = await navigator.storage.getDirectory()
-    const sqliteDirectory = await root.getDirectoryHandle('sqlite', { create: true })
-    return sqliteDirectory.getFileHandle(this.dbName, { create })
-  }
-
+  // ============== Persistance ==============
   async _loadFromFile() {
-    try {
-      const fileHandle = await this._getSqliteFile()
-      return await (await fileHandle.getFile()).arrayBuffer()
-    } catch (error) {
-      if (error.name === 'NotFoundError') return null
-      throw error
+    const current = await this.storage.read(this.dbName)
+    if (current || !this.legacyDbName || this.legacyDbName === this.dbName) return current
+    // Reprise des données School Store : copie, l'ancien fichier est conservé (retour arrière).
+    const legacy = await this.storage.read(this.legacyDbName)
+    if (legacy) {
+      await this.storage.write(this.dbName, new Uint8Array(legacy))
+      this.migratedFromLegacy = true
+      console.info(`[SQLite] Données reprises depuis ${this.legacyDbName}`)
     }
+    return legacy
   }
 
   async _saveToFile() {
     if (!this.db) return
-    const fileHandle = await this._getSqliteFile(true)
-    const writable = await fileHandle.createWritable()
-    await writable.write(this.db.export())
-    await writable.close()
+    await this.storage.write(this.dbName, this.db.export())
   }
 
   // ============== Schéma ==============
@@ -259,28 +321,17 @@ export class SQLiteAdapter extends DatabaseAdapter {
   }
 
   _seed() {
-    // Catégories
+    // Catégories de départ. Aucun produit n'est créé : le catalogue réel est importé
+    // ou saisi par la pharmacie (ne jamais fabriquer de références).
     const categories = [
-      { id: this._uid(), name: 'Cahiers', description: 'Cahiers et blocs' },
-      { id: this._uid(), name: 'Stylos', description: 'Stylos et crayons' },
-      { id: this._uid(), name: 'Sacs', description: 'Sacs et cartables' }
+      { id: this._uid(), name: 'Médicaments', description: 'Spécialités pharmaceutiques' },
+      { id: this._uid(), name: 'Parapharmacie', description: 'Hygiène, soins, cosmétique' },
+      { id: this._uid(), name: 'Dispositifs médicaux', description: 'Matériel et accessoires' }
     ]
     for (const c of categories) {
       this.db.run(
         'INSERT INTO categories (id, name, description) VALUES (?, ?, ?)',
         [c.id, c.name, c.description]
-      )
-    }
-    // Produits
-    const products = [
-      { id: this._uid(), name: 'Cahier 96 pages', barcode: '6001234567890', price: 1.50, stock: 100, category_id: categories[0].id },
-      { id: this._uid(), name: 'Stylo Bic bleu', barcode: '6009876543210', price: 0.50, stock: 200, category_id: categories[1].id },
-      { id: this._uid(), name: 'Cartable primaire', barcode: '6005554443332', price: 25.00, stock: 30, category_id: categories[2].id }
-    ]
-    for (const p of products) {
-      this.db.run(
-        'INSERT INTO products (id, name, barcode, price, stock, category_id, active) VALUES (?,?,?,?,?,?,1)',
-        [p.id, p.name, p.barcode, p.price, p.stock, p.category_id]
       )
     }
     this.db.run(
@@ -292,7 +343,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
       id: this._uid(),
       email: 'manager@demo.com',
       password_hash: this._hashPassword('demo1234'),
-      full_name: 'Manager Démo',
+      full_name: 'Pharmacien Démo',
       role: 'manager'
     }
     this.db.run(
@@ -307,7 +358,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
       id: this._uid(),
       email: 'agent@demo.com',
       password_hash: this._hashPassword('demo1234'),
-      full_name: 'Agent Démo',
+      full_name: 'Assistant Démo',
       role: 'agent'
     }
     this.db.run(
@@ -390,7 +441,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
       fullName: user.full_name,
       role: user.role
     }
-    sessionStorage.setItem('school_store_session', JSON.stringify(session))
+    this.sessionStorage?.setItem(STORAGE_KEYS.session, JSON.stringify(session))
     return session
   }
 
@@ -413,12 +464,12 @@ export class SQLiteAdapter extends DatabaseAdapter {
   }
 
   async signOut() {
-    sessionStorage.removeItem('school_store_session')
+    this.sessionStorage?.removeItem(STORAGE_KEYS.session)
     return true
   }
 
   async getCurrentUser() {
-    const raw = sessionStorage.getItem('school_store_session')
+    const raw = this.sessionStorage?.getItem(STORAGE_KEYS.session)
     return raw ? JSON.parse(raw) : null
   }
 

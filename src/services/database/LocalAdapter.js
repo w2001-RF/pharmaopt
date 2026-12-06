@@ -1,4 +1,5 @@
 import { DatabaseAdapter } from './DatabaseAdapter.js'
+import { STORAGE_KEYS, LEGACY_STORAGE_KEYS, readWithLegacy } from '../../config/index.js'
 
 /**
  * Adapter LocalStorage pour développement et démos sans backend.
@@ -8,8 +9,11 @@ import { DatabaseAdapter } from './DatabaseAdapter.js'
 export class LocalAdapter extends DatabaseAdapter {
   constructor() {
     super()
-    this.STORAGE_KEY = 'school_store_db'
-    this.AUTH_KEY = 'school_store_auth'
+    this.STORAGE_KEY = STORAGE_KEYS.localDb
+    this.AUTH_KEY = STORAGE_KEYS.localAuth
+    // Reprise des données School Store (copie ; les anciennes clés sont conservées)
+    readWithLegacy(localStorage, this.STORAGE_KEY, LEGACY_STORAGE_KEYS.localDb)
+    readWithLegacy(localStorage, this.AUTH_KEY, LEGACY_STORAGE_KEYS.localAuth)
     this._init()
     this._authCallbacks = new Set()
   }
@@ -19,22 +23,15 @@ export class LocalAdapter extends DatabaseAdapter {
       const seed = {
         profiles: [],
         categories: [
-          { id: this._uid(), name: 'Cahiers', description: 'Cahiers et blocs', created_at: new Date().toISOString() },
-          { id: this._uid(), name: 'Stylos', description: 'Stylos et crayons', created_at: new Date().toISOString() },
-          { id: this._uid(), name: 'Sacs', description: 'Sacs et cartables', created_at: new Date().toISOString() }
+          { id: this._uid(), name: 'Médicaments', description: 'Spécialités pharmaceutiques', created_at: new Date().toISOString() },
+          { id: this._uid(), name: 'Parapharmacie', description: 'Hygiène, soins, cosmétique', created_at: new Date().toISOString() },
+          { id: this._uid(), name: 'Dispositifs médicaux', description: 'Matériel et accessoires', created_at: new Date().toISOString() }
         ],
-        products: [
-          { id: this._uid(), name: 'Cahier 96 pages', barcode: '6001234567890', price: 1.50, stock: 100, category_id: null, active: true, created_at: new Date().toISOString() },
-          { id: this._uid(), name: 'Stylo Bic bleu', barcode: '6009876543210', price: 0.50, stock: 200, category_id: null, active: true, created_at: new Date().toISOString() },
-          { id: this._uid(), name: 'Cartable primaire', barcode: '6005554443332', price: 25.00, stock: 30, category_id: null, active: true, created_at: new Date().toISOString() }
-        ],
+        // Aucun produit fictif : le catalogue réel est importé ou saisi.
+        products: [],
         invoices: [],
         invoice_items: []
       }
-      // assigner les catégories
-      seed.products[0].category_id = seed.categories[0].id
-      seed.products[1].category_id = seed.categories[1].id
-      seed.products[2].category_id = seed.categories[2].id
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(seed))
 
       // utilisateur de démo
@@ -42,7 +39,7 @@ export class LocalAdapter extends DatabaseAdapter {
         id: this._uid(),
         email: 'manager@demo.com',
         password: 'demo1234',
-        fullName: 'Manager Démo',
+        fullName: 'Pharmacien Démo',
         role: 'manager'
       }
       localStorage.setItem(this.AUTH_KEY, JSON.stringify(demoUser))
@@ -109,7 +106,7 @@ export class LocalAdapter extends DatabaseAdapter {
   }
 
   async getCurrentUser() {
-    return JSON.parse(localStorage.getItem('school_store_session') || 'null')
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null')
   }
 
   onAuthStateChange(callback) {
@@ -119,8 +116,8 @@ export class LocalAdapter extends DatabaseAdapter {
   }
 
   _notifyAuth(user) {
-    if (user) localStorage.setItem('school_store_session', JSON.stringify(user))
-    else localStorage.removeItem('school_store_session')
+    if (user) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(user))
+    else localStorage.removeItem(STORAGE_KEYS.session)
     this._authCallbacks.forEach(cb => cb(user))
   }
 

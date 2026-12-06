@@ -1,6 +1,6 @@
 import { SupabaseAdapter } from './SupabaseAdapter.js'
 import { FirebaseAdapter } from './FirebaseAdapter.js'
-import { SQLiteAdapter } from './SQLiteAdapter.js'
+import { SQLiteAdapter, DEFAULT_DB_NAME } from './SQLiteAdapter.js'
 import { LocalAdapter } from './LocalAdapter.js'
 
 /**
@@ -35,7 +35,7 @@ export function createDatabase() {
     // ---------- Développement local ----------
     case 'sqlite':
       return new SQLiteAdapter({
-        dbName: import.meta.env.VITE_SQLITE_DB_NAME || 'school_store.db'
+        dbName: import.meta.env.VITE_SQLITE_DB_NAME || DEFAULT_DB_NAME
       })
 
     case 'local':

@@ -1,7 +1,8 @@
 import { computed, ref } from 'vue'
+import { STORAGE_KEYS, LEGACY_STORAGE_KEYS, readWithLegacy } from '../config/index.js'
 
-const storageKey = 'school-store-theme'
-const preference = ref(localStorage.getItem(storageKey) || 'system')
+const storageKey = STORAGE_KEYS.theme
+const preference = ref(readWithLegacy(localStorage, storageKey, LEGACY_STORAGE_KEYS.theme) || 'system')
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 const systemDark = ref(mediaQuery.matches)
 

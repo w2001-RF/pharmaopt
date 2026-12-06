@@ -1,9 +1,9 @@
 <template>
   <div class="login-page">
     <div class="login-card">
-      <div class="brand-mark" aria-hidden="true">📚</div>
-      <p class="eyebrow">Gestion scolaire</p>
-      <h1>School Store</h1>
+      <div class="brand-mark" aria-hidden="true">⚕️</div>
+      <p class="eyebrow">{{ $t('brand.tagline') }}</p>
+      <h1>{{ $t('brand.name') }}</h1>
       <p class="subtitle">{{ $t('login.subtitle') }}</p>
 
       <div class="tabs">
