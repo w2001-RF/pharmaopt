@@ -97,17 +97,17 @@ function toDiscountPercent(amount, subtotal) {
 
 <style scoped>
 .payment-dialog { display: grid; gap: 14px; }
-.total-display { color: #075b60; font-size: 2rem; font-weight: 700; text-align: center; }
-.field { display: grid; gap: 5px; color: #374151; font-size: .9rem; font-weight: 600; }
-.field input, .field select { box-sizing: border-box; width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; font: inherit; }
+.total-display { color: var(--brand-strong); font-size: 2rem; font-weight: 700; text-align: center; }
+.field { display: grid; gap: 5px; color: var(--ink); font-size: .9rem; font-weight: 600; }
+.field input, .field select { box-sizing: border-box; width: 100%; border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px; font: inherit; }
 .change, .remaining { margin: 0; padding: 10px; border-radius: 6px; text-align: center; }
-.change { background: #ecfdf5; color: #047857; }
-.remaining { background: #fef2f2; color: #b91c1c; }
+.change { background: var(--success-soft); color: var(--success); }
+.remaining { background: var(--danger-soft); color: var(--danger); }
 .quick-amounts { display: flex; flex-wrap: wrap; gap: 8px; }
-.quick-amounts button { border: 1px solid #d1d5db; border-radius: 6px; background: #fff; padding: 7px 10px; cursor: pointer; }
+.quick-amounts button { border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; padding: 7px 10px; cursor: pointer; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .secondary, .primary { border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
-.secondary { background: #e5e7eb; color: #374151; }
-.primary { background: #075b60; color: #fff; }
+.secondary { background: var(--line); color: var(--ink); }
+.primary { background: var(--brand-strong); color: #fff; }
 .primary:disabled { cursor: not-allowed; opacity: .5; }
 </style>

@@ -179,48 +179,48 @@ function paymentMethodLabel(method) {
 </script>
 
 <style scoped>
-.btn-back { background: none; border: none; color: #3b82f6; cursor: pointer; margin-bottom: 12px; font-size: 0.95rem; }
+.btn-back { background: none; border: none; color: var(--info); cursor: pointer; margin-bottom: 12px; font-size: 0.95rem; }
 .invoice-detail { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
 .head h2 { margin: 0 0 8px; }
-.head p { margin: 4px 0; color: #6b7280; }
+.head p { margin: 4px 0; color: var(--muted); }
 .status { padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
-.status.paid { background: #d1fae5; color: #065f46; }
-.status.pending { background: #fef3c7; color: #92400e; }
-.status.cancelled { background: #fee2e2; color: #991b1b; }
+.status.paid { background: var(--success-soft); color: var(--success-ink); }
+.status.pending { background: var(--warning-soft); color: var(--warning-ink); }
+.status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
 .items { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-.items th, .items td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
-.items th { background: #f9fafb; font-size: 0.85rem; color: #6b7280; text-transform: uppercase; }
-.items tfoot td { border-top: 2px solid #1f2937; border-bottom: none; padding-top: 12px; }
-.payment-history { border-top: 1px solid #e5e7eb; margin: 20px 0; padding-top: 16px; }
+.items th, .items td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.items th { background: var(--surface-2); font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+.items tfoot td { border-top: 2px solid var(--ink); border-bottom: none; padding-top: 12px; }
+.payment-history { border-top: 1px solid var(--line); margin: 20px 0; padding-top: 16px; }
 .payment-history h3 { font-size: 1rem; margin: 0 0 8px; }
 .payment-history ul { list-style: none; margin: 0; padding: 0; }
-.payment-history li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #e5e7eb; }
-.empty-payments { color: #6b7280; margin: 0; }
-.btn-print { background: #3b82f6; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
-.btn-refresh-detail { margin-bottom: 10px; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: white; color: #374151; cursor: pointer; }
+.payment-history li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.empty-payments { color: var(--muted); margin: 0; }
+.btn-print { background: var(--info); color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
+.btn-refresh-detail { margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: white; color: var(--ink); cursor: pointer; }
 .btn-refresh-detail:disabled { cursor: wait; opacity: .55; }
 .manager-actions { display: flex; align-items: end; gap: 12px; margin-bottom: 16px; }
-.manager-actions label { display: flex; flex-direction: column; gap: 4px; color: #6b7280; font-size: 0.85rem; }
-.manager-actions select { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; color: #1f2937; }
-.btn-delete { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+.manager-actions label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+.manager-actions select { padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); }
+.btn-delete { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-line); padding: 8px 12px; border-radius: 6px; cursor: pointer; }
 .icon-action { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; border: none; border-radius: 6px; background: transparent; cursor: pointer; font-size: 1rem; }
-.icon-action.danger:hover { background: #fef2f2; }
+.icon-action.danger:hover { background: var(--danger-soft); }
 .confirmation-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(17, 24, 39, 0.45); }
 .confirmation-dialog { width: min(100%, 420px); padding: 24px; border-radius: 10px; background: white; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
-.confirmation-dialog h3 { margin: 0 0 8px; color: #1f2937; }
-.confirmation-dialog p { margin: 0 0 20px; color: #6b7280; }
+.confirmation-dialog h3 { margin: 0 0 8px; color: var(--ink); }
+.confirmation-dialog p { margin: 0 0 20px; color: var(--muted); }
 .confirmation-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.confirmation-actions button { padding: 9px 14px; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; }
-.btn-cancel { background: white; color: #374151; }
-.btn-confirm-delete { background: #dc2626; color: white; border-color: #dc2626 !important; }
+.confirmation-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
+.btn-cancel { background: white; color: var(--ink); }
+.btn-confirm-delete { background: var(--danger-solid); color: white; border-color: var(--danger) !important; }
 .form-group { margin-bottom: 12px; }
 .form-group label { display: block; margin-bottom: 4px; font-size: 0.9rem; }
-.form-group input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+.form-group input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.form-actions button { padding: 9px 14px; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; }
+.form-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
 .form-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.error { margin: 0 0 12px; color: #b91c1c; background: #fef2f2; padding: 8px; border-radius: 6px; }
+.error { margin: 0 0 12px; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
 
 @media print {
   @page { size: 80mm auto; margin: 0; }

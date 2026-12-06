@@ -129,27 +129,27 @@ async function importRows() {
 
 <style scoped>
 .import-form { display: grid; gap: 10px; }
-.file-picker { display: inline-flex; width: fit-content; padding: 10px 14px; border-radius: 6px; background: #e5e7eb; cursor: pointer; }
+.file-picker { display: inline-flex; width: fit-content; padding: 10px 14px; border-radius: 6px; background: var(--line); cursor: pointer; }
 .file-picker input { display: none; }
-.formats, .hint, .file-name { margin: 0; color: #6b7280; font-size: .88rem; }
-.import-form textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
-.preview { display: grid; gap: 5px; padding: 10px; background: #f9fafb; border-radius: 6px; font-size: .88rem; }
-.preview-row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #4b5563; }
-.error { margin: 0; color: #b91c1c; background: #fef2f2; padding: 8px; border-radius: 6px; }
-.preview-scroll { max-width: 100%; max-height: 280px; overflow: auto; border: 1px solid #e5e7eb; }
+.formats, .hint, .file-name { margin: 0; color: var(--muted); font-size: .88rem; }
+.import-form textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; }
+.preview { display: grid; gap: 5px; padding: 10px; background: var(--surface-2); border-radius: 6px; font-size: .88rem; }
+.preview-row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.error { margin: 0; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
+.preview-scroll { max-width: 100%; max-height: 280px; overflow: auto; border: 1px solid var(--line); }
 .preview-table { min-width: 620px; border-collapse: collapse; font-size: .85rem; }
-.preview-table th, .preview-table td { padding: 6px; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
-.preview-table th { position: sticky; top: 0; z-index: 1; background: #f3f4f6; }
-.preview-table input { min-width: 120px; padding: 5px 6px; border: 1px solid #d1d5db; border-radius: 4px; font: inherit; }
-.loading-state { display: grid; gap: 5px; color: #4b5563; font-size: .88rem; }
-.loading-bar, .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: #e5e7eb; }
-.loading-bar span { display: block; width: 35%; height: 100%; border-radius: inherit; background: #93c5fd; animation: loading-slide 1s ease-in-out infinite; }
-.progress-track span { display: block; height: 100%; border-radius: inherit; background: #2563eb; transition: width .2s ease; }
+.preview-table th, .preview-table td { padding: 6px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.preview-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); }
+.preview-table input { min-width: 120px; padding: 5px 6px; border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; }
+.loading-state { display: grid; gap: 5px; color: var(--muted); font-size: .88rem; }
+.loading-bar, .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.loading-bar span { display: block; width: 35%; height: 100%; border-radius: inherit; background: var(--info-line); animation: loading-slide 1s ease-in-out infinite; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--info); transition: width .2s ease; }
 .loading-state small { text-align: right; }
 @keyframes loading-slide { from { transform: translateX(-120%); } to { transform: translateX(300%); } }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .btn-primary, .btn-secondary { border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; }
-.btn-primary { background: #2563eb; color: white; }
+.btn-primary { background: var(--brand-strong); color: white; }
 .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
-.btn-secondary { background: #e5e7eb; color: #374151; }
+.btn-secondary { background: var(--line); color: var(--ink); }
 </style>

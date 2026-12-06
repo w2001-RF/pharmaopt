@@ -196,23 +196,23 @@ async function confirmDeletion() {
 
 <style scoped>
 .filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-.filters input, .filters select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; }
+.filters input, .filters select { padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; }
 .filters input { flex: 1; min-width: 200px; }
 .data-table { width: 100%; min-width: 760px; background: white; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); border-collapse: collapse; }
-.data-table th, .data-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
-.data-table th { background: #f9fafb; font-weight: 600; font-size: 0.85rem; color: #6b7280; text-transform: uppercase; }
+.data-table th, .data-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+.data-table th { background: var(--surface-2); font-weight: 600; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
 .status { padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-.status.paid { background: #d1fae5; color: #065f46; }
-.status.pending { background: #fef3c7; color: #92400e; }
-.status.cancelled { background: #fee2e2; color: #991b1b; }
-.icon-action { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; color: #3b82f6; text-decoration: none; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-size: 1rem; }
-.icon-action:hover { background: #eff6ff; }
-.icon-action.danger:hover { background: #fef2f2; }
-.status-select { margin-left: 8px; padding: 5px 7px; border: 1px solid #d1d5db; border-radius: 6px; }
-.bulk-delete { padding: 8px 12px; border: 1px solid #fecaca; border-radius: 6px; background: #fef2f2; color: #b91c1c; cursor: pointer; }
-.refresh-button { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: white; color: #374151; cursor: pointer; white-space: nowrap; }
+.status.paid { background: var(--success-soft); color: var(--success-ink); }
+.status.pending { background: var(--warning-soft); color: var(--warning-ink); }
+.status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
+.icon-action { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; color: var(--info); text-decoration: none; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-size: 1rem; }
+.icon-action:hover { background: var(--info-soft); }
+.icon-action.danger:hover { background: var(--danger-soft); }
+.status-select { margin-left: 8px; padding: 5px 7px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.bulk-delete { padding: 8px 12px; border: 1px solid var(--danger-line); border-radius: 6px; background: var(--danger-soft); color: var(--danger); cursor: pointer; }
+.refresh-button { padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: white; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .refresh-button:disabled { cursor: wait; opacity: .55; }
-.empty { text-align: center; padding: 40px; color: #6b7280; background: white; border-radius: 8px; }
+.empty { text-align: center; padding: 40px; color: var(--muted); background: white; border-radius: 8px; }
 .data-table { display: table; }
 @media (max-width: 800px) { .data-table { display: block; overflow-x: auto; } }
 
@@ -226,96 +226,96 @@ async function confirmDeletion() {
   .data-table { display: none; }
   .invoices-mobile { display: block; }
   .invoice-card { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 0; margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .card-header { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--line); background: #f9fafb; }
+  .card-header { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
   .checkbox-col { display: flex; align-items: center; }
   .checkbox-col input { width: 18px; height: 18px; cursor: pointer; }
   .info-col { flex: 1; min-width: 0; }
   .info-col h3 { margin: 0 0 4px; font-size: 1rem; word-break: break-word; }
-  .info-col .date { margin: 0; font-size: 0.85rem; color: #6b7280; }
+  .info-col .date { margin: 0; font-size: 0.85rem; color: var(--muted); }
   .card-header .status { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
   .card-body { padding: 12px; }
   .detail-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.9rem; }
   .detail-row:last-child { margin-bottom: 0; }
   .detail-row.highlight { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; font-weight: 600; }
-  .detail-row .label { color: #6b7280; font-weight: 500; }
-  .detail-row .value { text-align: right; color: #1f2937; word-break: break-word; }
-  .card-actions { display: flex; gap: 6px; padding: 8px 12px; background: #f9fafb; border-top: 1px solid var(--line); }
-  .action-btn { display: flex; align-items: center; justify-content: center; flex: 1; padding: 8px 6px; border: 1px solid #d1d5db; background: white; border-radius: 6px; color: #3b82f6; text-decoration: none; font-size: 0.85rem; cursor: pointer; min-height: 36px; white-space: nowrap; }
-  .action-btn:hover { background: #eff6ff; }
-  .action-btn.delete:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-  .action-status { flex: 1; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.85rem; background: white; cursor: pointer; }
+  .detail-row .label { color: var(--muted); font-weight: 500; }
+  .detail-row .value { text-align: right; color: var(--ink); word-break: break-word; }
+  .card-actions { display: flex; gap: 6px; padding: 8px 12px; background: var(--surface-2); border-top: 1px solid var(--line); }
+  .action-btn { display: flex; align-items: center; justify-content: center; flex: 1; padding: 8px 6px; border: 1px solid var(--line-strong); background: white; border-radius: 6px; color: var(--info); text-decoration: none; font-size: 0.85rem; cursor: pointer; min-height: 36px; white-space: nowrap; }
+  .action-btn:hover { background: var(--info-soft); }
+  .action-btn.delete:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }
+  .action-status { flex: 1; padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 0.85rem; background: white; cursor: pointer; }
 }
 
 :root[data-theme='dark'] .invoice-card {
-  background: #1f2937;
-  border-color: #374151;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 :root[data-theme='dark'] .card-header {
-  background: #111827;
-  border-color: #374151;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 :root[data-theme='dark'] .info-col h3 {
-  color: #f3f4f6;
+  color: var(--surface-2);
 }
 
 :root[data-theme='dark'] .info-col .date,
 :root[data-theme='dark'] .detail-row .label {
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 :root[data-theme='dark'] .detail-row .value {
-  color: #e5e7eb;
+  color: var(--line);
 }
 
 :root[data-theme='dark'] .card-body {
-  border-color: #374151;
+  border-color: var(--ink);
 }
 
 :root[data-theme='dark'] .detail-row.highlight {
-  border-top-color: #374151;
-  color: #e5e7eb;
+  border-top-color: var(--ink);
+  color: var(--line);
 }
 
 :root[data-theme='dark'] .card-actions {
-  background: #111827;
-  border-top-color: #374151;
+  background: var(--ink);
+  border-top-color: var(--ink);
 }
 
 :root[data-theme='dark'] .action-btn {
-  background: #1f2937;
-  border-color: #374151;
-  color: #60a5fa;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--info);
 }
 
 :root[data-theme='dark'] .action-btn:hover {
-  background: #111827;
-  border-color: #4b5563;
+  background: var(--ink);
+  border-color: var(--muted);
 }
 
 :root[data-theme='dark'] .action-btn.delete {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 :root[data-theme='dark'] .action-btn.delete:hover {
-  background: #7f1d1d;
-  border-color: #b91c1c;
-  color: #fecaca;
+  background: var(--danger-ink);
+  border-color: var(--danger);
+  color: var(--danger-line);
 }
 
 :root[data-theme='dark'] .action-status {
-  background: #1f2937;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--line);
 }
 
 .confirmation-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(17, 24, 39, 0.45); }
 .confirmation-dialog { width: min(100%, 420px); padding: 24px; border-radius: 10px; background: white; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
-.confirmation-dialog h3 { margin: 0 0 8px; color: #1f2937; }
-.confirmation-dialog p { margin: 0 0 20px; color: #6b7280; }
+.confirmation-dialog h3 { margin: 0 0 8px; color: var(--ink); }
+.confirmation-dialog p { margin: 0 0 20px; color: var(--muted); }
 .confirmation-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.confirmation-actions button { padding: 9px 14px; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; }
-.btn-cancel { background: white; color: #374151; }
-.btn-confirm-delete { background: #dc2626; color: white; border-color: #dc2626 !important; }
+.confirmation-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
+.btn-cancel { background: white; color: var(--ink); }
+.btn-confirm-delete { background: var(--danger-solid); color: white; border-color: var(--danger) !important; }
 </style>

@@ -2,12 +2,15 @@
  * Paramètres métier centralisés de PharmaOpt.
  * Toute valeur surchargée par variable d'environnement est documentée dans .env.example.
  */
+// import.meta.env n'existe que sous Vite ; les scripts Node (scripts/) importent aussi ce module.
+const env = import.meta.env || {}
+
 export const APP_CONFIG = {
-  name: import.meta.env.VITE_APP_NAME || 'PharmaOpt',
-  version: import.meta.env.VITE_APP_VERSION || '0.1.0',
+  name: env.VITE_APP_NAME || 'PharmaOpt',
+  version: env.VITE_APP_VERSION || '0.1.0',
 
   // Devise : dirham marocain, affiché « DH » (ex. « 12,50 DH »).
-  currency: import.meta.env.VITE_APP_CURRENCY || 'MAD',
+  currency: env.VITE_APP_CURRENCY || 'MAD',
   currencySymbol: 'DH',
   // Formatage des nombres : fr-FR dans toutes les langues pour garder les chiffres latins
   // (décision phase 0, à confirmer pour l'arabe).
@@ -17,13 +20,13 @@ export const APP_CONFIG = {
   visibleLocales: ['fr', 'ar'],
   defaultLocale: 'fr',
 
-  scannerCooldown: Number(import.meta.env.VITE_SCANNER_COOLDOWN) || 1500,
-  lowStockThreshold: Number(import.meta.env.VITE_LOW_STOCK_THRESHOLD) || 10,
+  scannerCooldown: Number(env.VITE_SCANNER_COOLDOWN) || 1500,
+  lowStockThreshold: Number(env.VITE_LOW_STOCK_THRESHOLD) || 10,
 
   features: {
     // Facturation, POS et clients hérités de School Store : masqués tant que les règles
     // de sortie de stock ne sont pas validées par le pharmacien responsable.
-    legacySales: import.meta.env.VITE_FEATURE_LEGACY_SALES === 'true'
+    legacySales: env.VITE_FEATURE_LEGACY_SALES === 'true'
   }
 }
 

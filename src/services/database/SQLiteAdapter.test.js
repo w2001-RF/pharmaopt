@@ -2,7 +2,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import path from 'node:path'
 import initSqlJs from 'sql.js'
-import { SQLiteAdapter, createMemoryStorage, DEFAULT_DB_NAME, LEGACY_DB_NAME } from './SQLiteAdapter.js'
+import { readFileSync } from 'node:fs'
+import { SQLiteAdapter, createMemoryStorage, DEFAULT_DB_NAME } from './SQLiteAdapter.js'
 import { buildSalesEntry, buildCreationAudit, buildCancellation } from '../sales/salesEntries.js'
 
 const wasmDir = path.resolve(process.cwd(), 'node_modules/sql.js/dist')
@@ -36,30 +37,64 @@ describe('SQLiteAdapter (schéma réel)', () => {
     expect(adapter.storage.files.has(DEFAULT_DB_NAME)).toBe(true)
   })
 
-  it('takes over an existing School Store database and keeps the original', async () => {
+  it('never copies an old School Store database', async () => {
     const SQL = await initSqlJs({ locateFile })
     const legacy = new SQL.Database()
-    legacy.run(`CREATE TABLE profiles (id TEXT PRIMARY KEY, email TEXT, full_name TEXT, password_hash TEXT, role TEXT, active INTEGER, created_at TEXT);
+    legacy.run("CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT); INSERT INTO products VALUES ('p1', 'Produit School Store');")
+    const storage = createMemoryStorage({ 'school_store.db': legacy.export() })
+    legacy.close()
+
+    const adapter = await makeAdapter({ storage })
+    expect(await adapter.findById('products', 'p1')).toBeNull()
+    expect(scalar(adapter, 'SELECT COUNT(*) FROM products')).toBe(0)
+    expect(storage.files.has('school_store.db')).toBe(true) // laissé intact
+  })
+
+  it('upgrades an older PharmaOpt file in place (legacy migrations still apply)', async () => {
+    const SQL = await initSqlJs({ locateFile })
+    const old = new SQL.Database()
+    old.run(`CREATE TABLE profiles (id TEXT PRIMARY KEY, email TEXT, full_name TEXT, password_hash TEXT, role TEXT, active INTEGER, created_at TEXT);
       CREATE TABLE categories (id TEXT PRIMARY KEY, name TEXT, description TEXT, created_at TEXT);
       CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT, price REAL, stock INTEGER, created_at TEXT, updated_at TEXT);
       CREATE TABLE invoices (id TEXT PRIMARY KEY, invoice_number TEXT, created_at TEXT);
       CREATE TABLE invoice_items (id TEXT PRIMARY KEY, invoice_id TEXT, product_id TEXT);
       INSERT INTO products (id, name, price, stock) VALUES ('p1', 'Produit existant', 12.5, 3);`)
-    const storage = createMemoryStorage({ [LEGACY_DB_NAME]: legacy.export() })
-    legacy.close()
+    const storage = createMemoryStorage({ [DEFAULT_DB_NAME]: old.export() })
+    old.close()
 
     const warn = vi.spyOn(console, 'warn')
     const adapter = await makeAdapter({ storage })
-    // Les migrations héritées doivent toutes s'appliquer (régression : index de colonne PRAGMA)
+    // Régression : index de colonne PRAGMA ; aucune migration ne doit échouer
     expect(warn).not.toHaveBeenCalledWith('Migration check failed', expect.anything())
     warn.mockRestore()
     const productColumns = adapter.db.exec('PRAGMA table_info(products)')[0].values.map(([, name]) => name)
-    expect(productColumns).toContain('low_stock_threshold')
-    expect(scalar(adapter, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('clients','payments','stock_adjustments')")).toBe(3)
-    expect(adapter.migratedFromLegacy).toBe(true)
+    expect(productColumns).toEqual(expect.arrayContaining(['low_stock_threshold', 'dci', 'ppv_cents', 'source']))
+    expect(scalar(adapter, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('clients','payments','stock_adjustments','sales_entries','app_meta')")).toBe(5)
     expect((await adapter.findById('products', 'p1')).name).toBe('Produit existant')
-    expect(storage.files.has(LEGACY_DB_NAME)).toBe(true)
-    expect(scalar(adapter, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'sales_entries'")).toBe(1)
+  })
+
+  it('starts from the bundled initial database on first launch only', async () => {
+    const initial = readFileSync(path.resolve(process.cwd(), 'data', DEFAULT_DB_NAME))
+    const initialData = vi.fn(async () => new Uint8Array(initial))
+    const storage = createMemoryStorage()
+    const first = await makeAdapter({ storage, initialData })
+    expect(first.startedFromInitialData).toBe(true)
+    const products = scalar(first, 'SELECT COUNT(*) FROM products')
+    expect(products).toBeGreaterThan(5000)
+    await addEntry(first)
+
+    const second = await makeAdapter({ storage, initialData })
+    expect(second.startedFromInitialData).toBe(false)
+    expect(initialData).toHaveBeenCalledTimes(1)
+    expect(await second.count('sales_entries')).toBe(1)
+  })
+
+  it('falls back to an empty database when the initial file is unreadable', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const adapter = await makeAdapter({ initialData: async () => new TextEncoder().encode('pas une base') })
+    warn.mockRestore()
+    expect(adapter.startedFromInitialData).toBe(false)
+    expect(scalar(adapter, "SELECT COUNT(*) FROM categories WHERE name = 'Médicaments'")).toBe(1)
   })
 
   it('stores a journal line with its audit record atomically', async () => {

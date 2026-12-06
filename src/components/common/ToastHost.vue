@@ -46,9 +46,9 @@ const { toasts, remove } = useToast()
   pointer-events: auto;
   animation: toast-in .2s ease-out;
 }
-.toast.error { background: #d95d4f; }
-.toast.success { background: #075b60; }
-.toast.info { background: #3b82f6; }
+.toast.error { background: var(--danger-solid); }
+.toast.success { background: var(--brand-strong); }
+.toast.info { background: var(--info-solid); }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 

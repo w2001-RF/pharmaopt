@@ -6,7 +6,9 @@ import { APP_CONFIG } from '../config/index.js'
 
 export function isLowStock(product) {
   const threshold = product?.low_stock_threshold ?? APP_CONFIG.lowStockThreshold
-  return Number(product?.stock ?? 0) < Number(threshold)
+  // Stock inconnu (NULL, ex. référence importée non encore inventoriée) : pas d'alerte.
+  if (product?.stock === null || product?.stock === undefined) return false
+  return Number(product.stock) < Number(threshold)
 }
 
 export const useProductsStore = defineStore('products', () => {

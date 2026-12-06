@@ -62,7 +62,7 @@ const isRTL = computed(() => locale.value === 'ar')
 
 <style scoped>
 .sidebar {
-  width: 250px; background: var(--teal-dark); color: white;
+  width: 250px; background: var(--sidebar-bg); color: var(--sidebar-ink);
   display: flex; flex-direction: column; flex-shrink: 0;
 }
 .brand {
@@ -70,23 +70,23 @@ const isRTL = computed(() => locale.value === 'ar')
   font-size: 1.1rem; font-weight: 700;
   border-bottom: 1px solid rgba(255,255,255,.14);
 }
-.logo { width: 32px; height: 32px; fill: none; stroke: #f5c86b; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.logo { width: 32px; height: 32px; fill: none; stroke: #7fe0b0; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
 .brand-name { display: block; }
-.brand small { display: block; margin-top: 3px; color: #a8d6d1; font-size: .72rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+.brand small { display: block; margin-top: 3px; color: var(--sidebar-ink); opacity: .75; font-size: .72rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
 
 :root[dir='rtl'] .brand {
   flex-direction: row-reverse;
 }
 .nav { display: flex; flex-direction: column; padding: 12px 0; flex: 1; }
 .nav-item {
-  margin: 3px 12px; padding: 13px 14px; color: #c3e0dc; text-decoration: none;
+  margin: 3px 12px; padding: 13px 14px; color: var(--sidebar-ink); opacity: .88; text-decoration: none;
   display: flex; align-items: center; gap: 12px;
   border-radius: 10px;
 }
-.nav-item:hover { background: rgba(255,255,255,.1); color: white; transform: translateX(3px); }
-.nav-item.router-link-exact-active { background: #f5c86b; color: #173042; box-shadow: 0 8px 18px rgba(0,0,0,.12); }
-.nav-item.highlight { background: #10b981; color: white; margin: 8px 12px; border-radius: 6px; }
-.nav-item.highlight:hover { background: #059669; }
+.nav-item:hover { background: rgba(255,255,255,.1); color: white; opacity: 1; transform: translateX(3px); }
+.nav-item.router-link-exact-active { background: #e2f3ea; color: #06492d; opacity: 1; font-weight: 600; box-shadow: 0 8px 18px rgba(0,0,0,.14); }
+.nav-item.highlight { background: var(--brand-strong); color: white; margin: 8px 12px; border-radius: 6px; }
+.nav-item.highlight:hover { filter: brightness(1.1); }
 .backdrop { display: none; }
 
 :root[dir='rtl'] .nav-item {

@@ -21,10 +21,10 @@ const totalAmount = computed(() => Math.max(0, props.subtotal - props.discountAm
 </script>
 
 <style scoped>
-.pos-summary { border-top: 2px solid #e5e7eb; display: grid; gap: 8px; padding-top: 14px; }
+.pos-summary { border-top: 2px solid var(--line); display: grid; gap: 8px; padding-top: 14px; }
 .summary-row { display: flex; justify-content: space-between; gap: 16px; }
-.discount { color: #047857; }
-.total { border-top: 1px dashed #d1d5db; color: #075b60; font-size: 1.2rem; font-weight: 700; padding-top: 10px; text-transform: uppercase; }
-.pay { border: 0; border-radius: 6px; background: #075b60; color: #fff; cursor: pointer; font-size: 1rem; font-weight: 700; margin-top: 8px; padding: 14px; }
+.discount { color: var(--success); }
+.total { border-top: 1px dashed var(--line-strong); color: var(--brand-strong); font-size: 1.2rem; font-weight: 700; padding-top: 10px; text-transform: uppercase; }
+.pay { border: 0; border-radius: 6px; background: var(--brand-strong); color: #fff; cursor: pointer; font-size: 1rem; font-weight: 700; margin-top: 8px; padding: 14px; }
 .pay:disabled { cursor: not-allowed; opacity: .5; }
 </style>

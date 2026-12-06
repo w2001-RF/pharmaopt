@@ -18,10 +18,10 @@
 .not-found h1 {
   font-size: 4rem;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--ink);
 }
 .not-found p {
-  color: #6b7280;
+  color: var(--muted);
   margin-bottom: 24px;
 }
 </style>

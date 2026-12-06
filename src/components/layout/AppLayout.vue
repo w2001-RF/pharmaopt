@@ -95,13 +95,13 @@ async function logout() {
   padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
   text-transform: uppercase;
 }
-.role-badge.manager { background: #fff0ca; color: #8a5e10; }
-.role-badge.agent { background: #d9f2ed; color: var(--teal-dark); }
+.role-badge.manager { background: var(--warning-soft); color: var(--warning-ink); }
+.role-badge.agent { background: var(--brand-soft); color: var(--brand-ink); }
 .btn-icon {
   display: inline-grid; place-items: center; background: var(--surface); border: 1px solid var(--line); padding: 8px; cursor: pointer;
   border-radius: 9px; font-size: 1.1rem;
 }
-.btn-icon:hover { background: #edf6f4; transform: translateY(-1px); }
+.btn-icon:hover { background: var(--surface-2); transform: translateY(-1px); }
 .content { width: 100%; max-width: 1440px; margin: 0 auto; padding: 30px 34px 48px; flex: 1; background: var(--paper); }
 
 :root[dir='rtl'] .topbar {

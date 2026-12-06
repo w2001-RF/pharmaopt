@@ -1,68 +1,108 @@
 # PharmaOpt
 
-Application locale de gestion et d'aide à la décision pour une pharmacie marocaine.
-Interface en français et en arabe, montants en dirhams (« 12,50 DH »), fonctionnement
-sans Internet sur le poste principal.
+Logiciel de gestion pour une pharmacie d'officine au Maroc.
+
+- Interface en **français** et en **arabe** (de droite à gauche).
+- Montants en **dirhams** : « 12,50 DH ».
+- Fonctionne **sans Internet** sur le poste de la pharmacie.
+
+Aujourd'hui, PharmaOpt sert à :
+
+- **saisir le carnet de ventes** rapidement, au clavier, ligne par ligne, sans rien
+  inventer : une quantité ou une date inconnue reste vide ;
+- **retrouver un médicament** parmi 5 709 références officielles, par nom, DCI ou
+  code-barres ;
+- **garder une trace** de chaque correction et de chaque annulation ;
+- **sauvegarder et restaurer** les données du poste.
+
+Les achats, le stock par lot, les péremptions et l'aide à la commande viendront ensuite.
+La feuille de route est dans [`plan-pharmaopt-corrige.md`](plan-pharmaopt-corrige.md).
 
 > PharmaOpt est un outil de gestion. Il **ne remplace pas** les registres
 > réglementaires de la pharmacie (ordonnancier, registre des substances vénéneuses et
-> stupéfiants, etc.) et ne stocke aucune donnée médicale nominative.
+> des stupéfiants…) et ne conserve **aucune donnée médicale nominative**.
 
-Projet issu de School Store Manager. Feuille de route : [`plan-pharmaopt-corrige.md`](plan-pharmaopt-corrige.md).
-Décisions techniques : [`docs/architecture.md`](docs/architecture.md).
-
-## Démarrage
+## Démarrer
 
 ```bash
 npm ci
-cp .env.example .env     # adaptateur sqlite par défaut
+cp .env.example .env
 npm run dev
 ```
 
-Comptes de démonstration créés dans une base neuve : `manager@demo.com` / `demo1234`
-(pharmacien) et `agent@demo.com` / `demo1234` (assistant). **Changez-les avant un usage
-réel.**
+Ouvrez l'adresse affichée, puis connectez-vous avec `manager@demo.com` / `demo1234`
+(pharmacien) ou `agent@demo.com` / `demo1234` (assistant). **Changez ces comptes avant
+un usage réel.**
 
-## Où sont les données ?
+## Les données
 
-Avec l'adaptateur `sqlite` (par défaut), la base `pharmaopt.db` est conservée dans le
-stockage privé du navigateur (OPFS), sur ce poste, pour cette adresse :
+### Au premier lancement
 
-- utilisez toujours **le même navigateur (Chrome ou Edge) et la même adresse** ;
-- « Effacer les données du site » supprime la base ;
-- faites des **exports réguliers** depuis l'écran *Sauvegarde* vers une clé USB ou un
-  second poste.
+L'application charge [`data/pharmaopt.db`](data/pharmaopt.db), une base livrée avec elle.
+Elle contient :
 
-Une base School Store existante (`school_store.db`) est reprise automatiquement au
-premier lancement (copie ; l'original est conservé).
+- le catalogue des médicaments issu du référentiel officiel publié sur data.gov.ma ;
+- les comptes de démonstration ;
+- aucune vente.
+
+**Les prix de ce référentiel datent de 2014 : vérifiez-les.** Source, licence, limites et
+procédure pour régénérer la base : [`data/README.md`](data/README.md).
+
+### Ensuite
+
+La base vit dans le stockage privé du navigateur, sur ce poste et pour cette adresse
+uniquement. Trois règles en découlent :
+
+1. utilisez toujours **le même navigateur** (Chrome ou Edge) **et la même adresse** ;
+2. « Effacer les données du site » **efface la base** ;
+3. exportez régulièrement une sauvegarde depuis l'écran **Sauvegarde**, vers une clé USB
+   ou un autre poste. L'application fait aussi une copie automatique par jour, mais
+   celle-ci reste sur le même poste.
+
+### Version en ligne (facultative)
+
+Pour utiliser PharmaOpt sur plusieurs postes, une base Supabase peut remplacer la base
+locale. Schéma, rôles et mise en place : [`supabase/README.md`](supabase/README.md).
 
 ## Commandes
 
 | Commande | Rôle |
 | --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm run lint` | ESLint |
-| `npm run test:run` | Tests (Vitest) |
-| `npm run build` | Build de production dans `dist/` |
+| `npm run dev` | Lance l'application en développement |
+| `npm run build` | Produit la version à déployer dans `dist/` |
+| `npm run test:run` | Lance les tests |
+| `npm run lint` | Vérifie le code |
+| `npm run db:build` | Régénère `data/pharmaopt.db` à partir du fichier officiel |
 
 ## Configuration
 
-Voir [`.env.example`](.env.example). Principales variables :
+Les variables se règlent dans `.env` ; la liste complète est dans
+[`.env.example`](.env.example).
 
-| Variable | Défaut | Rôle |
+| Variable | Valeur par défaut | Rôle |
 | --- | --- | --- |
-| `VITE_DB_ADAPTER` | `sqlite` | `sqlite`, `local`, `supabase` (optionnel) |
-| `VITE_SQLITE_DB_NAME` | `pharmaopt.db` | Nom du fichier de base |
+| `VITE_DB_ADAPTER` | `sqlite` | `sqlite` (local, hors ligne) ou `supabase` (en ligne) |
+| `VITE_SQLITE_DB_NAME` | `pharmaopt.db` | Nom de la base dans le navigateur |
 | `VITE_APP_CURRENCY` | `MAD` | Devise |
-| `VITE_FEATURE_LEGACY_SALES` | `false` | Réaffiche facturation, POS, clients et rapports hérités |
-| `VITE_BASE_PATH` | `/` | Sous-chemin de déploiement (ex. `/pharmaopt/`) |
+| `VITE_FEATURE_LEGACY_SALES` | `false` | Réaffiche facturation, caisse, clients et rapports hérités (base locale uniquement) |
+| `VITE_BASE_PATH` | `/` | Sous-chemin de déploiement, par exemple `/pharmaopt/` |
 
-## Version en ligne (Supabase, optionnel)
+## Documentation
 
-Le schéma de base de données d'un **nouveau** projet Supabase est dans
-[`supabase/schema.sql`](supabase/schema.sql) ; procédure de mise en place, rôles et sécurité :
-[`supabase/README.md`](supabase/README.md).
+| Document | Contenu |
+| --- | --- |
+| [`docs/architecture.md`](docs/architecture.md) | Choix techniques et limites connues |
+| [`data/README.md`](data/README.md) | Base livrée, source officielle et licence |
+| [`supabase/README.md`](supabase/README.md) | Version en ligne : schéma, rôles, sécurité |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Règles de contribution |
 
 ## Contribuer
 
-Voir [`CONTRIBUTING.md`](CONTRIBUTING.md). Ne jamais modifier `main` directement.
+Ne modifiez jamais `main` directement : créez une branche par sujet, puis ouvrez une
+demande de fusion. Les détails sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Licence des données
+
+Le catalogue des médicaments provient du Portail Open Data du Maroc (data.gov.ma). Il est
+diffusé sous [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) :
+voir [`data/README.md`](data/README.md).

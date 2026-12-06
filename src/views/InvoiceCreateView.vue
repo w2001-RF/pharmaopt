@@ -190,15 +190,15 @@ function checkMobile() {
 .invoice-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .invoice-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; gap: 12px; }
 .invoice-head h2 { margin: 0 0 8px; font-size: 1.2rem; }
-.customer-input { width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 8px; }
+.customer-input { width: 100%; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; margin-bottom: 8px; }
 .pos-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.clear-client { margin: -4px 0 8px; padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #4b5563; cursor: pointer; }
-.selected-client { margin: -4px 0 8px; color: #059669; font-size: 0.85rem; }
-.btn-secondary { background: #e5e7eb; color: #374151; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-.empty-cart { text-align: center; padding: 40px 20px; color: #6b7280; }
+.clear-client { margin: -4px 0 8px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+.selected-client { margin: -4px 0 8px; color: var(--success); font-size: 0.85rem; }
+.btn-secondary { background: var(--line); color: var(--ink); border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.empty-cart { text-align: center; padding: 40px 20px; color: var(--muted); }
 .empty-cart .hint { font-size: 0.85rem; }
 .lines { display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow-y: auto; margin-bottom: 16px; }
-.error-msg { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-top: 10px; }
+.error-msg { background: var(--danger-soft); color: var(--danger-ink); padding: 10px; border-radius: 6px; margin-top: 10px; }
 
 @media (max-width: 900px) {
   .invoice-grid { grid-template-columns: 1fr; }
@@ -217,6 +217,6 @@ function checkMobile() {
   .pos-actions .btn-secondary, .clear-client { min-height: 48px; text-align: left; }
   .customer-input { min-height: 44px; font-size: 16px; }
   .lines { max-height: none; }
-  :deep(.pos-summary .pay) { position: fixed; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 16px; z-index: 20; min-height: 52px; box-shadow: 0 10px 24px rgba(7, 91, 96, .25); }
+  :deep(.pos-summary .pay) { position: fixed; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 16px; z-index: 20; min-height: 52px; box-shadow: 0 10px 24px rgba(7, 92, 57, .25); }
 }
 </style>

@@ -198,31 +198,31 @@ function statusLabel(status) {
 .backup-reminder {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
   margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
-  background: #fff7e6; border: 1px solid #f5c86b; color: #7a4f05;
+  background: var(--warning-soft); border: 1px solid var(--warning-line); color: var(--warning-ink);
 }
 .backup-reminder a { font-weight: 700; color: inherit; }
 a.stat-card { text-decoration: none; color: inherit; }
 .dashboard h2 { margin: 0 0 20px; }
-.welcome-band { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 26px 28px; margin-bottom: 24px; border-radius: 18px; background: linear-gradient(120deg, #075b60, #087f78 58%, #3b9b8f); color: white; box-shadow: 0 14px 30px rgba(7, 91, 96, .2); }
+.welcome-band { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 26px 28px; margin-bottom: 24px; border-radius: 18px; background: linear-gradient(120deg, var(--sidebar-bg), var(--brand-strong) 70%); color: white; box-shadow: 0 14px 30px rgba(7, 92, 57, .2); }
 .welcome-band h2 { margin: 0 0 8px; color: white; font-size: 2rem; }
-.eyebrow { margin: 0 0 8px; color: #bde4df; font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.welcome-copy { margin: 0; color: #d5efeb; }
-.welcome-action { flex-shrink: 0; padding: 12px 16px; border-radius: 10px; background: #f5c86b; color: #173042; text-decoration: none; font-weight: 700; }
+.eyebrow { margin: 0 0 8px; color: var(--line-strong); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.welcome-copy { margin: 0; color: rgba(255, 255, 255, .85); }
+.welcome-action { flex-shrink: 0; padding: 12px 16px; border-radius: 10px; background: #ffffff; color: #06492d; text-decoration: none; font-weight: 700; }
 .welcome-action:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.15); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .stat-card {
   background: white; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 16px;
   align-items: center; box-shadow: var(--shadow);
 }
-.stat-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(23,48,66,.12); }
-.stat-card.highlight { background: linear-gradient(135deg, #ef765d, #d95d4f); color: white; border-color: transparent; }
-.stat-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #e7f4f1; font-size: 1.65rem; }
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(16, 48, 34,.12); }
+.stat-card.highlight { background: linear-gradient(135deg, var(--accent), var(--accent)); color: white; border-color: transparent; }
+.stat-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-soft); font-size: 1.65rem; }
 .highlight .stat-icon { background: rgba(255,255,255,.18); }
 .stat-value { font-size: 1.6rem; font-weight: 700; }
 .stat-label { font-size: 0.85rem; opacity: 0.8; }
 .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .action-card {
-  background: white; padding: 20px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: #1f2937;
+  background: white; padding: 20px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink);
   display: flex; align-items: center; gap: 12px; font-weight: 500;
   box-shadow: var(--shadow); transition: transform 0.2s;
 }
@@ -231,19 +231,19 @@ a.stat-card { text-decoration: none; color: inherit; }
 .history { margin-top: 24px; background: white; padding: 20px; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .section-head h3 { margin: 0; }
-.section-head a { color: #3b82f6; text-decoration: none; }
+.section-head a { color: var(--info); text-decoration: none; }
 .section-actions { display: flex; align-items: center; gap: 12px; }
-.section-actions button { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: white; color: #374151; cursor: pointer; }
+.section-actions button { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: white; color: var(--ink); cursor: pointer; }
 .section-actions button:disabled { cursor: wait; opacity: .55; }
 .invoice-list { display: grid; gap: 8px; }
-.invoice-row { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 12px; color: #1f2937; text-decoration: none; border: 1px solid #e5e7eb; border-radius: 8px; }
-.invoice-row:hover { background: #f9fafb; }
+.invoice-row { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; }
+.invoice-row:hover { background: var(--surface-2); }
 .invoice-row span:first-child { display: flex; flex-direction: column; gap: 3px; }
-.invoice-row small { color: #6b7280; }
+.invoice-row small { color: var(--muted); }
 .status { padding: 3px 9px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
-.status.paid { background: #d1fae5; color: #065f46; }
-.status.pending { background: #fef3c7; color: #92400e; }
-.status.cancelled { background: #fee2e2; color: #991b1b; }
-.empty { padding: 20px; color: #6b7280; text-align: center; }
+.status.paid { background: var(--success-soft); color: var(--success-ink); }
+.status.pending { background: var(--warning-soft); color: var(--warning-ink); }
+.status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
+.empty { padding: 20px; color: var(--muted); text-align: center; }
 @media (max-width: 640px) { .welcome-band { align-items: stretch; flex-direction: column; padding: 22px; } .welcome-action { text-align: center; } .invoice-row { grid-template-columns: 1fr auto; } .invoice-row .status { grid-column: 1 / -1; justify-self: start; } }
 </style>

@@ -4,6 +4,19 @@ import { SQLiteAdapter, DEFAULT_DB_NAME } from './SQLiteAdapter.js'
 import { LocalAdapter } from './LocalAdapter.js'
 
 /**
+ * Base de départ livrée avec l'application (data/pharmaopt.db : schéma complet, catégories,
+ * comptes de démonstration et catalogue de référence des médicaments). Chargée une seule
+ * fois, au tout premier lancement sur un poste ; ensuite la base vit dans l'OPFS.
+ * Le fichier est servi avec l'application : aucun accès Internet requis.
+ */
+async function loadInitialDatabase() {
+  const { default: url } = await import('../../../data/pharmaopt.db?url')
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+/**
  * Factory qui crée l'adapter approprié selon la configuration.
  *
  * Pour ajouter un nouveau moteur :
@@ -35,7 +48,8 @@ export function createDatabase() {
     // ---------- Développement local ----------
     case 'sqlite':
       return new SQLiteAdapter({
-        dbName: import.meta.env.VITE_SQLITE_DB_NAME || DEFAULT_DB_NAME
+        dbName: import.meta.env.VITE_SQLITE_DB_NAME || DEFAULT_DB_NAME,
+        initialData: loadInitialDatabase
       })
 
     case 'local':
@@ -47,7 +61,7 @@ export function createDatabase() {
         `[DB] Adapter "${type}" inconnu. Options : supabase | firebase | sqlite | local. ` +
         `Fallback sur "sqlite" pour le développement.`
       )
-      return new SQLiteAdapter()
+      return new SQLiteAdapter({ initialData: loadInitialDatabase })
   }
 }
 

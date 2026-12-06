@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "lint": "eslint . --ext .vue,.js"
+    "lint": "eslint . --ext .vue,.js",
+    "db:build": "node scripts/build-reference-db.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

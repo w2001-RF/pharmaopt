@@ -11,6 +11,9 @@
       <button class="btn-secondary" @click="showBulk = true">📥 {{ $t('common.import') }}</button>
       <button class="btn-primary" @click="openForm()">+ {{ $t('productsView.new') }}</button>
     </div>
+    <p v-if="referenceCount" class="reference-note" role="note">
+      ℹ️ {{ $t('productsView.referenceNote', { count: referenceCount }) }}
+    </p>
     <div v-if="store.loading" class="empty">{{ $t('common.loading') }}</div>
     <div v-else-if="filtered.length === 0" class="empty">{{ $t('productsView.noProducts') }}</div>
     <div v-else class="products-grid">
@@ -19,11 +22,12 @@
         <img v-if="p.image_url" :src="p.image_url" :alt="p.name" class="product-image" />
         <div class="product-head">
           <h3>{{ p.name }}</h3>
-          <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock }} {{ $t('productsView.inStock') }}</span>
+          <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock === null || p.stock === undefined ? $t('productsView.stockUnknown') : `${p.stock} ${$t('productsView.inStock')}` }}</span>
         </div>
+        <p v-if="p.dci" class="dci" dir="auto">💊 {{ p.dci }}</p>
         <p class="barcode">📊 {{ p.barcode }}</p>
         <p class="category" v-if="getCategoryName(p.category_id)">🏷️ {{ getCategoryName(p.category_id) }}</p>
-        <p class="price">{{ formatMoney(p.price) }}</p>
+        <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small></p>
         <div class="actions">
           <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
           <button class="btn-icon" @click="openForm(p)">✏️</button>
@@ -141,6 +145,7 @@ import { useCategoriesStore } from '../stores/categories.js'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
 import { formatMoney } from '../utils/format.js'
+import { normalizeSearchText } from '../services/sales/salesEntries.js'
 import { APP_CONFIG } from '../config/index.js'
 import { useToast } from '../composables/useToast.js'
 import Modal from '../components/common/Modal.vue'
@@ -183,12 +188,14 @@ async function refreshProducts() {
 
 const filtered = computed(() => {
   if (!debouncedSearch.value) return store.items
-  const s = debouncedSearch.value.toLowerCase()
+  const s = normalizeSearchText(debouncedSearch.value)
   return store.items.filter(p =>
-    p.name.toLowerCase().includes(s) ||
-    (p.barcode || '').includes(s)
+    normalizeSearchText(p.name).includes(s) ||
+    normalizeSearchText(p.dci || '').includes(s) ||
+    (p.barcode || '').includes(debouncedSearch.value.trim())
   )
 })
+const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014').length)
 const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(filtered)
 const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every(product => selectedIds.value.has(product.id)))
 
@@ -352,50 +359,53 @@ async function submitAdjust() {
 </script>
 
 <style scoped>
+.reference-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--info-soft); border: 1px solid var(--info-line); color: var(--info-ink); font-size: .9rem; }
+.dci { margin: 2px 0; color: var(--muted); font-size: .82rem; }
+.price-source { color: var(--muted); font-weight: 400; font-size: .75rem; }
 .toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
 .search-container { display: flex; align-items: center; flex: 1 1 240px; min-width: 200px; position: relative; }
-.search { width: 100%; padding: 10px 44px 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 0.95rem; box-sizing: border-box; transition: border-color .15s, box-shadow .15s; }
-.search:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
-.camera-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #eff6ff; border: none; border-radius: 8px; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; }
-.camera-btn:hover { background: #dbeafe; }
+.search { width: 100%; padding: 10px 44px 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 0.95rem; box-sizing: border-box; transition: border-color .15s, box-shadow .15s; }
+.search:focus { outline: none; border-color: var(--info); box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+.camera-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--info-soft); border: none; border-radius: 8px; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; }
+.camera-btn:hover { background: var(--info-soft); }
 .camera-btn:active { transform: translateY(-50%) scale(0.94); }
-.btn-primary { background: #3b82f6; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 500; }
-.btn-secondary { background: #e5e7eb; color: #374151; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; }
-.select-all { display: inline-flex; align-items: center; gap: 6px; color: #374151; font-size: .9rem; }
-.bulk-delete { padding: 10px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #b91c1c; cursor: pointer; }
+.btn-primary { background: var(--brand-strong); color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 500; }
+.btn-secondary { background: var(--line); color: var(--ink); border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; }
+.select-all { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: .9rem; }
+.bulk-delete { padding: 10px 12px; border: 1px solid var(--danger-line); border-radius: 8px; background: var(--danger-soft); color: var(--danger); cursor: pointer; }
 .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .product-card {
   background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
   display: flex; flex-direction: column; gap: 8px;
 }
-.product-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(23,48,66,.12); }
+.product-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(16, 48, 34,.12); }
 .select-item { align-self: flex-start; width: 16px; height: 16px; }
-.product-image { width: 100%; height: 140px; object-fit: scale-down; border-radius: 8px; background: #f3f4f6; }
+.product-image { width: 100%; height: 140px; object-fit: scale-down; border-radius: 8px; background: var(--surface-2); }
 .product-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 .product-head h3 { margin: 0; font-size: 1rem; }
-.badge { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-.badge.low { background: #fee2e2; color: #991b1b; }
-.barcode, .category { margin: 0; font-size: 0.85rem; color: #6b7280; }
-.price { margin: 8px 0; font-size: 1.3rem; font-weight: 700; color: #3b82f6; }
+.badge { background: var(--success-soft); color: var(--success-ink); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.badge.low { background: var(--danger-soft); color: var(--danger-ink); }
+.barcode, .category { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.price { margin: 8px 0; font-size: 1.3rem; font-weight: 700; color: var(--brand); }
 .actions { display: flex; gap: 8px; margin-top: auto; }
-.btn-icon { background: #f3f4f6; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-.btn-icon:hover { background: #e4f1ef; transform: translateY(-1px); }
-.btn-icon.danger:hover { background: #fee2e2; }
-.empty { text-align: center; padding: 40px; color: #6b7280; }
-.hint { color: #6b7280; font-size: .9rem; }
+.btn-icon { background: var(--surface-2); border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.btn-icon:hover { background: var(--brand-soft); transform: translateY(-1px); }
+.btn-icon.danger:hover { background: var(--danger-soft); }
+.empty { text-align: center; padding: 40px; color: var(--muted); }
+.hint { color: var(--muted); font-size: .9rem; }
 .form-group { margin-bottom: 12px; }
 .form-group label { display: block; margin-bottom: 4px; font-size: 0.9rem; font-weight: 500; }
 .form-group input, .form-group select, .form-group textarea {
-  width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;
 }
 .barcode-field { display: flex; gap: 8px; }
 .barcode-field input { min-width: 0; }
 .scan-form-barcode { flex: 0 0 42px; padding: 0; }
-.field-hint { display: block; color: #6b7280; font-size: .8rem; margin-top: 4px; }
+.field-hint { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-.btn-danger { background: #dc2626; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; }
-.error { margin: 0 0 12px; color: #b91c1c; background: #fef2f2; padding: 8px; border-radius: 6px; }
+.btn-danger { background: var(--danger-solid); color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; }
+.error { margin: 0 0 12px; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
 
 @media (max-width: 640px) {
   .toolbar { flex-direction: column; align-items: stretch; }

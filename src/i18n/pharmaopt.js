@@ -38,6 +38,9 @@ export const pharmaMessages = {
     },
     roles: { manager: 'Pharmacien', agent: 'Assistant' },
     productsView: {
+      referenceNote: '{count} références viennent du Référentiel des médicaments CNOPS 2014 (data.gov.ma, licence ODbL). Leurs prix sont ceux de 2014 : vérifiez-les avant de les utiliser.',
+      referencePrice: 'PPV 2014',
+      stockUnknown: 'stock non inventorié',
       title: 'Médicaments et produits',
       new: 'Nouvelle référence',
       newTitle: 'Nouvelle référence',
@@ -233,6 +236,9 @@ export const pharmaMessages = {
     },
     roles: { manager: 'صيدلي', agent: 'مساعد' },
     productsView: {
+      referenceNote: '{count} مرجعًا مأخوذة من مرجع الأدوية CNOPS 2014 (data.gov.ma، رخصة ODbL). أسعارها تعود إلى 2014: تحقق منها قبل استعمالها.',
+      referencePrice: 'ثمن 2014',
+      stockUnknown: 'مخزون غير مجرود',
       title: 'الأدوية والمنتجات',
       new: 'مرجع جديد',
       newTitle: 'مرجع جديد',
