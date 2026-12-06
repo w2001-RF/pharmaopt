@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./vitest.setup.js'],
       globals: true,
+      // Les stores importent le singleton `db` : en test on utilise l'adapter
+      // localStorage (jsdom) au lieu de sql.js, dont le .wasm n'est pas servi.
+      env: { VITE_DB_ADAPTER: 'local' },
       coverage: {
         provider: 'v8',
         reporter: ['text', 'json', 'html']
