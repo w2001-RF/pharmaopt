@@ -49,7 +49,7 @@ Une intégration continue (`.github/workflows/ci.yml`) exécute `lint`, `test:ru
 | Flux | Fichier | Comportement |
 | --- | --- | --- |
 | Validation de facture | `src/stores/invoices.js` (`createInvoice`) | Vérifie le stock, puis décrémente « best-effort » : RPC `decrement_stock` (Supabase) sinon `db.update(stock = max(0, stock − qté))`. **Non atomique hors Supabase ; stock négatif écrasé à 0.** |
-| Transaction de facture | `supabase/migrations/20260901000001_create_invoice_transaction.sql` | RPC `create_invoice_transaction` atomique, écrit dans `stock_movements` (Supabase uniquement). |
+| Transaction de facture | `supabase/legacy/school-store/migrations/20260901000001_create_invoice_transaction.sql` | RPC `create_invoice_transaction` (School Store). **Archivée : absente du schéma Supabase PharmaOpt.** |
 | Retour d'articles | `src/stores/invoices.js` (`returnItems`) | Réincrémente le stock, non atomique. |
 | Ajustement manuel | `src/stores/products.js` (`adjustStock`) | `max(0, stock + delta)` puis journal `stock_adjustments` best-effort. |
 | Édition produit | `ProductsView.vue` | Le champ `stock` est éditable directement. |
@@ -83,7 +83,7 @@ jamais de stock.
 ## 4. Modèle du journal des ventes (phase 2)
 
 Voir `src/services/sales/salesEntries.js` pour les règles et
-`supabase/migrations/20261206_sales_journal.sql` pour la version Supabase.
+`supabase/schema.sql` (section 3) pour la version Supabase.
 
 Choix de codage (les valeurs stockées sont ASCII pour éviter les erreurs d'encodage ;
 les libellés affichés sont traduits) :
@@ -139,8 +139,36 @@ Limites connues :
   protège contre la perte du poste ou l'effacement des données du navigateur.
 - Le composant `Pagination` hérité a des libellés codés en dur en français (affichés
   aussi en arabe).
-- Supabase : la migration `20261206_sales_journal.sql` n'a pas été exécutée sur un projet
-  réel ; `SupabaseAdapter.transaction` est séquentiel (non atomique).
+- Supabase : le schéma est vérifié dans PostgreSQL (PGlite, `supabase/schema.test.js`) mais
+  pas encore sur un projet réel ; `SupabaseAdapter.transaction` est séquentiel (non atomique).
 - Les comptes de démonstration (`demo1234`) et le hachage local non cryptographique
   doivent être remplacés avant un usage réel.
 - « Équipe » reste visible dans le menu mais nécessite Supabase (comportement hérité).
+
+## 7. Nouveau projet Supabase (décembre 2026)
+
+Le projet Supabase de School Store n'est pas réutilisé. `supabase/schema.sql` (identique à
+la migration unique `supabase/migrations/20261206000000_pharmaopt_init.sql`) crée une base
+PharmaOpt neuve ; l'ancien schéma et ses 13 migrations sont archivés dans
+`supabase/legacy/school-store/` et ne sont plus appliqués. Détails et procédure :
+[`supabase/README.md`](../supabase/README.md).
+
+Écarts corrigés par rapport au schéma School Store :
+
+- **Élévation de privilège à l'inscription** : le rôle saisi dans le formulaire
+  d'inscription était copié dans `profiles.role` ; n'importe qui pouvait devenir `manager`.
+  Le rôle est désormais dérivé des adhésions, et seul le premier compte d'un projet vide
+  devient titulaire.
+- **Fuite entre organisations** : produits, catégories, clients… étaient lisibles par tout
+  utilisateur authentifié. Toutes les tables sont filtrées par `organization_id`.
+- Code-barres et noms de catégorie uniques **par pharmacie** (et non globalement).
+- `stock_movements` étendu (lot, motif obligatoire pour les ajustements, source) et en
+  ajout seul ; le stock calculé (`stock_levels`) peut être négatif et reste visible.
+- Montants des nouvelles tables en centimes ; `products.price` reste décimal jusqu'à la
+  phase 3 pour les écrans existants.
+- Tables cibles des phases 4 à 7 (fournisseurs, achats, réceptions, lots, inventaires,
+  optimisation) créées dès maintenant.
+
+Non repris : factures, POS, clients, paiements (`VITE_FEATURE_LEGACY_SALES` ne doit pas
+être activé avec Supabase) ; le tableau de bord n'interroge plus ces tables quand la
+fonctionnalité est masquée.

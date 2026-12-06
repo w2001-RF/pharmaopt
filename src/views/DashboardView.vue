@@ -175,6 +175,8 @@ async function refreshDashboard() {
   stats.value.lowStock = lowStock.length
   lowStockProducts.value = lowStock.slice(0, 8)
   stats.value.categories = await db.count('categories')
+  // Tables héritées (facturation) : absentes du schéma Supabase PharmaOpt, ne pas les interroger.
+  if (!legacySales) return
   stats.value.clients = await db.count('clients')
   const invoices = await db.find('invoices')
   recentInvoices.value = invoices.slice(0, 8)

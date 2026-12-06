@@ -34,7 +34,7 @@ L'intégration continue (`.github/workflows/ci.yml`) relance ces trois commandes
 
 1. Description du besoin.
 2. Fichiers modifiés.
-3. Migrations de données éventuelles (SQLite `_ensureSchema` et/ou `supabase/migrations/`).
+3. Migrations de données éventuelles (SQLite `_ensureSchema` et/ou une **nouvelle** migration datée dans `supabase/migrations/`, en mettant `supabase/schema.sql` à jour et en complétant `supabase/schema.test.js`).
 4. Tests exécutés et résultats.
 5. Limites connues.
 6. Procédure de retour arrière si la modification touche aux données.

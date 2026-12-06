@@ -57,6 +57,12 @@ Voir [`.env.example`](.env.example). Principales variables :
 | `VITE_FEATURE_LEGACY_SALES` | `false` | Réaffiche facturation, POS, clients et rapports hérités |
 | `VITE_BASE_PATH` | `/` | Sous-chemin de déploiement (ex. `/pharmaopt/`) |
 
+## Version en ligne (Supabase, optionnel)
+
+Le schéma de base de données d'un **nouveau** projet Supabase est dans
+[`supabase/schema.sql`](supabase/schema.sql) ; procédure de mise en place, rôles et sécurité :
+[`supabase/README.md`](supabase/README.md).
+
 ## Contribuer
 
 Voir [`CONTRIBUTING.md`](CONTRIBUTING.md). Ne jamais modifier `main` directement.
