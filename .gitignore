@@ -6,5 +6,6 @@ dist
 *.log
 .DS_Store
 # data/ est versionné : base de départ livrée avec l'application (voir data/README.md)
+data/
 # Supabase CLI (lien local vers le projet)
 supabase/.temp/
