@@ -74,7 +74,15 @@ export const PRODUCT_REFERENCE_COLUMNS = [
   ['is_medicine', 'INTEGER'],
   ['requires_prescription', 'INTEGER'],
   ['source', 'TEXT'],
-  ['source_ref', 'TEXT']
+  ['source_ref', 'TEXT'],
+  // Fiche réglementaire (vides tant qu'une source autorisée ou le pharmacien ne les remplit pas)
+  ['composition', 'TEXT'],
+  ['atc_code', 'TEXT'],
+  ['market_status', "TEXT CHECK (market_status IS NULL OR market_status IN ('marketed', 'not_marketed', 'withdrawn'))"],
+  ['tableau', "TEXT CHECK (tableau IS NULL OR tableau IN ('A', 'B', 'C'))"],
+  ['product_nature', 'TEXT'],
+  ['is_reimbursable', 'INTEGER'],
+  ['notice_url', 'TEXT']
 ]
 
 /**

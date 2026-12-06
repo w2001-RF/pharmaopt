@@ -96,6 +96,7 @@ export function mapReferenceRow(row) {
   if (ppvCents === null) return { skipped: 'sans PPV (usage hospitalier)' }
   const kind = text(row.PRINCEPS_GENERIQUE)?.toUpperCase()
   const GENERIC_FLAGS = { G: 1, P: 0 } // G = générique, P = princeps
+  const rate = parseRate(row.TAUX_REMBOURSEMENT)
 
   return {
     product: {
@@ -109,7 +110,9 @@ export function mapReferenceRow(row) {
       presentation: text(row.PRESENTATION),
       ppv_cents: ppvCents,
       hospital_price_cents: priceToCents(row.PH),
-      reimbursement_rate: parseRate(row.TAUX_REMBOURSEMENT),
+      reimbursement_rate: rate,
+      // Le référentiel donne 0 % pour un médicament non remboursé ; taux absent = inconnu.
+      is_reimbursable: rate === null ? null : rate > 0 ? 1 : 0,
       is_generic: GENERIC_FLAGS[kind] ?? null,
       is_medicine: 1,
       source: REFERENCE_SOURCE.id,

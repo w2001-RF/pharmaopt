@@ -6,11 +6,57 @@
         <button class="btn-icon camera-btn" @click="openSearchScanner" :title="$t('productsView.scanBarcode')" :aria-label="$t('productsView.scanBarcode')">📷</button>
       </div>
       <button class="btn-secondary refresh-button" type="button" :disabled="store.loading" :title="$t('actions.refresh')" @click="refreshProducts">↻ {{ $t('actions.refresh') }}</button>
-      <label class="select-all"><input type="checkbox" :checked="allSelected" @change="toggleAll" /> Tout sélectionner</label>
+      <button class="btn-secondary filters-toggle" type="button" :aria-expanded="showFilters" aria-controls="product-filters" @click="showFilters = !showFilters">
+        ⚙️ {{ $t('productFilters.toggle') }}<span v-if="activeFilterCount" class="filters-count">{{ activeFilterCount }}</span>
+      </button>
+      <label class="select-all"><input type="checkbox" :checked="allSelected" @change="toggleAll" /> {{ $t('productFilters.selectAll') }}</label>
       <button v-if="selectedIds.size" class="bulk-delete" type="button" @click="requestBulkDelete">🗑️ Supprimer ({{ selectedIds.size }})</button>
       <button class="btn-secondary" @click="showBulk = true">📥 {{ $t('common.import') }}</button>
       <button class="btn-primary" @click="openForm()">+ {{ $t('productsView.new') }}</button>
     </div>
+    <section v-if="showFilters" id="product-filters" class="filters-panel" :aria-label="$t('productFilters.toggle')">
+      <div class="form-group">
+        <label for="pf-category">{{ $t('common.category') }}</label>
+        <select id="pf-category" v-model="filters.categoryId">
+          <option value="">{{ $t('productFilters.all') }}</option>
+          <option value="none">— {{ $t('productsView.noCategory') }} —</option>
+          <option v-for="c in categoriesStore.items" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pf-min">{{ $t('productFilters.price') }}</label>
+        <div class="price-range">
+          <input id="pf-min" v-model="filters.priceMin" type="number" min="0" step="0.01" :placeholder="$t('productFilters.min')" :aria-label="$t('productFilters.priceMin')" />
+          <span aria-hidden="true">–</span>
+          <input v-model="filters.priceMax" type="number" min="0" step="0.01" :placeholder="$t('productFilters.max')" :aria-label="$t('productFilters.priceMax')" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pf-dci">{{ $t('productDetails.dci') }}</label>
+        <input id="pf-dci" v-model="filters.dci" dir="auto" placeholder="PARACETAMOL" />
+      </div>
+      <div class="form-group">
+        <label for="pf-dosage">{{ $t('productDetails.dosage') }}</label>
+        <input id="pf-dosage" v-model="filters.dosage" dir="auto" placeholder="500 MG" />
+      </div>
+      <div class="form-group">
+        <label for="pf-reimb">{{ $t('productDetails.reimbursable') }}</label>
+        <select id="pf-reimb" v-model="filters.reimbursable">
+          <option v-for="o in flagFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pf-generic">{{ $t('productDetails.isGeneric') }}</label>
+        <select id="pf-generic" v-model="filters.generic">
+          <option v-for="o in flagFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <label class="low-stock-filter"><input v-model="filters.lowStock" type="checkbox" /> {{ $t('productFilters.lowStock') }}</label>
+      <div class="filters-footer">
+        <span aria-live="polite">{{ $t('productFilters.results', { count: filtered.length, total: store.items.length }) }}</span>
+        <button type="button" class="btn-secondary" :disabled="!activeFilterCount" @click="resetFilters">{{ $t('productFilters.reset') }}</button>
+      </div>
+    </section>
     <p v-if="referenceCount" class="reference-note" role="note">
       ℹ️ {{ $t('productsView.referenceNote', { count: referenceCount }) }}
     </p>
@@ -25,6 +71,11 @@
           <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock === null || p.stock === undefined ? $t('productsView.stockUnknown') : `${p.stock} ${$t('productsView.inStock')}` }}</span>
         </div>
         <p v-if="p.dci" class="dci" dir="auto">💊 {{ p.dci }}</p>
+        <p v-if="p.laboratory" class="dci" dir="auto">🏭 {{ p.laboratory }}</p>
+        <p v-if="sheetTags(p).length" class="sheet-tags">
+          <span v-for="tag in sheetTags(p)" :key="tag.key" class="sheet-tag" :class="tag.tone">{{ tag.label }}</span>
+          <a v-if="p.notice_url" :href="p.notice_url" target="_blank" rel="noopener noreferrer" class="sheet-tag link">📄 {{ $t('productDetails.notice') }}</a>
+        </p>
         <p class="barcode">📊 {{ p.barcode }}</p>
         <p class="category" v-if="getCategoryName(p.category_id)">🏷️ {{ getCategoryName(p.category_id) }}</p>
         <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small></p>
@@ -58,7 +109,7 @@
           </div>
           <div class="form-group">
             <label>{{ $t('common.stock') }}</label>
-            <input v-model.number="form.stock" type="number" min="0" />
+            <input v-model="form.stock" type="number" min="0" step="1" :placeholder="$t('productsView.stockUnknown')" />
           </div>
         </div>
         <div class="form-group">
@@ -82,6 +133,117 @@
           <input v-model="form.image_url" type="url" placeholder="https://..." />
           <input type="file" accept="image/*" @change="loadImage" />
         </div>
+        <details class="product-sheet" :open="hasSheetData(form)">
+          <summary>{{ $t('productDetails.title') }}</summary>
+          <p class="field-hint">{{ $t('productDetails.hint') }}</p>
+          <div class="form-group">
+            <label for="pd-lab">{{ $t('productDetails.laboratory') }}</label>
+            <input id="pd-lab" v-model="form.laboratory" dir="auto" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-dci">{{ $t('productDetails.dci') }}</label>
+              <input id="pd-dci" v-model="form.dci" dir="auto" />
+            </div>
+            <div class="form-group">
+              <label for="pd-dosage">{{ $t('productDetails.dosage') }}</label>
+              <input id="pd-dosage" v-model="form.dosage" dir="auto" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pd-composition">{{ $t('productDetails.composition') }}</label>
+            <textarea id="pd-composition" v-model="form.composition" rows="2" dir="auto"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-form">{{ $t('productDetails.dosageForm') }}</label>
+              <input id="pd-form" v-model="form.dosage_form" dir="auto" />
+            </div>
+            <div class="form-group">
+              <label for="pd-presentation">{{ $t('productDetails.presentation') }}</label>
+              <input id="pd-presentation" v-model="form.presentation" dir="auto" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-class">{{ $t('productDetails.therapeuticClass') }}</label>
+              <input id="pd-class" v-model="form.therapeutic_class" dir="auto" />
+            </div>
+            <div class="form-group">
+              <label for="pd-atc">{{ $t('productDetails.atcCode') }}</label>
+              <input id="pd-atc" v-model="form.atc_code" dir="ltr" placeholder="N02BE01" maxlength="7" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-nature">{{ $t('productDetails.nature') }}</label>
+              <input id="pd-nature" v-model="form.product_nature" list="pd-natures" dir="auto" />
+              <datalist id="pd-natures"><option v-for="n in PRODUCT_NATURES" :key="n" :value="n" /></datalist>
+            </div>
+            <div class="form-group">
+              <label for="pd-medicine">{{ $t('productDetails.isMedicine') }}</label>
+              <select id="pd-medicine" v-model="form.is_medicine">
+                <option v-for="o in flagOptions" :key="String(o.value)" :value="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-status">{{ $t('productDetails.status') }}</label>
+              <select id="pd-status" v-model="form.market_status">
+                <option :value="null">— {{ $t('productDetails.unknown') }} —</option>
+                <option v-for="s in MARKET_STATUSES" :key="s" :value="s">{{ $t(`productDetails.statuses.${s}`) }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pd-tableau">{{ $t('productDetails.tableau') }}</label>
+              <select id="pd-tableau" v-model="form.tableau">
+                <option :value="null">— {{ $t('productDetails.none') }} —</option>
+                <option v-for="tb in TABLEAUX" :key="tb" :value="tb">{{ $t('productDetails.tableauValue', { tableau: tb }) }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-ppv">{{ $t('productDetails.ppv') }}</label>
+              <input id="pd-ppv" v-model="form.ppv" type="number" step="0.01" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="pd-ph">{{ $t('productDetails.hospitalPrice') }}</label>
+              <input id="pd-ph" v-model="form.hospital_price" type="number" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-reimb">{{ $t('productDetails.reimbursable') }}</label>
+              <select id="pd-reimb" v-model="form.is_reimbursable">
+                <option v-for="o in flagOptions" :key="String(o.value)" :value="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pd-rate">{{ $t('productDetails.rate') }}</label>
+              <input id="pd-rate" v-model="form.reimbursement_rate" type="number" min="0" max="100" step="1" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pd-generic">{{ $t('productDetails.isGeneric') }}</label>
+              <select id="pd-generic" v-model="form.is_generic">
+                <option v-for="o in flagOptions" :key="String(o.value)" :value="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pd-rx">{{ $t('productDetails.prescription') }}</label>
+              <select id="pd-rx" v-model="form.requires_prescription">
+                <option v-for="o in flagOptions" :key="String(o.value)" :value="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pd-notice">{{ $t('productDetails.noticeUrl') }}</label>
+            <input id="pd-notice" v-model="form.notice_url" type="url" dir="ltr" placeholder="https://..." />
+          </div>
+        </details>
         <div v-if="formError" class="error" aria-live="polite" role="alert">{{ formError }}</div>
         <div class="form-actions">
           <button type="button" class="btn-secondary" @click="showForm = false">{{ $t('common.cancel') }}</button>
@@ -139,13 +301,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useProductsStore, isLowStock } from '../stores/products.js'
 import { useCategoriesStore } from '../stores/categories.js'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
 import { formatMoney } from '../utils/format.js'
 import { normalizeSearchText } from '../services/sales/salesEntries.js'
+import { MARKET_STATUSES, TABLEAUX, PRODUCT_NATURES, normalizeProductDetails, toProductForm } from '../services/catalog/productDetails.js'
+import { countActiveFilters, emptyProductFilters, filterProducts } from '../services/catalog/productFilters.js'
 import { APP_CONFIG } from '../config/index.js'
 import { useToast } from '../composables/useToast.js'
 import Modal from '../components/common/Modal.vue'
@@ -176,7 +340,56 @@ const formError = ref('')
 const adjustTarget = ref(null)
 const adjustForm = ref({ delta: 0, reason: 'correction' })
 const adjustError = ref('')
-const productFields = { name: ['name', 'nom'], barcode: ['barcode', 'code_barres', 'codebarres'], price: ['price', 'prix'], stock: ['stock'], category_id: ['category_id', 'categorie_id', 'categorie', 'category'], image_url: ['image_url', 'image'] }
+const productFields = {
+  name: ['name', 'nom'],
+  barcode: ['barcode', 'code_barres', 'codebarres'],
+  price: ['price', 'prix'],
+  stock: ['stock'],
+  category_id: ['category_id', 'categorie_id', 'categorie', 'category'],
+  image_url: ['image_url', 'image'],
+  laboratory: ['laboratory', 'laboratoire', 'distributeur', 'fabricant', 'distributeur_ou_fabriquant', 'distributeur_ou_fabricant'],
+  dci: ['dci'],
+  composition: ['composition'],
+  dosage: ['dosage'],
+  dosage_form: ['dosage_form', 'forme'],
+  presentation: ['presentation'],
+  therapeutic_class: ['therapeutic_class', 'classe_therapeutique'],
+  atc_code: ['atc_code', 'code_atc', 'atc'],
+  market_status: ['market_status', 'statut'],
+  tableau: ['tableau'],
+  product_nature: ['product_nature', 'nature_du_produit', 'nature'],
+  is_medicine: ['is_medicine', 'medicament'],
+  ppv: ['ppv'],
+  hospital_price: ['hospital_price', 'prix_hospitalier', 'ph'],
+  is_reimbursable: ['is_reimbursable', 'remboursement', 'remboursable'],
+  reimbursement_rate: ['reimbursement_rate', 'taux_remboursement', 'taux'],
+  notice_url: ['notice_url', 'notice', 'notice_en_francais']
+}
+const flagOptions = computed(() => [
+  { value: null, label: `— ${t('productDetails.unknown')} —` },
+  { value: true, label: t('productDetails.yes') },
+  { value: false, label: t('productDetails.no') }
+])
+const SHEET_FIELDS = ['laboratory', 'composition', 'therapeutic_class', 'atc_code', 'market_status', 'tableau', 'product_nature', 'notice_url', 'is_reimbursable', 'ppv', 'hospital_price']
+
+function hasSheetData(product) {
+  return SHEET_FIELDS.some(key => product[key] !== null && product[key] !== undefined && product[key] !== '')
+}
+
+/** Pastilles de la carte produit : seulement ce qui est connu. */
+function sheetTags(p) {
+  const tags = []
+  if (p.atc_code) tags.push({ key: 'atc', label: `ATC ${p.atc_code}` })
+  if (p.tableau) tags.push({ key: 'tableau', label: t('productDetails.tableauValue', { tableau: p.tableau }), tone: 'warn' })
+  if (p.requires_prescription) tags.push({ key: 'rx', label: t('productDetails.prescriptionShort'), tone: 'warn' })
+  if (p.is_reimbursable === 1 || p.is_reimbursable === true) {
+    tags.push({ key: 'reimb', label: p.reimbursement_rate ? t('productDetails.reimbursedRate', { rate: p.reimbursement_rate }) : t('productDetails.reimbursed'), tone: 'ok' })
+  } else if (p.is_reimbursable === 0 || p.is_reimbursable === false) {
+    tags.push({ key: 'reimb', label: t('productDetails.notReimbursed') })
+  }
+  if (p.market_status && p.market_status !== 'marketed') tags.push({ key: 'status', label: t(`productDetails.statuses.${p.market_status}`), tone: 'danger' })
+  return tags
+}
 
 onMounted(async () => {
   await Promise.all([store.fetchAll(), categoriesStore.fetchAll()])
@@ -186,15 +399,32 @@ async function refreshProducts() {
   await Promise.all([store.fetchAll(), categoriesStore.fetchAll()])
 }
 
-const filtered = computed(() => {
+const showFilters = ref(false)
+const filters = ref(emptyProductFilters())
+const activeFilterCount = computed(() => countActiveFilters(filters.value))
+const flagFilterOptions = computed(() => [
+  { value: 'any', label: t('productFilters.all') },
+  { value: 'yes', label: t('productDetails.yes') },
+  { value: 'no', label: t('productDetails.no') },
+  { value: 'unknown', label: t('productDetails.unknown') }
+])
+function resetFilters() {
+  filters.value = emptyProductFilters()
+}
+watch(filters, () => resetPage(), { deep: true })
+
+const searched = computed(() => {
   if (!debouncedSearch.value) return store.items
   const s = normalizeSearchText(debouncedSearch.value)
   return store.items.filter(p =>
     normalizeSearchText(p.name).includes(s) ||
     normalizeSearchText(p.dci || '').includes(s) ||
+    normalizeSearchText(p.laboratory || '').includes(s) ||
+    normalizeSearchText(p.atc_code || '').startsWith(s) ||
     (p.barcode || '').includes(debouncedSearch.value.trim())
   )
 })
+const filtered = computed(() => filterProducts(searched.value, filters.value, { isLowStock }))
 const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014').length)
 const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(filtered)
 const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every(product => selectedIds.value.has(product.id)))
@@ -262,8 +492,8 @@ function getCategoryName(id) {
 
 function openForm(p = null) {
   form.value = p
-    ? { ...p }
-    : { name: '', barcode: '', price: 0, stock: 0, low_stock_threshold: null, category_id: null, description: '', image_url: '' }
+    ? toProductForm(p)
+    : { name: '', barcode: '', price: 0, stock: null, low_stock_threshold: null, category_id: null, description: '', image_url: '', ppv: null, hospital_price: null, is_medicine: null, is_generic: null, is_reimbursable: null, requires_prescription: null, market_status: null, tableau: null }
   formError.value = ''
   showForm.value = true
 }
@@ -311,7 +541,10 @@ async function createRows(rows, onProgress = () => {}) {
   for (const [index, row] of rows.entries()) {
     if (!row.name) throw new Error('Chaque produit doit avoir un nom')
     const category = categoriesStore.items.find(item => item.id === row.category_id || item.name.toLowerCase() === row.category_id?.toLowerCase())
-    await store.create({ ...row, price: Number(row.price || 0), stock: Number(row.stock || 0), category_id: category?.id || null, image_url: row.image_url || '' })
+    // Stock vide = inconnu (null), jamais 0.
+    const { value, error } = normalizeProductDetails({ ...row, price: Number(row.price || 0), category_id: category?.id || null, image_url: row.image_url || '' })
+    if (error) throw new Error(`${t('productDetails.errorAtRow', { row: index + 1 })} ${t(`productDetails.errors.${error}`)}`)
+    await store.create(value)
     onProgress(index + 1)
   }
   showBulk.value = false
@@ -319,11 +552,16 @@ async function createRows(rows, onProgress = () => {}) {
 
 async function save() {
   formError.value = ''
+  const { value, error } = normalizeProductDetails(form.value)
+  if (error) {
+    formError.value = t(`productDetails.errors.${error}`)
+    return
+  }
   try {
-    if (form.value.id) {
-      await store.update(form.value.id, form.value)
+    if (value.id) {
+      await store.update(value.id, value)
     } else {
-      await store.create(form.value)
+      await store.create(value)
     }
     showForm.value = false
   } catch (e) { formError.value = e.message }
@@ -361,6 +599,21 @@ async function submitAdjust() {
 <style scoped>
 .reference-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--info-soft); border: 1px solid var(--info-line); color: var(--info-ink); font-size: .9rem; }
 .dci { margin: 2px 0; color: var(--muted); font-size: .82rem; }
+.sheet-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.sheet-tag { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); text-decoration: none; }
+.sheet-tag.ok { background: var(--success-soft); color: var(--success-ink); border-color: var(--success-line); }
+.sheet-tag.warn { background: var(--warning-soft); color: var(--warning-ink); border-color: var(--warning-line); }
+.sheet-tag.danger { background: var(--danger-soft); color: var(--danger-ink); border-color: var(--danger-line); }
+.sheet-tag.link { color: var(--brand-strong); border-color: var(--brand-soft); }
+.filters-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; align-items: end; margin: 0 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.filters-panel .form-group { margin: 0; }
+.price-range { display: flex; align-items: center; gap: 6px; }
+.price-range input { min-width: 0; }
+.low-stock-filter { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.filters-footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .88rem; }
+.filters-count { margin-inline-start: 6px; padding: 0 7px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .75rem; }
+.product-sheet { margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.product-sheet summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .price-source { color: var(--muted); font-weight: 400; font-size: .75rem; }
 .toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
 .search-container { display: flex; align-items: center; flex: 1 1 240px; min-width: 200px; position: relative; }

@@ -49,12 +49,12 @@ node .claude/skills/run-pharmaopt/driver.mjs shot products --locale ar --theme d
 - `smoke`:
   1. logs in as `manager@demo.com` / `demo1234`;
   2. dashboard;
-  3. products, searching "paracetamol";
+  3. products: searches "paracetamol", applies 4 filters (not reimbursed, generic, 500 mg, ≤ 50 DH) and opens the "Fiche médicament" of the first result;
   4. journal: enters `Doliprane` / `25,50` twice, cancels one line with a reason, opens its history;
   5. switches the app to Arabic and checks `dir=rtl`;
   6. backup screen.
 
-  Screenshots are `1-dashboard.png` … `5-backup-ar.png`.
+  Screenshots are `1-dashboard.png`, `2-products.png`, `2b-products-filters.png`, `2c-product-sheet.png`, then `3-…` to `5-backup-ar.png`.
 - `shot <route> [--locale fr|ar] [--theme light|dark]`: logs in, opens `#/<route>`,
   prints the start of `<main>` text and saves one screenshot. Routes include `dashboard`,
   `journal`, `products`, `categories`, `team`, `backup` and `profile`.
@@ -78,7 +78,7 @@ powershell -NoProfile -c "Set-Location 'C:\Users\BXSW0279\Desktop\Projects\pharm
 npm run lint
 ```
 
-Expected: 15 files and 164 tests pass, and lint prints nothing. Run vitest from a working directory
+Expected: 17 files and 183 tests pass, and lint prints nothing. Run vitest from a working directory
 whose drive letter is **uppercase `C:`**; see Gotchas.
 
 ## Supabase (linked project)

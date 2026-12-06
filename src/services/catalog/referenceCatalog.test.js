@@ -21,6 +21,7 @@ describe('referenceCatalog', () => {
       ppv_cents: 1400,
       hospital_price_cents: 870,
       reimbursement_rate: 70,
+      is_reimbursable: 1,
       is_generic: 0,
       stock: null,
       source: 'cnops-2014'
@@ -29,7 +30,12 @@ describe('referenceCatalog', () => {
 
   it('keeps unknown values empty', () => {
     const { product } = mapReferenceRow({ ...row, PH: 0, DCI1: '  ', TAUX_REMBOURSEMENT: null, PRINCEPS_GENERIQUE: null })
-    expect(product).toMatchObject({ hospital_price_cents: null, dci: null, reimbursement_rate: null, is_generic: null })
+    expect(product).toMatchObject({ hospital_price_cents: null, dci: null, reimbursement_rate: null, is_reimbursable: null, is_generic: null })
+  })
+
+  it('reads a 0 % rate as "not reimbursed", not as unknown', () => {
+    const { product } = mapReferenceRow({ ...row, TAUX_REMBOURSEMENT: '0%' })
+    expect(product).toMatchObject({ reimbursement_rate: 0, is_reimbursable: 0 })
   })
 
   it('skips hospital-only medicines (no PPV) and invalid barcodes', () => {

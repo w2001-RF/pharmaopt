@@ -97,6 +97,23 @@ async function smoke() {
   log('products, first hit for "paracetamol":', await text(page.locator('.product-card').first()))
   await shot('2-products')
 
+  // Filters: reimbursable = no, generic = yes, dosage 500 mg, price <= 50
+  await page.fill('.search', '')
+  await page.click('.filters-toggle')
+  await page.selectOption('#pf-reimb', 'no')
+  await page.selectOption('#pf-generic', 'yes')
+  await page.fill('#pf-dosage', '500 mg')
+  await page.fill('[aria-label="Prix maximum"]', '50')
+  await page.waitForTimeout(600)
+  log('filters:', await text(page.locator('.filters-footer span')), '| badge:', await text(page.locator('.filters-count')))
+  await shot('2b-products-filters')
+  await page.locator('.product-card .actions button', { hasText: '✏️' }).first().click()
+  await page.waitForSelector('.product-sheet[open]')
+  log('sheet open, reimbursable =', await page.locator('#pd-reimb option:checked').innerText(), '| ppv =', await page.inputValue('#pd-ppv'))
+  await page.locator('.modal').screenshot({ path: join(OUT, '2c-product-sheet.png') })
+  await page.keyboard.press('Escape')
+  await page.click('.filters-footer button')
+
   await page.goto(BASE + '#/journal')
   await page.waitForSelector('#je-label')
   for (let i = 0; i < 2; i++) {

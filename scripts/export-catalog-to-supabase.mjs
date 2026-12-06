@@ -76,10 +76,11 @@ const COLS = [
   'id', 'name', 'description', 'barcode', 'category_name', 'active', 'price', 'dci', 'dosage',
   'dosage_form', 'presentation', 'laboratory', 'therapeutic_class', 'ppv_cents',
   'hospital_price_cents', 'practiced_price_cents', 'reimbursement_rate', 'is_generic',
-  'is_medicine', 'requires_prescription', 'stock', 'low_stock_threshold', 'source', 'source_ref'
+  'is_medicine', 'requires_prescription', 'stock', 'low_stock_threshold', 'source', 'source_ref',
+  'composition', 'atc_code', 'market_status', 'tableau', 'product_nature', 'is_reimbursable', 'notice_url'
 ]
-const BOOLS = new Set(['active', 'is_generic', 'is_medicine', 'requires_prescription'])
-const TYPES = { id: 'uuid', active: 'boolean', is_generic: 'boolean', is_medicine: 'boolean', requires_prescription: 'boolean', price: 'numeric', ppv_cents: 'integer', hospital_price_cents: 'integer', practiced_price_cents: 'integer', reimbursement_rate: 'integer', stock: 'integer', low_stock_threshold: 'integer' }
+const BOOLS = new Set(['active', 'is_generic', 'is_medicine', 'requires_prescription', 'is_reimbursable'])
+const TYPES = { id: 'uuid', active: 'boolean', is_generic: 'boolean', is_reimbursable: 'boolean', is_medicine: 'boolean', requires_prescription: 'boolean', price: 'numeric', ppv_cents: 'integer', hospital_price_cents: 'integer', practiced_price_cents: 'integer', reimbursement_rate: 'integer', stock: 'integer', low_stock_threshold: 'integer' }
 const row = p =>
   '  (' +
   COLS.map(c => {

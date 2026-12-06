@@ -300,6 +300,14 @@ CREATE TABLE IF NOT EXISTS public.products (
   image_url TEXT,
   source TEXT,                 -- origine de la fiche : saisie, import, liste officielle…
   source_ref TEXT,
+  -- Fiche réglementaire (facultative ; vide tant qu'une source autorisée ou le pharmacien ne la remplit pas)
+  composition TEXT,
+  atc_code TEXT CHECK (atc_code IS NULL OR atc_code ~ '^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$'),
+  market_status TEXT CHECK (market_status IS NULL OR market_status IN ('marketed', 'not_marketed', 'withdrawn')),
+  tableau TEXT CHECK (tableau IS NULL OR tableau IN ('A', 'B', 'C')),  -- substances vénéneuses
+  product_nature TEXT,
+  is_reimbursable BOOLEAN,     -- NULL = non renseigné
+  notice_url TEXT CHECK (notice_url IS NULL OR notice_url ~ '^https?://'),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -307,6 +315,7 @@ CREATE TABLE IF NOT EXISTS public.products (
 CREATE UNIQUE INDEX IF NOT EXISTS products_org_barcode_key ON public.products(organization_id, barcode) WHERE barcode IS NOT NULL;
 CREATE INDEX IF NOT EXISTS products_org_name_idx ON public.products(organization_id, name);
 CREATE INDEX IF NOT EXISTS products_org_dci_idx ON public.products(organization_id, dci);
+CREATE INDEX IF NOT EXISTS products_org_atc_idx ON public.products (organization_id, atc_code);
 CREATE INDEX IF NOT EXISTS products_category_idx ON public.products(category_id);
 
 DROP TRIGGER IF EXISTS products_updated_at ON public.products;
