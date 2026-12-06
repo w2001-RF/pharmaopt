@@ -3,6 +3,8 @@
  * Supports thermal receipt printers via WebUSB API
  * Common thermal printer VIDs: Epson (0x04b8), Star Micronics (0x0519), Zebra (0x0b1d)
  */
+import { formatMoney as formatAppMoney } from '../../utils/format.js'
+import { APP_CONFIG } from '../../config/index.js'
 
 export class ThermalPrinter {
   constructor() {
@@ -120,7 +122,7 @@ export class ThermalPrinter {
   async printReceipt(invoice, options = {}) {
     const {
       paperWidth = 80, // mm
-      companyName = 'School Store',
+      companyName = APP_CONFIG.name,
       showLogo = true
     } = options
 
@@ -208,11 +210,7 @@ export class ThermalPrinter {
    * Format money value
    */
   formatMoney(value) {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 2
-    }).format(value)
+    return formatAppMoney(value)
   }
 
   /**

@@ -1,7 +1,62 @@
+/**
+ * Paramètres métier centralisés de PharmaOpt.
+ * Toute valeur surchargée par variable d'environnement est documentée dans .env.example.
+ */
 export const APP_CONFIG = {
-  name: import.meta.env.VITE_APP_NAME || 'School Store Manager',
-  version: import.meta.env.VITE_APP_VERSION || '1.0.0',
-  currency: import.meta.env.VITE_APP_CURRENCY || 'EUR',
+  name: import.meta.env.VITE_APP_NAME || 'PharmaOpt',
+  version: import.meta.env.VITE_APP_VERSION || '0.1.0',
+
+  // Devise : dirham marocain, affiché « DH » (ex. « 12,50 DH »).
+  currency: import.meta.env.VITE_APP_CURRENCY || 'MAD',
+  currencySymbol: 'DH',
+  // Formatage des nombres : fr-FR dans toutes les langues pour garder les chiffres latins
+  // (décision phase 0, à confirmer pour l'arabe).
+  numberLocale: 'fr-FR',
+
+  // Langues exposées dans l'interface. en/es restent dans le code mais sont masquées.
+  visibleLocales: ['fr', 'ar'],
+  defaultLocale: 'fr',
+
   scannerCooldown: Number(import.meta.env.VITE_SCANNER_COOLDOWN) || 1500,
-  lowStockThreshold: Number(import.meta.env.VITE_LOW_STOCK_THRESHOLD) || 10
+  lowStockThreshold: Number(import.meta.env.VITE_LOW_STOCK_THRESHOLD) || 10,
+
+  features: {
+    // Facturation, POS et clients hérités de School Store : masqués tant que les règles
+    // de sortie de stock ne sont pas validées par le pharmacien responsable.
+    legacySales: import.meta.env.VITE_FEATURE_LEGACY_SALES === 'true'
+  }
+}
+
+/** Clés de stockage navigateur (préfixe unique pour l'application). */
+export const STORAGE_KEYS = {
+  locale: 'pharmaopt-locale',
+  theme: 'pharmaopt-theme',
+  session: 'pharmaopt_session',
+  localDb: 'pharmaopt_db',
+  localAuth: 'pharmaopt_auth',
+  lastBackup: 'pharmaopt-last-backup'
+}
+
+/** Rappel de sauvegarde sur le tableau de bord au-delà de ce nombre de jours. */
+export const BACKUP_REMINDER_DAYS = 7
+
+/** Anciennes clés School Store, lues une fois pour reprendre les préférences existantes. */
+export const LEGACY_STORAGE_KEYS = {
+  locale: 'school-store-locale',
+  theme: 'school-store-theme',
+  session: 'school_store_session',
+  localDb: 'school_store_db',
+  localAuth: 'school_store_auth'
+}
+
+/**
+ * Lit une valeur sous la nouvelle clé ; à défaut, reprend (copie) la valeur de l'ancienne clé.
+ * L'ancienne clé n'est pas supprimée, pour permettre un retour arrière.
+ */
+export function readWithLegacy(storage, key, legacyKey) {
+  const current = storage.getItem(key)
+  if (current !== null) return current
+  const legacy = storage.getItem(legacyKey)
+  if (legacy !== null) storage.setItem(key, legacy)
+  return legacy
 }

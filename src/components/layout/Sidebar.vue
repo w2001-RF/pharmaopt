@@ -1,12 +1,15 @@
 <template>
   <aside class="sidebar" :class="{ open, rtl: isRTL }">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12c7-3 15-2 21 3v24c-6-5-14-6-21-3V12Zm32 0c-7-3-15-2-21 3v24c6-5 14-6 21-3V12Z" /><path d="M24 15v24" /></svg>
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 6h12v12h12v12H30v12H18V30H6V18h12Z" /></svg>
       <span><strong class="brand-name">{{ $t('brand.name') }}</strong><small>{{ $t('brand.tagline') }}</small></span>
     </div>
-    <nav class="nav" aria-label="Menu principal">
+    <nav class="nav" :aria-label="$t('layout.mainMenu')">
       <router-link to="/dashboard" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🏠</span> {{ $t('nav.dashboard') }}
+      </router-link>
+      <router-link to="/journal" class="nav-item" @click="$emit('close')">
+        <span aria-hidden="true">✍️</span> {{ $t('nav.salesJournal') }}
       </router-link>
       <router-link v-if="auth.isManager" to="/products" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">📦</span> {{ $t('nav.products') }}
@@ -14,10 +17,10 @@
       <router-link v-if="auth.isManager" to="/categories" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🏷️</span> {{ $t('nav.categories') }}
       </router-link>
-      <router-link v-if="auth.isManager" to="/clients" class="nav-item" @click="$emit('close')">
+      <router-link v-if="legacySales && auth.isManager" to="/clients" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">👥</span> {{ $t('nav.clients') }}
       </router-link>
-      <router-link v-if="auth.isManager" to="/reports" class="nav-item" @click="$emit('close')">
+      <router-link v-if="legacySales && auth.isManager" to="/reports" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">📊</span> {{ $t('nav.reports') }}
       </router-link>
       <router-link v-if="auth.isAgent" to="/team" class="nav-item" @click="$emit('close')">
@@ -26,13 +29,16 @@
       <router-link v-if="auth.isSuperAdmin" to="/organizations" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🏢</span> {{ $t('organizations.title') }}
       </router-link>
+      <router-link v-if="auth.isManager" to="/backup" class="nav-item" @click="$emit('close')">
+        <span aria-hidden="true">💾</span> {{ $t('nav.backup') }}
+      </router-link>
       <router-link to="/profile" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">👤</span> {{ $t('profile.title') }}
       </router-link>
-      <router-link to="/invoices/new" class="nav-item" @click="$emit('close')">
+      <router-link v-if="legacySales" to="/invoices/new" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">🧾</span> {{ $t('nav.newInvoice') }}
       </router-link>
-      <router-link to="/invoices" class="nav-item" @click="$emit('close')">
+      <router-link v-if="legacySales" to="/invoices" class="nav-item" @click="$emit('close')">
         <span aria-hidden="true">📋</span> {{ $t('nav.invoices') }}
       </router-link>
     </nav>
@@ -44,10 +50,12 @@
 import { useAuthStore } from '../../stores/auth.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { APP_CONFIG } from '../../config/index.js'
 
 defineProps({ open: Boolean })
 defineEmits(['close'])
 const auth = useAuthStore()
+const legacySales = APP_CONFIG.features.legacySales
 const { locale } = useI18n()
 const isRTL = computed(() => locale.value === 'ar')
 </script>

@@ -23,7 +23,7 @@
             </select>
           </label>
           <span class="user-name">{{ auth.user.fullName }}</span>
-          <span class="role-badge" :class="auth.user.role">{{ auth.user.role }}</span>
+          <span class="role-badge" :class="auth.user.role">{{ $te(`roles.${auth.user.role}`) ? $t(`roles.${auth.user.role}`) : auth.user.role }}</span>
           <router-link to="/profile" class="btn-icon" :title="$t('profile.shortcut')" :aria-label="$t('profile.shortcut')">👤</router-link>
           <router-link v-if="auth.isSuperAdmin" to="/organizations" class="btn-icon" :title="$t('organizations.shortcut')" :aria-label="$t('organizations.shortcut')">🏢</router-link>
           <button class="btn-icon" @click="logout" :title="$t('actions.logout')" :aria-label="$t('actions.logout')">
@@ -58,7 +58,7 @@ const sidebarOpen = ref(false)
 const isRTL = computed(() => locale.value === 'ar')
 
 const titleKeys = {
-  dashboard: 'pages.dashboard', products: 'pages.products', categories: 'pages.categories', clients: 'pages.clients',
+  dashboard: 'pages.dashboard', 'sales-journal': 'pages.salesJournal', backup: 'pages.backup', products: 'pages.products', categories: 'pages.categories', clients: 'pages.clients',
   reports: 'pages.reports', team: 'pages.team', organizations: 'organizations.title', profile: 'profile.title', 'invoice-new': 'pages.newInvoice', invoices: 'pages.invoices', 'invoice-detail': 'pages.detail'
 }
 const pageTitle = computed(() => t(titleKeys[route.name] || ''))

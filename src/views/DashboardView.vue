@@ -6,9 +6,35 @@
         <h2>{{ $t('dashboard.greeting', { name: auth.user?.fullName }) }} <span aria-hidden="true">👋</span></h2>
         <p class="welcome-copy">{{ $t('dashboard.welcomeCopy') }}</p>
       </div>
-      <router-link to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
+      <router-link to="/journal" class="welcome-action">✍️ {{ $t('dashboard.enterSales') }}</router-link>
+      <router-link v-if="legacySales" to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
     </section>
+    <div v-if="backupReminder" class="backup-reminder" role="note">
+      <span>💾 {{ backupReminder }}</span>
+      <router-link to="/backup">{{ $t('dashboard.backupAction') }}</router-link>
+    </div>
     <div class="stats-grid">
+      <router-link to="/journal" class="stat-card">
+        <div class="stat-icon">✍️</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ journal.todayLines }}</div>
+          <div class="stat-label">{{ $t('dashboard.journalToday') }}</div>
+        </div>
+      </router-link>
+      <router-link to="/journal" class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ formatCents(journal.todayAmount) }}</div>
+          <div class="stat-label">{{ $t('dashboard.journalTodayAmount') }}</div>
+        </div>
+      </router-link>
+      <router-link to="/journal" class="stat-card">
+        <div class="stat-icon">🔗</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ journal.unlinked }}</div>
+          <div class="stat-label">{{ $t('dashboard.journalUnlinked') }}</div>
+        </div>
+      </router-link>
       <div class="stat-card">
         <div class="stat-icon">📦</div>
         <div class="stat-info">
@@ -23,25 +49,25 @@
           <div class="stat-label">{{ $t('dashboard.categories') }}</div>
         </div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">🧾</div>
         <div class="stat-info">
           <div class="stat-value">{{ stats.invoices }}</div>
           <div class="stat-label">{{ $t('dashboard.invoices') }}</div>
         </div>
       </div>
-      <div class="stat-card highlight">
+      <div v-if="legacySales" class="stat-card highlight">
         <div class="stat-icon">💰</div>
         <div class="stat-info">
           <div class="stat-value">{{ formatMoney(stats.totalRevenue) }}</div>
           <div class="stat-label">{{ $t('dashboard.revenue') }}</div>
         </div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">👥</div>
         <div class="stat-info"><div class="stat-value">{{ stats.clients }}</div><div class="stat-label">{{ $t('dashboard.clients') }}</div></div>
       </div>
-      <div class="stat-card">
+      <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">⏳</div>
         <div class="stat-info"><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">{{ $t('dashboard.pending') }}</div></div>
       </div>
@@ -51,7 +77,11 @@
       </div>
     </div>
     <div class="quick-actions">
-      <router-link to="/invoices/new" class="action-card">
+      <router-link to="/journal" class="action-card">
+        <span class="action-icon">✍️</span>
+        <span>{{ $t('dashboard.enterSales') }}</span>
+      </router-link>
+      <router-link v-if="legacySales" to="/invoices/new" class="action-card">
         <span class="action-icon">➕</span>
         <span>{{ $t('dashboard.createInvoice') }}</span>
       </router-link>
@@ -59,14 +89,14 @@
         <span class="action-icon">📦</span>
         <span>{{ $t('dashboard.manageProducts') }}</span>
       </router-link>
-      <router-link to="/invoices" class="action-card">
+      <router-link v-if="legacySales" to="/invoices" class="action-card">
         <span class="action-icon">📋</span>
         <span>{{ $t('dashboard.history') }}</span>
       </router-link>
-      <router-link v-if="auth.isManager" to="/clients" class="action-card">
+      <router-link v-if="legacySales && auth.isManager" to="/clients" class="action-card">
         <span class="action-icon">👥</span><span>{{ $t('dashboard.manageClients') }}</span>
       </router-link>
-      <router-link v-if="auth.isManager" to="/reports" class="action-card">
+      <router-link v-if="legacySales && auth.isManager" to="/reports" class="action-card">
         <span class="action-icon">📊</span><span>{{ $t('nav.reports') }}</span>
       </router-link>
     </div>
@@ -79,7 +109,7 @@
         </router-link>
       </div>
     </section>
-    <section class="history">
+    <section v-if="legacySales" class="history">
       <div class="section-head"><h3>{{ $t('actions.recent') }}</h3><div class="section-actions"><button type="button" :disabled="loading" :title="$t('actions.refresh')" @click="refreshDashboard">↻ {{ $t('actions.refresh') }}</button><router-link to="/invoices">{{ $t('actions.viewAll') }}</router-link></div></div>
       <div v-if="recentInvoices.length === 0" class="empty">{{ $t('dashboard.noInvoices') }}</div>
       <div v-else class="invoice-list">
@@ -94,7 +124,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { APP_CONFIG, STORAGE_KEYS, BACKUP_REMINDER_DAYS } from '../config/index.js'
+import { formatCents } from '../utils/money.js'
+import { localIsoDay } from '../services/sales/salesEntries.js'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
 import { isLowStock } from '../stores/products.js'
@@ -102,6 +135,28 @@ import { formatMoney } from '../utils/format.js'
 import { useI18n } from 'vue-i18n'
 
 const auth = useAuthStore()
+const legacySales = APP_CONFIG.features.legacySales
+const journal = ref({ todayLines: 0, todayAmount: 0, unlinked: 0 })
+
+const backupReminder = computed(() => {
+  if (!auth.isManager || !db.backupFormat) return ''
+  const last = localStorage.getItem(STORAGE_KEYS.lastBackup)
+  if (!last) return t('dashboard.backupNever')
+  const days = Math.floor((Date.now() - new Date(last).getTime()) / 86400000)
+  return days >= BACKUP_REMINDER_DAYS ? t('dashboard.backupOld', { days }) : ''
+})
+
+async function refreshJournal() {
+  // « Aujourd'hui » = lignes saisies aujourd'hui (date de saisie), quelle que soit la date de vente.
+  const today = localIsoDay()
+  const entries = (await db.find('sales_entries', { where: { status: 'active' } })) || []
+  const todays = entries.filter(entry => entry.entered_at && localIsoDay(new Date(entry.entered_at)) === today)
+  journal.value = {
+    todayLines: todays.length,
+    todayAmount: todays.reduce((sum, entry) => sum + entry.price_cents, 0),
+    unlinked: entries.filter(entry => !entry.product_id).length
+  }
+}
 const { t } = useI18n()
 const stats = ref({ products: 0, categories: 0, clients: 0, invoices: 0, pending: 0, totalRevenue: 0, lowStock: 0 })
 const recentInvoices = ref([])
@@ -113,12 +168,15 @@ onMounted(refreshDashboard)
 async function refreshDashboard() {
   loading.value = true
   try {
+  await refreshJournal()
   const products = await db.find('products')
   stats.value.products = products.length
   const lowStock = products.filter(isLowStock)
   stats.value.lowStock = lowStock.length
   lowStockProducts.value = lowStock.slice(0, 8)
   stats.value.categories = await db.count('categories')
+  // Tables héritées (facturation) : absentes du schéma Supabase PharmaOpt, ne pas les interroger.
+  if (!legacySales) return
   stats.value.clients = await db.count('clients')
   const invoices = await db.find('invoices')
   recentInvoices.value = invoices.slice(0, 8)
@@ -137,6 +195,13 @@ function statusLabel(status) {
 </script>
 
 <style scoped>
+.backup-reminder {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
+  background: #fff7e6; border: 1px solid #f5c86b; color: #7a4f05;
+}
+.backup-reminder a { font-weight: 700; color: inherit; }
+a.stat-card { text-decoration: none; color: inherit; }
 .dashboard h2 { margin: 0 0 20px; }
 .welcome-band { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 26px 28px; margin-bottom: 24px; border-radius: 18px; background: linear-gradient(120deg, #075b60, #087f78 58%, #3b9b8f); color: white; box-shadow: 0 14px 30px rgba(7, 91, 96, .2); }
 .welcome-band h2 { margin: 0 0 8px; color: white; font-size: 2rem; }

@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
+import { APP_CONFIG } from '../config/index.js'
 
 // Hash history = compatible GitHub Pages sans config serveur
 const router = createRouter({
@@ -12,16 +13,19 @@ const router = createRouter({
       children: [
         { path: '', redirect: '/dashboard' },
         { path: 'dashboard', name: 'dashboard', component: () => import('../views/DashboardView.vue') },
+        { path: 'journal', name: 'sales-journal', component: () => import('../views/SalesJournalView.vue') },
+        { path: 'backup', name: 'backup', component: () => import('../views/BackupView.vue'), meta: { roles: ['manager'] } },
         { path: 'products', name: 'products', component: () => import('../views/ProductsView.vue'), meta: { roles: ['manager'] } },
         { path: 'categories', name: 'categories', component: () => import('../views/CategoriesView.vue'), meta: { roles: ['manager'] } },
-        { path: 'clients', name: 'clients', component: () => import('../views/ClientsView.vue'), meta: { roles: ['manager'] } },
-        { path: 'reports', name: 'reports', component: () => import('../views/ReportsView.vue'), meta: { roles: ['manager'] } },
+        { path: 'clients', name: 'clients', component: () => import('../views/ClientsView.vue'), meta: { roles: ['manager'], legacySales: true } },
+        { path: 'reports', name: 'reports', component: () => import('../views/ReportsView.vue'), meta: { roles: ['manager'], legacySales: true } },
         { path: 'organizations', name: 'organizations', component: () => import('../views/OrganizationsView.vue'), meta: { superAdmin: true } },
         { path: 'team', name: 'team', component: () => import('../views/TeamView.vue'), meta: { roles: ['agent', 'manager'] } },
         { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
-        { path: 'invoices/new', name: 'invoice-new', component: () => import('../views/InvoiceCreateView.vue') },
-        { path: 'invoices', name: 'invoices', component: () => import('../views/InvoicesView.vue') },
-        { path: 'invoices/:id', name: 'invoice-detail', component: () => import('../views/InvoiceDetailView.vue') }
+        // Facturation / POS hérités : masqués (APP_CONFIG.features.legacySales), code conservé
+        { path: 'invoices/new', name: 'invoice-new', component: () => import('../views/InvoiceCreateView.vue'), meta: { legacySales: true } },
+        { path: 'invoices', name: 'invoices', component: () => import('../views/InvoicesView.vue'), meta: { legacySales: true } },
+        { path: 'invoices/:id', name: 'invoice-detail', component: () => import('../views/InvoiceDetailView.vue'), meta: { legacySales: true } }
       ]
     },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFoundView.vue') }
@@ -43,6 +47,7 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.public) return next()
   if (!auth.isAuthenticated) return next({ name: 'login' })
   if (to.name === 'login' && auth.isAuthenticated) return next({ name: 'dashboard' })
+  if (to.meta.legacySales && !APP_CONFIG.features.legacySales) return next({ name: 'dashboard' })
   if (to.meta.superAdmin && !auth.isSuperAdmin) return next({ name: 'dashboard' })
   if (to.meta.roles && !to.meta.roles.includes(auth.user?.role) && !auth.isSuperAdmin) return next({ name: 'dashboard' })
   next()

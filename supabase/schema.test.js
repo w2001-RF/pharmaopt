@@ -1,0 +1,151 @@
+// @vitest-environment node
+/**
+ * Exécute supabase/schema.sql dans un vrai PostgreSQL (PGlite, en mémoire) avec un
+ * schéma `auth` minimal imitant Supabase, puis vérifie l'isolation entre pharmacies,
+ * les rôles et les règles du journal. Aucun accès réseau.
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { readFileSync, readdirSync } from 'node:fs'
+import path from 'node:path'
+import { PGlite } from '@electric-sql/pglite'
+
+const dir = path.resolve(process.cwd(), 'supabase')
+const schema = readFileSync(path.join(dir, 'schema.sql'), 'utf8')
+
+const AUTH_STUB = `
+  CREATE ROLE anon NOLOGIN;
+  CREATE ROLE authenticated NOLOGIN;
+  CREATE SCHEMA auth;
+  CREATE TABLE auth.users (id UUID PRIMARY KEY, email TEXT, raw_user_meta_data JSONB DEFAULT '{}'::jsonb);
+  CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS
+    $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  CREATE FUNCTION auth.role() RETURNS TEXT LANGUAGE sql STABLE AS
+    $$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
+  GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
+  GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon, authenticated;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+`
+
+const ids = {
+  owner: '10000000-0000-0000-0000-000000000001',
+  cashier: '10000000-0000-0000-0000-000000000002',
+  stranger: '10000000-0000-0000-0000-000000000003',
+  otherOwner: '10000000-0000-0000-0000-000000000004'
+}
+const DEFAULT_ORG = '00000000-0000-0000-0000-000000000001'
+const OTHER_ORG = '00000000-0000-0000-0000-0000000000aa'
+
+let pg
+
+/** Exécute `fn` en tant qu'utilisateur authentifié (RLS active). */
+async function as(userId, fn) {
+  return pg.transaction(async tx => {
+    await tx.exec(`SET LOCAL ROLE authenticated`)
+    await tx.query(`SELECT set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claim.role', 'authenticated', true)`, [userId])
+    return fn(tx)
+  })
+}
+
+async function signUp(id, email, meta = {}) {
+  await pg.query('INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, $2, $3)', [id, email, meta])
+}
+
+beforeAll(async () => {
+  pg = new PGlite()
+  await pg.exec(AUTH_STUB)
+  await pg.exec(schema)
+
+  await signUp(ids.owner, 'titulaire@pharmacie.test')
+  // Tentative d'auto-promotion via les métadonnées d'inscription : doit être ignorée.
+  await signUp(ids.cashier, 'vendeur@pharmacie.test', { role: 'manager', full_name: 'Vendeur' })
+  await signUp(ids.stranger, 'inconnu@exemple.test', { role: 'manager' })
+  await signUp(ids.otherOwner, 'autre@pharmacie.test')
+
+  // Invitation du vendeur (équivalent de la fonction Edge, clé service = superuser ici)
+  await pg.query(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'cashier')`, [DEFAULT_ORG, ids.cashier])
+  await pg.query(`INSERT INTO organizations (id, name) VALUES ($1, 'Autre pharmacie')`, [OTHER_ORG])
+  await pg.query(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'owner')`, [OTHER_ORG, ids.otherOwner])
+}, 60000)
+
+describe('supabase/schema.sql', () => {
+  it('is the same file as the initial migration', () => {
+    const migrations = readdirSync(path.join(dir, 'migrations')).filter(f => f.endsWith('.sql'))
+    expect(migrations).toEqual(['20261206000000_pharmaopt_init.sql'])
+    expect(readFileSync(path.join(dir, 'migrations', migrations[0]), 'utf8')).toBe(schema)
+  })
+
+  it('makes only the first account owner and ignores self-declared roles', async () => {
+    const { rows } = await pg.query('SELECT id, role FROM profiles ORDER BY email')
+    const role = Object.fromEntries(rows.map(r => [r.id, r.role]))
+    expect(role[ids.owner]).toBe('manager')
+    expect(role[ids.cashier]).toBe('agent')
+    expect(role[ids.stranger]).toBe('agent')
+    expect(role[ids.otherOwner]).toBe('manager') // owner de l'autre pharmacie
+    const { rows: m } = await pg.query('SELECT role FROM organization_members WHERE user_id = $1', [ids.owner])
+    expect(m).toEqual([{ role: 'owner' }])
+  })
+
+  it('isolates each pharmacy', async () => {
+    await as(ids.owner, tx => tx.query(`INSERT INTO products (name, price, ppv_cents) VALUES ('Doliprane 1000 mg', 25.5, 2550)`))
+    await as(ids.otherOwner, tx => tx.query(`INSERT INTO products (name, price) VALUES ('Produit B', 10)`))
+
+    const own = await as(ids.owner, tx => tx.query('SELECT name, organization_id FROM products'))
+    expect(own.rows).toEqual([{ name: 'Doliprane 1000 mg', organization_id: DEFAULT_ORG }])
+    const other = await as(ids.otherOwner, tx => tx.query('SELECT name FROM products'))
+    expect(other.rows.map(r => r.name)).toEqual(['Produit B'])
+    const stranger = await as(ids.stranger, tx => tx.query('SELECT count(*)::int AS n FROM products'))
+    expect(stranger.rows[0].n).toBe(0)
+  })
+
+  it('lets a cashier enter journal lines but not edit the catalogue or correct lines', async () => {
+    await expect(as(ids.cashier, tx => tx.query(`INSERT INTO products (name) VALUES ('Interdit')`))).rejects.toThrow(/row-level security/)
+
+    const { rows: [entry] } = await as(ids.cashier, tx => tx.query(
+      `INSERT INTO sales_entries (entered_by, label, price_cents, sale_date_precision) VALUES ($1, 'دواء', 1200, 'inconnue') RETURNING id, quantity, sale_date`,
+      [ids.cashier]
+    ))
+    expect(entry).toMatchObject({ quantity: null, sale_date: null })
+
+    // Pas de saisie au nom d'un autre
+    await expect(as(ids.cashier, tx => tx.query(
+      `INSERT INTO sales_entries (entered_by, label, price_cents, sale_date_precision) VALUES ($1, 'x', 100, 'inconnue')`, [ids.owner]
+    ))).rejects.toThrow(/row-level security/)
+
+    // Correction réservée aux responsables : la mise à jour du vendeur ne touche aucune ligne
+    const res = await as(ids.cashier, tx => tx.query(`UPDATE sales_entries SET status = 'annulee' WHERE id = $1`, [entry.id]))
+    expect(res.affectedRows).toBe(0)
+    const ok = await as(ids.owner, tx => tx.query(`UPDATE sales_entries SET status = 'annulee' WHERE id = $1`, [entry.id]))
+    expect(ok.affectedRows).toBe(1)
+    await expect(as(ids.owner, tx => tx.query(`UPDATE sales_entries SET status = 'active' WHERE id = $1`, [entry.id]))).rejects.toThrow(/annulée/)
+    await expect(pg.query(`DELETE FROM sales_entries WHERE id = $1`, [entry.id])).rejects.toThrow(/Suppression interdite/)
+  })
+
+  it('keeps audit log and stock movements append-only', async () => {
+    const { rows: [p] } = await as(ids.owner, tx => tx.query(`SELECT id FROM products LIMIT 1`))
+    await as(ids.owner, tx => tx.query(
+      `INSERT INTO stock_movements (product_id, type, quantity, created_by) VALUES ($1, 'reception', 10, $2)`, [p.id, ids.owner]
+    ))
+    await as(ids.owner, tx => tx.query(
+      `INSERT INTO stock_movements (product_id, type, quantity, reason, created_by) VALUES ($1, 'ajustement', -12, 'casse constatée', $2)`, [p.id, ids.owner]
+    ))
+    // Un stock négatif reste visible (anomalie), il n'est pas ramené à zéro
+    const { rows: [level] } = await as(ids.owner, tx => tx.query(`SELECT quantity FROM stock_levels WHERE product_id = $1`, [p.id]))
+    expect(level.quantity).toBe(-2)
+    await expect(pg.query(`UPDATE stock_movements SET quantity = 1`)).rejects.toThrow(/ajout seul/)
+
+    await as(ids.cashier, tx => tx.query(
+      `INSERT INTO audit_log (entity, entity_id, action, performed_by) VALUES ('sales_entries', 'x', 'create', $1)`, [ids.cashier]
+    ))
+    await expect(pg.query(`DELETE FROM audit_log`)).rejects.toThrow(/ajout seul/)
+  })
+
+  it('only lets owners grant the owner role', async () => {
+    await pg.query(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'manager')`, [OTHER_ORG, ids.stranger])
+    await expect(as(ids.stranger, tx => tx.query(
+      `INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'owner')`, [OTHER_ORG, ids.cashier]
+    ))).rejects.toThrow(/row-level security/)
+    const { rows: [p] } = await pg.query('SELECT role FROM profiles WHERE id = $1', [ids.stranger])
+    expect(p.role).toBe('manager') // dérivé de la nouvelle adhésion
+  })
+})

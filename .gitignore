@@ -6,3 +6,5 @@ dist
 *.log
 .DS_Store
 data
+# Supabase CLI (lien local vers le projet)
+supabase/.temp/

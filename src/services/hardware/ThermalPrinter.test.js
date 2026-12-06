@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
+import { NBSP } from '../../utils/money.js'
 import { ThermalPrinter } from './ThermalPrinter.js'
 
 function makeFakeUsbDevice({ vendorId = 0x04b8 } = {}) {
@@ -152,9 +153,9 @@ describe('ThermalPrinter formatting helpers', () => {
     expect(aligned).toBe('        hi')
   })
 
-  it('formats currency values in EUR', () => {
+  it('formats currency values in MAD (DH)', () => {
     const formatted = printer.formatMoney(12.5)
-    expect(formatted).toContain('12,50')
+    expect(formatted).toBe(`12,50${NBSP}DH`)
   })
 })
 
