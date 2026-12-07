@@ -18,42 +18,144 @@
       <span>💾 {{ backupReminder }}</span>
       <router-link to="/backup">{{ $t('dashboard.backupAction') }}</router-link>
     </div>
-    <div class="stats-grid">
-      <router-link to="/journal" class="stat-card">
-        <div class="stat-icon">✍️</div>
-        <div class="stat-info">
-          <div class="stat-value">{{ journal.todayLines }}</div>
-          <div class="stat-label">{{ $t('dashboard.journalToday') }}</div>
-        </div>
-      </router-link>
-      <router-link to="/journal" class="stat-card">
-        <div class="stat-icon">💰</div>
-        <div class="stat-info">
-          <div class="stat-value"><bdi dir="ltr">{{ formatCents(journal.todayAmount) }}</bdi></div>
-          <div class="stat-label">{{ $t('dashboard.journalTodayAmount') }}</div>
-        </div>
-      </router-link>
-      <router-link to="/journal" class="stat-card">
-        <div class="stat-icon">🔗</div>
-        <div class="stat-info">
-          <div class="stat-value">{{ journal.unlinked }}</div>
-          <div class="stat-label">{{ $t('dashboard.journalUnlinked') }}</div>
-        </div>
-      </router-link>
-      <div class="stat-card">
-        <div class="stat-icon">📦</div>
-        <div class="stat-info">
-          <div class="stat-value">{{ stats.products }}</div>
-          <div class="stat-label">{{ $t('dashboard.products') }}</div>
-        </div>
+    <!-- Caisse (pharmacien) : chiffres du jour, du mois, 7 derniers jours, modes de paiement, meilleures ventes. -->
+    <section v-if="showSales" class="kpi-section" data-testid="dashboard-sales" :aria-busy="loading">
+      <div class="section-title">
+        <h3>{{ $t('dashboard.kpi.salesTitle') }}</h3>
+        <button type="button" class="refresh" :disabled="loading" @click="refreshDashboard">↻ {{ $t('actions.refresh') }}</button>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">🏷️</div>
-        <div class="stat-info">
-          <div class="stat-value">{{ stats.categories }}</div>
-          <div class="stat-label">{{ $t('dashboard.categories') }}</div>
-        </div>
+      <div class="kpi-grid">
+        <article class="kpi-tile primary" data-testid="kpi-today-revenue">
+          <span class="k-label">{{ $t('dashboard.kpi.todayRevenue') }}</span>
+          <strong class="k-value"><bdi dir="ltr">{{ formatCents(sales.today.revenueCents) }}</bdi></strong>
+          <span class="k-note" :class="trendClass">
+            <template v-if="sales.today.change === null">{{ $t('dashboard.kpi.noComparison') }}</template>
+            <template v-else><bdi dir="ltr">{{ sales.today.change > 0 ? '+' : '' }}{{ sales.today.change }} %</bdi> {{ $t('dashboard.kpi.vsYesterday') }}</template>
+          </span>
+        </article>
+        <article class="kpi-tile" data-testid="kpi-today-tickets">
+          <span class="k-label">{{ $t('dashboard.kpi.todayTickets') }}</span>
+          <strong class="k-value">{{ sales.today.tickets }}</strong>
+          <span class="k-note">{{ $t('dashboard.kpi.yesterdayTickets', { count: sales.yesterday.tickets }) }}</span>
+        </article>
+        <article class="kpi-tile" data-testid="kpi-basket">
+          <span class="k-label">{{ $t('dashboard.kpi.avgBasket') }}</span>
+          <strong class="k-value"><bdi dir="ltr">{{ formatCents(sales.today.avgBasketCents) }}</bdi></strong>
+          <span class="k-note">{{ $t('dashboard.kpi.monthAvg') }} <bdi dir="ltr">{{ formatCents(sales.month.avgBasketCents) }}</bdi></span>
+        </article>
+        <article class="kpi-tile" data-testid="kpi-discounts">
+          <span class="k-label">{{ $t('dashboard.kpi.discounts') }}</span>
+          <strong class="k-value"><bdi dir="ltr">{{ formatCents(sales.today.discountCents) }}</bdi></strong>
+          <span class="k-note">{{ $t('dashboard.kpi.thisMonth') }} <bdi dir="ltr">{{ formatCents(sales.month.discountCents) }}</bdi></span>
+        </article>
+        <article class="kpi-tile" data-testid="kpi-month-revenue">
+          <span class="k-label">{{ $t('dashboard.kpi.monthRevenue', { month: monthLabel }) }}</span>
+          <strong class="k-value"><bdi dir="ltr">{{ formatCents(sales.month.revenueCents) }}</bdi></strong>
+          <span class="k-note">{{ $t('dashboard.kpi.tickets', { count: sales.month.tickets }) }}</span>
+        </article>
+        <router-link to="/invoices" class="kpi-tile" :class="{ warn: sales.outstanding.count }" data-testid="kpi-outstanding">
+          <span class="k-label">{{ $t('dashboard.kpi.outstanding') }}</span>
+          <strong class="k-value"><bdi dir="ltr">{{ formatCents(sales.outstanding.cents) }}</bdi></strong>
+          <span class="k-note">{{ $t('dashboard.kpi.outstandingCount', { count: sales.outstanding.count }) }}</span>
+        </router-link>
+        <router-link to="/invoices" class="kpi-tile" data-testid="kpi-cancelled">
+          <span class="k-label">{{ $t('dashboard.kpi.cancelled') }}</span>
+          <strong class="k-value">{{ sales.month.cancelled }}</strong>
+          <span class="k-note"><bdi dir="ltr">{{ formatCents(sales.month.cancelledCents) }}</bdi> · {{ $t('dashboard.kpi.thisMonthShort') }}</span>
+        </router-link>
+        <article class="kpi-tile" data-testid="kpi-returns">
+          <span class="k-label">{{ $t('dashboard.kpi.returned') }}</span>
+          <strong class="k-value">{{ sales.month.returnedUnits }}</strong>
+          <span class="k-note">{{ $t('dashboard.kpi.returnedNote') }}</span>
+        </article>
       </div>
+
+      <div class="panels">
+        <article class="panel chart-panel" data-testid="kpi-week-chart">
+          <h4>{{ $t('dashboard.kpi.weekTitle') }}</h4>
+          <p class="panel-sub">{{ $t('dashboard.kpi.weekTotal') }} <strong><bdi dir="ltr">{{ formatCents(weekTotal) }}</bdi></strong></p>
+          <div class="bars" role="img" :aria-label="weekSummary">
+            <div v-for="(d, i) in sales.week" :key="d.day" class="bar-col" :class="{ today: i === sales.week.length - 1 }">
+              <span v-if="i === sales.week.length - 1 && d.revenueCents" class="bar-value"><bdi dir="ltr">{{ formatCents(d.revenueCents) }}</bdi></span>
+              <span
+                class="bar" tabindex="0"
+                :style="{ height: barHeight(d.revenueCents) }"
+                :title="`${dayLabel(d.day)} — ${formatCents(d.revenueCents)} · ${$t('dashboard.kpi.tickets', { count: d.tickets })}`"
+                :aria-label="`${dayLabel(d.day)} : ${formatCents(d.revenueCents)}, ${$t('dashboard.kpi.tickets', { count: d.tickets })}`"
+              ></span>
+              <span class="bar-day">{{ dayLabel(d.day, true) }}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel" data-testid="kpi-payments">
+          <h4>{{ $t('dashboard.kpi.paymentsTitle') }}</h4>
+          <p v-if="!sales.today.tickets" class="empty">{{ $t('dashboard.kpi.noSaleToday') }}</p>
+          <ul v-else class="ranked">
+            <li v-for="m in paymentRows" :key="m.method">
+              <span class="r-name">{{ $t(`register.methods.${m.method}`) }}</span>
+              <span class="r-value"><bdi dir="ltr">{{ formatCents(m.cents) }}</bdi></span>
+              <span class="r-track" aria-hidden="true"><span class="r-fill" :style="{ width: m.share + '%' }"></span></span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="panel" data-testid="kpi-top-products">
+          <h4>{{ $t('dashboard.kpi.topTitle', { month: monthLabel }) }}</h4>
+          <p v-if="!sales.topProducts.length" class="empty">{{ $t('dashboard.kpi.noSaleMonth') }}</p>
+          <ol v-else class="ranked">
+            <li v-for="p in topRows" :key="p.productId || p.name">
+              <span class="r-name" dir="auto">{{ p.name }}</span>
+              <span class="r-value"><bdi dir="ltr">{{ formatCents(p.revenueCents) }}</bdi> <small>· {{ $t('dashboard.kpi.units', { count: p.units }) }}</small></span>
+              <span class="r-track" aria-hidden="true"><span class="r-fill" :style="{ width: p.share + '%' }"></span></span>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- Journal des ventes : activité et qualité des données saisies. -->
+    <section class="kpi-section" data-testid="dashboard-journal">
+      <div class="section-title"><h3>{{ $t('dashboard.kpi.journalTitle') }}</h3><router-link to="/journal">{{ $t('dashboard.enterSales') }} →</router-link></div>
+      <div class="kpi-grid">
+        <router-link to="/journal" class="kpi-tile">
+          <span class="k-label">{{ $t('dashboard.journalToday') }}</span>
+          <strong class="k-value">{{ journal.todayLines }}</strong>
+          <span class="k-note"><bdi dir="ltr">{{ formatCents(journal.todayAmount) }}</bdi> {{ $t('dashboard.kpi.recorded') }}</span>
+        </router-link>
+        <router-link to="/journal" class="kpi-tile">
+          <span class="k-label">{{ $t('dashboard.kpi.journalMonth', { month: monthLabel }) }}</span>
+          <strong class="k-value">{{ journal.monthLines }}</strong>
+          <span class="k-note"><bdi dir="ltr">{{ formatCents(journal.monthAmount) }}</bdi> {{ $t('dashboard.kpi.recorded') }}</span>
+        </router-link>
+        <router-link to="/journal" class="kpi-tile" :class="{ warn: journal.unlinked }">
+          <span class="k-label">{{ $t('dashboard.journalUnlinked') }}</span>
+          <strong class="k-value">{{ journal.unlinked }}</strong>
+          <span class="k-note">{{ $t('dashboard.kpi.ofLines', { count: journal.total }) }}</span>
+        </router-link>
+        <router-link to="/journal" class="kpi-tile" :class="{ warn: journal.undated }">
+          <span class="k-label">{{ $t('dashboard.kpi.undated') }}</span>
+          <strong class="k-value">{{ journal.undated }}</strong>
+          <span class="k-note">{{ $t('dashboard.kpi.approximate', { count: journal.approximate }) }}</span>
+        </router-link>
+      </div>
+    </section>
+
+    <!-- Catalogue : informations requises encore manquantes sur les fiches. -->
+    <section v-if="auth.isManager" class="kpi-section" data-testid="dashboard-catalog">
+      <div class="section-title"><h3>{{ $t('dashboard.kpi.catalogTitle') }}</h3><router-link to="/products">{{ $t('dashboard.manageProducts') }} →</router-link></div>
+      <p class="section-hint">{{ $t('dashboard.kpi.catalogHint', { count: catalog.total }) }}</p>
+      <ul class="todo-grid">
+        <li v-for="row in catalogRows" :key="row.key" :class="{ ok: !row.count, bad: row.bad && row.count }" :data-testid="`todo-${row.key}`">
+          <router-link to="/products">
+            <strong>{{ row.count }}</strong>
+            <span>{{ $t(`dashboard.kpi.todo.${row.key}`) }}</span>
+          </router-link>
+        </li>
+      </ul>
+    </section>
+
+    <div v-if="legacySales" class="stats-grid">
       <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">🧾</div>
         <div class="stat-info">
@@ -75,10 +177,6 @@
       <div v-if="legacySales" class="stat-card">
         <div class="stat-icon">⏳</div>
         <div class="stat-info"><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">{{ $t('dashboard.pending') }}</div></div>
-      </div>
-      <div v-if="auth.isManager" class="stat-card" :class="{ highlight: stats.lowStock > 0 }">
-        <div class="stat-icon">⚠️</div>
-        <div class="stat-info"><div class="stat-value">{{ stats.lowStock }}</div><div class="stat-label">{{ $t('dashboard.lowStock') }}</div></div>
       </div>
     </div>
     <div class="quick-actions">
@@ -135,7 +233,6 @@
 <script setup>
 import { APP_CONFIG, STORAGE_KEYS, BACKUP_REMINDER_DAYS } from '../config/index.js'
 import { formatCents } from '../utils/money.js'
-import { localIsoDay } from '../services/sales/salesEntries.js'
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
@@ -143,11 +240,56 @@ import { isLowStock } from '../stores/products.js'
 import { formatMoney } from '../utils/format.js'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../components/common/AppIcon.vue'
+import { PAYMENT_METHODS, catalogKpis, journalKpis, salesKpis } from '../services/dashboard/dashboardKpis.js'
 
 const auth = useAuthStore()
+const { t, locale } = useI18n()
 const legacySales = APP_CONFIG.features.legacySales
 const pos = APP_CONFIG.features.pos
-const journal = ref({ todayLines: 0, todayAmount: 0, unlinked: 0 })
+// Chiffres de caisse : réservés au pharmacien responsable.
+const showSales = computed(() => pos && auth.isManager)
+
+const journal = ref(journalKpis([]))
+const sales = ref(salesKpis({ invoices: [] }))
+const catalog = ref(catalogKpis([]))
+const stats = ref({ clients: 0, invoices: 0, pending: 0, totalRevenue: 0 })
+const recentInvoices = ref([])
+const lowStockProducts = ref([])
+const loading = ref(false)
+
+const dateLocale = computed(() => (locale.value === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-FR'))
+const monthLabel = computed(() => new Date().toLocaleDateString(dateLocale.value, { month: 'long' }))
+const dayLabel = (iso, short = false) => new Date(`${iso}T12:00:00`).toLocaleDateString(dateLocale.value, short ? { weekday: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' })
+
+const trendClass = computed(() => {
+  const change = sales.value.today.change
+  return change === null || change === 0 ? '' : change > 0 ? 'up' : 'down'
+})
+const weekTotal = computed(() => sales.value.week.reduce((sum, d) => sum + d.revenueCents, 0))
+const weekMax = computed(() => Math.max(0, ...sales.value.week.map(d => d.revenueCents)))
+const barHeight = cents => (weekMax.value ? `${Math.max(cents ? 4 : 0, Math.round((cents / weekMax.value) * 100))}%` : '0%')
+const weekSummary = computed(() => sales.value.week.map(d => `${dayLabel(d.day)} : ${formatCents(d.revenueCents)}`).join(' ; '))
+
+const withShare = (rows, key) => {
+  const max = Math.max(0, ...rows.map(r => r[key]))
+  return rows.map(r => ({ ...r, share: max ? Math.round((r[key] / max) * 100) : 0 }))
+}
+const paymentRows = computed(() => withShare(
+  PAYMENT_METHODS.map(method => ({ method, cents: sales.value.paymentsToday[method] })).filter(r => r.cents > 0).sort((a, b) => b.cents - a.cents),
+  'cents'
+))
+const topRows = computed(() => withShare(sales.value.topProducts, 'revenueCents'))
+
+// bad : anomalie à corriger (pas seulement une information à compléter).
+const catalogRows = computed(() => [
+  { key: 'negativeStock', count: catalog.value.negativeStock, bad: true },
+  { key: 'lowStock', count: catalog.value.lowStock, bad: true },
+  { key: 'missingPrice', count: catalog.value.missingPrice, bad: true },
+  { key: 'missingBarcode', count: catalog.value.missingBarcode },
+  { key: 'unknownStock', count: catalog.value.unknownStock },
+  { key: 'missingCategory', count: catalog.value.missingCategory },
+  { key: 'oldReferencePrice', count: catalog.value.oldReferencePrice }
+])
 
 const backupReminder = computed(() => {
   if (!auth.isManager || !db.backupFormat) return ''
@@ -157,45 +299,31 @@ const backupReminder = computed(() => {
   return days >= BACKUP_REMINDER_DAYS ? t('dashboard.backupOld', { days }) : ''
 })
 
-async function refreshJournal() {
-  // « Aujourd'hui » = lignes saisies aujourd'hui (date de saisie), quelle que soit la date de vente.
-  const today = localIsoDay()
-  const entries = (await db.find('sales_entries', { where: { status: 'active' } })) || []
-  const todays = entries.filter(entry => entry.entered_at && localIsoDay(new Date(entry.entered_at)) === today)
-  journal.value = {
-    todayLines: todays.length,
-    todayAmount: todays.reduce((sum, entry) => sum + entry.price_cents, 0),
-    unlinked: entries.filter(entry => !entry.product_id).length
-  }
-}
-const { t } = useI18n()
-const stats = ref({ products: 0, categories: 0, clients: 0, invoices: 0, pending: 0, totalRevenue: 0, lowStock: 0 })
-const recentInvoices = ref([])
-const lowStockProducts = ref([])
-const loading = ref(false)
-
 onMounted(refreshDashboard)
 
 async function refreshDashboard() {
   loading.value = true
   try {
-  await refreshJournal()
-  const products = await db.find('products')
-  stats.value.products = products.length
-  const lowStock = products.filter(isLowStock)
-  stats.value.lowStock = lowStock.length
-  lowStockProducts.value = lowStock.slice(0, 8)
-  stats.value.categories = await db.count('categories')
-  // Tables héritées (facturation) : absentes du schéma Supabase PharmaOpt, ne pas les interroger.
-  if (!legacySales) return
-  stats.value.clients = await db.count('clients')
-  const invoices = await db.find('invoices')
-  recentInvoices.value = invoices.slice(0, 8)
-  stats.value.invoices = invoices.length
-  stats.value.pending = invoices.filter(invoice => invoice.status === 'pending').length
-  stats.value.totalRevenue = invoices
-    .filter(i => i.status === 'paid')
-    .reduce((s, i) => s + Number(i.total_amount), 0)
+    const now = new Date()
+    journal.value = journalKpis((await db.find('sales_entries')) || [], now)
+    const products = (await db.find('products')) || []
+    catalog.value = catalogKpis(products)
+    lowStockProducts.value = products.filter(isLowStock).slice(0, 8)
+    // Tables de caisse / facturation : seulement si la fonction est active.
+    if (!pos && !legacySales) return
+    const invoices = (await db.find('invoices')) || []
+    if (showSales.value) {
+      const items = (await db.find('invoice_items')) || []
+      sales.value = salesKpis({ invoices, items, now })
+    }
+    if (!legacySales) return
+    stats.value.clients = await db.count('clients')
+    recentInvoices.value = invoices.slice(0, 8)
+    stats.value.invoices = invoices.length
+    stats.value.pending = invoices.filter(invoice => invoice.status === 'pending').length
+    stats.value.totalRevenue = invoices
+      .filter(i => i.status === 'paid')
+      .reduce((s, i) => s + Number(i.total_amount), 0)
   } finally { loading.value = false }
 }
 
@@ -261,5 +389,75 @@ a.stat-card { text-decoration: none; color: inherit; }
 .status.pending { background: var(--warning-soft); color: var(--warning-ink); }
 .status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
 .empty { padding: 20px; color: var(--muted); text-align: center; }
+
+/* Indicateurs */
+.kpi-section { margin-bottom: 26px; }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.section-title h3 { margin: 0; font-size: 1.08rem; }
+.section-title a { color: var(--brand-ink); font-weight: 600; text-decoration: none; font-size: .9rem; }
+.section-hint { margin: -6px 0 12px; color: var(--muted); font-size: .88rem; }
+.refresh { padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.refresh:disabled { cursor: wait; opacity: .55; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.kpi-tile {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow); text-decoration: none;
+}
+a.kpi-tile:hover { border-color: var(--brand); }
+.kpi-tile.primary { border-color: var(--brand); box-shadow: inset 0 3px 0 var(--brand), var(--shadow); }
+.kpi-tile.warn { box-shadow: inset 0 3px 0 var(--warning), var(--shadow); }
+.k-label { color: var(--muted); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.k-value { font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.k-note { color: var(--muted); font-size: .8rem; }
+.k-note.up { color: var(--success-ink); font-weight: 600; }
+.k-note.down { color: var(--danger-ink); font-weight: 600; }
+.k-note.up::before { content: '▲ '; }
+.k-note.down::before { content: '▼ '; }
+
+.panels { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; margin-top: 12px; }
+.panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.panel h4 { margin: 0 0 4px; font-size: .95rem; }
+.panel-sub { margin: 0 0 10px; color: var(--muted); font-size: .84rem; }
+.panel .empty { padding: 18px 0; }
+
+.bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end; height: 170px; padding-top: 22px; border-bottom: 1px solid var(--line); }
+.bar-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar { display: block; width: min(70%, 30px); border-radius: 4px 4px 0 0; background: var(--brand-soft); outline-offset: 2px; transition: background-color .15s; }
+.bar-col.today .bar { background: var(--brand); }
+.bar:hover, .bar:focus-visible { background: var(--brand-strong); }
+.bar-value { position: absolute; top: -20px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.bar-day { position: absolute; bottom: -20px; font-size: .72rem; color: var(--muted); text-transform: capitalize; }
+.chart-panel { padding-bottom: 30px; }
+
+.ranked { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ranked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; font-size: .88rem; }
+.r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.r-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r-value small { color: var(--muted); }
+.r-track { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.r-fill { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+
+.todo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.todo-grid a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
+.todo-grid a:hover { border-color: var(--brand); }
+.todo-grid strong { min-width: 52px; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--warning-ink); }
+.todo-grid span { font-size: .86rem; line-height: 1.3; }
+.todo-grid .ok strong { color: var(--success-ink); }
+.todo-grid .bad a { border-color: var(--danger-line); background: var(--danger-soft); }
+.todo-grid .bad strong { color: var(--danger-ink); }
+
+@media (max-width: 1100px) { .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .chart-panel { grid-column: 1 / -1; } }
+@media (max-width: 640px) {
+  .panels { grid-template-columns: minmax(0, 1fr); }
+  /* Téléphone : deux indicateurs par ligne pour garder la page courte. */
+  .kpi-grid, .todo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi-tile { padding: 10px 12px; }
+  .k-label { font-size: .68rem; }
+  .k-value { font-size: 1.15rem; }
+  .k-note { font-size: .74rem; }
+  .todo-grid a { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; }
+  .todo-grid strong { min-width: 0; font-size: 1.1rem; }
+  .todo-grid span { font-size: .8rem; }
+}
 @media (max-width: 640px) { .welcome-band { align-items: stretch; flex-direction: column; padding: 22px; } .welcome-actions { flex-direction: column; } .welcome-action { text-align: center; justify-content: center; } .invoice-row { grid-template-columns: 1fr auto; } .invoice-row .status { grid-column: 1 / -1; justify-self: start; } }
 </style>

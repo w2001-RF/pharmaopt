@@ -391,9 +391,9 @@ onBeforeUnmount(() => {
 
 /* ----- Catalogue ----- */
 .catalog { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px 18px 0; gap: 12px; }
-.search-bar { display: flex; gap: 10px; }
+.search-bar { display: flex; gap: 10px; min-width: 0; }
 .search {
-  flex: 1; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px;
   background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius); color: var(--muted);
   box-shadow: var(--shadow);
 }
@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
 .tile:disabled { cursor: not-allowed; opacity: .55; }
 .t-name { font-weight: 650; font-size: .9rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .t-meta { color: var(--muted); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.t-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }
 .t-price { font-size: 1rem; font-variant-numeric: tabular-nums; }
 .t-foot .pill { font-size: .66rem; padding: 2px 7px; }
 .qty-badge { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .78rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
@@ -508,7 +508,12 @@ onBeforeUnmount(() => {
   .tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .ticket { border-inline-start: 0; border-top: 1px solid var(--line); }
   .lines { max-height: none; overflow: visible; }
-  .t-foot-box { position: sticky; bottom: 0; box-shadow: 0 -8px 18px rgba(0, 0, 0, .08); }
+  .t-foot-box { position: sticky; bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 18px rgba(0, 0, 0, .08); }
   kbd { display: none; }
+}
+@media (max-width: 480px) {
+  .search-bar { gap: 8px; }
+  .search { gap: 8px; height: 48px; padding: 0 10px; }
+  .tool { height: 48px; padding: 0 12px; }
 }
 </style>

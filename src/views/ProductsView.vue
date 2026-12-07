@@ -126,7 +126,7 @@
         <input class="select-item" type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" />
         <img v-if="p.image_url" :src="p.image_url" :alt="p.name" class="product-image" />
         <div class="product-head">
-          <h3>{{ p.name }}</h3>
+          <h3 dir="auto">{{ p.name }}</h3>
           <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock === null || p.stock === undefined ? $t('productsView.stockUnknown') : `${p.stock} ${$t('productsView.inStock')}` }}</span>
         </div>
         <p v-if="p.dci" class="dci" dir="auto">💊 {{ p.dci }}</p>
@@ -137,7 +137,7 @@
         </p>
         <p v-if="p.barcode" class="barcode"><span class="barcode-glyph" aria-hidden="true">𝄃𝄂𝄀𝄁𝄃𝄂𝄂𝄃</span> {{ p.barcode }}</p>
         <p class="category" v-if="getCategoryName(p.category_id)">🏷️ {{ getCategoryName(p.category_id) }}</p>
-        <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small><small v-else-if="p.source === 'ammps'" class="price-source current"> · {{ $t('productsView.ammpsPrice') }}</small></p>
+        <p class="price"><span class="amount">{{ formatMoney(p.price) }}</span><small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small><small v-else-if="p.source === 'ammps'" class="price-source current"> · {{ $t('productsView.ammpsPrice') }}</small></p>
         <div class="actions">
           <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
           <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
@@ -776,11 +776,15 @@ async function submitAdjust() {
 .error { margin: 0 0 12px; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
 
 @media (max-width: 640px) {
-  .toolbar { flex-direction: column; align-items: stretch; }
-  .search-container { order: -1; width: 100%; }
-  .search { font-size: 16px; } /* 16px avoids iOS auto-zoom on focus */
-  .toolbar > .btn-primary, .toolbar > .btn-secondary, .toolbar > .bulk-delete { width: 100%; text-align: center; }
-  .select-all { justify-content: center; }
+  /* Téléphone : recherche pleine largeur, puis les boutons se partagent les lignes
+     (avant : colonne où flex-basis 240px devenait une hauteur → grand vide au-dessus de la recherche). */
+  .toolbar { gap: 8px; margin-bottom: 14px; }
+  .search-container { order: -1; flex: 1 1 100%; min-width: 0; }
+  .search { font-size: 16px; min-height: 46px; } /* 16px avoids iOS auto-zoom on focus */
+  .camera-btn { width: 38px; height: 38px; }
+  .toolbar > .btn-primary, .toolbar > .btn-secondary, .toolbar > .bulk-delete { flex: 1 1 auto; min-height: 44px; padding: 10px 12px; text-align: center; white-space: nowrap; }
+  .view-switch button { min-width: 44px; min-height: 42px; }
+  .select-all { min-height: 44px; }
 }
 /* Sélecteur d'affichage */
 .view-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
@@ -801,7 +805,7 @@ async function submitAdjust() {
 .products-table .t-product { display: flex; flex-direction: column; gap: 2px; min-width: 220px; }
 .products-table .t-product small { color: var(--muted); font-size: .78rem; }
 .products-table .mono { font-variant-numeric: tabular-nums; font-size: .84rem; color: var(--muted); unicode-bidi: isolate; direction: ltr; }
-.products-table .num strong, .product-row .r-price { unicode-bidi: isolate; direction: ltr; white-space: nowrap; }
+.products-table .num strong, .product-row .r-price, .price .amount { unicode-bidi: isolate; direction: ltr; white-space: nowrap; }
 .products-table tbody tr:hover, .product-row:hover { background: var(--surface-2); }
 tr.selected, .product-row.selected { background: var(--brand-soft) !important; }
 .row-actions { white-space: nowrap; text-align: end; }

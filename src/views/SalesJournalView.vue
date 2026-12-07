@@ -626,7 +626,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.journal { display: grid; gap: 20px; }
+.journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .panel { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius, 14px); padding: 18px 20px; box-shadow: var(--shadow); }
 .panel-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
 .hint { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
@@ -693,7 +693,7 @@ del { color: var(--danger); }
 ins { color: var(--success); text-decoration: none; }
 .ok { color: var(--success); font-weight: 600; }
 .file-picker { display: inline-flex; gap: 8px; align-items: center; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; margin-bottom: 10px; }
-.file-picker input { max-width: 220px; }
+.file-picker input { max-width: min(220px, 100%); min-width: 0; }
 
 @media (max-width: 900px) {
   .summary-grid { grid-template-columns: 1fr; }

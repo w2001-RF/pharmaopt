@@ -137,13 +137,14 @@ onMounted(loadSnapshots)
 </script>
 
 <style scoped>
-.backup { display: grid; gap: 18px; max-width: 900px; }
+.backup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 900px; }
 .panel { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius, 14px); padding: 18px 20px; box-shadow: var(--shadow); }
 .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
 .panel h3 { margin: 14px 0 6px; font-size: 1rem; }
 .hint { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
 .warning { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--warning-soft); border: 1px solid var(--warning-line); color: var(--warning-ink); }
-.file-picker { display: inline-flex; gap: 8px; align-items: center; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
+.file-picker { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
+.file-picker input { max-width: 100%; min-width: 0; }
 .counts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .counts li { display: flex; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .confirm { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
