@@ -5,6 +5,13 @@ dist
 .env.production
 *.log
 .DS_Store
-data
+# data/ est versionné : base de départ livrée avec l'application (voir data/README.md)
+data/
 # Supabase CLI (lien local vers le projet)
 supabase/.temp/
+
+# Robot Framework e2e output
+e2e/results/
+
+# Archify work folders (receipts hold local paths)
+.archify/

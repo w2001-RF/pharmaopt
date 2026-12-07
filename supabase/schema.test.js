@@ -69,11 +69,28 @@ beforeAll(async () => {
 }, 60000)
 
 describe('supabase/schema.sql', () => {
-  it('is the same file as the initial migration', () => {
-    const migrations = readdirSync(path.join(dir, 'migrations')).filter(f => f.endsWith('.sql'))
-    expect(migrations).toEqual(['20261206000000_pharmaopt_init.sql'])
-    expect(readFileSync(path.join(dir, 'migrations', migrations[0]), 'utf8')).toBe(schema)
-  })
+  it('matches the database built by applying the migrations in order', async () => {
+    const files = readdirSync(path.join(dir, 'migrations')).filter(f => f.endsWith('.sql')).sort()
+    expect(files[0]).toBe('20261206000000_pharmaopt_init.sql')
+    const fromMigrations = new PGlite()
+    await fromMigrations.exec(AUTH_STUB)
+    for (const f of files) await fromMigrations.exec(readFileSync(path.join(dir, 'migrations', f), 'utf8'))
+    // Colonnes, contraintes, index et politiques RLS du schéma public.
+    const shape = async db => {
+      const q = async sql => (await db.query(sql)).rows.map(r => Object.values(r).join(' | '))
+      return {
+        columns: await q(`SELECT table_name, column_name, data_type, is_nullable, column_default
+          FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2`),
+        constraints: await q(`SELECT conrelid::regclass::text, pg_get_constraintdef(oid) FROM pg_constraint
+          WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2`),
+        indexes: await q(`SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' ORDER BY 1`),
+        policies: await q(`SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies
+          WHERE schemaname = 'public' ORDER BY 1, 2`)
+      }
+    }
+    expect(await shape(fromMigrations)).toEqual(await shape(pg))
+    await fromMigrations.close()
+  }, 60000)
 
   it('makes only the first account owner and ignores self-declared roles', async () => {
     const { rows } = await pg.query('SELECT id, role FROM profiles ORDER BY email')
@@ -147,5 +164,79 @@ describe('supabase/schema.sql', () => {
     ))).rejects.toThrow(/row-level security/)
     const { rows: [p] } = await pg.query('SELECT role FROM profiles WHERE id = $1', [ids.stranger])
     expect(p.role).toBe('manager') // dérivé de la nouvelle adhésion
+  })
+})
+
+describe('caisse (POS)', () => {
+  const sell = (userId, lines, extra = {}) => as(userId, tx => tx.query(
+    `SELECT * FROM create_invoice_transaction($1, $2, $3, $4::jsonb, $5, $6, $7, $8)`,
+    [extra.number ?? null, extra.client ?? null, null, JSON.stringify(lines), extra.discount ?? 0, extra.paid ?? 1000, 'cash', null]
+  ))
+  let known, unknown
+
+  beforeAll(async () => {
+    const insert = (name, stock) => pg.query(
+      `INSERT INTO products (organization_id, name, barcode, price, stock) VALUES ($1, $2, $3, 20, $4) RETURNING id`,
+      [DEFAULT_ORG, name, `POS-${name}`, stock]
+    )
+    known = (await insert('Connu', 5)).rows[0].id
+    unknown = (await insert('Inconnu', null)).rows[0].id
+  })
+
+  it('lets a cashier sell; stock decreases only when it is known', async () => {
+    const { rows: [inv] } = await sell(ids.cashier, [{ product_id: known, quantity: 2 }, { product_id: unknown, quantity: 3 }])
+    expect(inv).toMatchObject({ status: 'paid', total_amount: '100.00', paid_amount: '100.00', agent_id: ids.cashier })
+    const { rows } = await pg.query(`SELECT id, stock FROM products WHERE id IN ($1, $2)`, [known, unknown])
+    expect(Object.fromEntries(rows.map(r => [r.id, r.stock]))).toEqual({ [known]: 3, [unknown]: null })
+    const { rows: moves } = await pg.query(`SELECT product_id, type, quantity FROM stock_movements WHERE source_id = $1`, [inv.id])
+    expect(moves).toEqual([{ product_id: known, type: 'sortie', quantity: -2 }])
+    const { rows: items } = await pg.query(`SELECT product_id, stock_tracked FROM invoice_items WHERE invoice_id = $1 ORDER BY stock_tracked`, [inv.id])
+    expect(items.map(i => i.stock_tracked)).toEqual([false, true])
+  })
+
+  it('refuses a sale above a known stock, and writes nothing', async () => {
+    await expect(sell(ids.cashier, [{ product_id: known, quantity: 99 }])).rejects.toThrow(/stock insuffisant/)
+    const { rows: [p] } = await pg.query(`SELECT stock FROM products WHERE id = $1`, [known])
+    expect(p.stock).toBe(3)
+  })
+
+  it('applies the pharmacy settings: discount and ceiling, configurable by the owner only', async () => {
+    await expect(sell(ids.cashier, [{ product_id: unknown, quantity: 1 }], { discount: 1 })).rejects.toThrow(/remise non autorisée/)
+    await expect(as(ids.cashier, tx => tx.query(
+      `INSERT INTO pos_settings (organization_id, discount_roles) VALUES ($1, ARRAY['cashier'])`, [DEFAULT_ORG]
+    ))).rejects.toThrow(/row-level security/)
+    await expect(as(ids.cashier, tx => tx.query(
+      `SELECT * FROM save_pos_settings(ARRAY['cashier'], ARRAY['cashier'], ARRAY['cashier'], 100)`
+    ))).rejects.toThrow(/row-level security/)
+    const { rows: [saved] } = await as(ids.owner, tx => tx.query(
+      `SELECT * FROM save_pos_settings(ARRAY['owner','manager','cashier'], ARRAY['owner','cashier'], ARRAY['owner','manager'], 10, 'Pharmacie Test', 'Merci')`
+    ))
+    expect(saved).toMatchObject({ organization_id: DEFAULT_ORG, max_discount_percent: 10, receipt_footer: 'Merci', updated_by: ids.owner })
+    const { rows: [inv] } = await sell(ids.cashier, [{ product_id: unknown, quantity: 1 }], { discount: 2 })
+    expect(inv.total_amount).toBe('18.00')
+    await expect(sell(ids.cashier, [{ product_id: unknown, quantity: 1 }], { discount: 5 })).rejects.toThrow(/plafond/)
+    const { rows: [big] } = await sell(ids.owner, [{ product_id: unknown, quantity: 1 }], { discount: 15 })
+    expect(big.total_amount).toBe('5.00')
+  })
+
+  it('a walk-in customer pays everything; invoices cannot be written directly', async () => {
+    await expect(sell(ids.cashier, [{ product_id: unknown, quantity: 1 }], { paid: 5 })).rejects.toThrow(/passage/)
+    await expect(as(ids.owner, tx => tx.query(
+      `INSERT INTO invoices (organization_id, invoice_number, subtotal_amount, total_amount) VALUES ($1, 'X', 0, 0)`, [DEFAULT_ORG]
+    ))).rejects.toThrow(/row-level security/)
+    // Membre d'une autre pharmacie : le produit d'ici lui est invisible
+    await expect(sell(ids.stranger, [{ product_id: unknown, quantity: 1 }])).rejects.toThrow(/introuvable/)
+  })
+
+  it('cancels with a reason, gives tracked stock back, and only for allowed roles', async () => {
+    const { rows: [inv] } = await sell(ids.cashier, [{ product_id: known, quantity: 1 }])
+    await expect(as(ids.cashier, tx => tx.query(`SELECT * FROM cancel_invoice($1, 'erreur')`, [inv.id]))).rejects.toThrow(/non autorisée/)
+    await expect(as(ids.owner, tx => tx.query(`SELECT * FROM cancel_invoice($1, '  ')`, [inv.id]))).rejects.toThrow(/motif/)
+    const before = (await pg.query(`SELECT stock FROM products WHERE id = $1`, [known])).rows[0].stock
+    const { rows: [cancelled] } = await as(ids.owner, tx => tx.query(`SELECT * FROM cancel_invoice($1, 'erreur de saisie')`, [inv.id]))
+    expect(cancelled).toMatchObject({ status: 'cancelled', cancel_reason: 'erreur de saisie', cancelled_by: ids.owner })
+    expect((await pg.query(`SELECT stock FROM products WHERE id = $1`, [known])).rows[0].stock).toBe(before + 1)
+    const { rows: audit } = await pg.query(`SELECT action FROM audit_log WHERE entity = 'invoice' AND entity_id = $1 ORDER BY performed_at, action`, [inv.id])
+    expect(audit.map(a => a.action).sort()).toEqual(['cancel', 'create'])
   })
 })

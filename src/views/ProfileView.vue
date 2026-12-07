@@ -41,7 +41,7 @@ async function save() {
 .profile-card { max-width: 560px; padding: 24px; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .form-group { margin-bottom: 14px; }
 .form-group label { display: block; margin-bottom: 5px; font-size: .9rem; }
-.form-group input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; }
-.btn-primary { background: #3b82f6; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
-.error { margin-bottom: 12px; color: #b91c1c; background: #fef2f2; padding: 8px; border-radius: 6px; }
+.form-group input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.btn-primary { background: var(--brand-strong); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+.error { margin-bottom: 12px; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
 </style>

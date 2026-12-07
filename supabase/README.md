@@ -5,15 +5,15 @@ par défaut). Ce dossier sert si vous déployez la version en ligne (`VITE_DB_AD
 
 | Fichier | Rôle |
 | --- | --- |
-| `schema.sql` | Schéma complet PharmaOpt, pour un **projet neuf** |
-| `migrations/20261206000000_pharmaopt_init.sql` | Même contenu, appliqué par `supabase db push` |
+| `migrations/` | Migrations datées, appliquées dans l'ordre par `supabase db push` |
+| `schema.sql` | Photo lisible du schéma complet obtenu après toutes les migrations |
 | `schema.test.js` | Exécute le schéma dans PostgreSQL (PGlite) et vérifie RLS, rôles et règles |
 | `functions/manage-organization-user/` | Fonction Edge d'invitation des membres |
-| `legacy/school-store/` | Ancien schéma School Store, **archivé, jamais appliqué** |
 
-`schema.sql` et la migration initiale doivent rester identiques (vérifié par les tests).
-Toute évolution ultérieure se fait par une **nouvelle** migration datée, et `schema.sql`
-reste alors la photo du schéma complet (à régénérer avec `supabase db dump --schema public`).
+Une migration déjà appliquée ne se modifie **jamais** : toute évolution passe par une
+nouvelle migration datée, et `schema.sql` est mis à jour en même temps. Un test vérifie
+que les migrations, appliquées dans l'ordre, donnent exactement `schema.sql` (colonnes,
+contraintes, index, politiques RLS).
 
 ## Contenu du schéma
 
@@ -54,9 +54,9 @@ ligne du journal se corrige ou s'annule, avec une trace dans l'audit.
 ## Mise en place d'un nouveau projet
 
 1. Créez un projet sur [supabase.com](https://supabase.com), région la plus proche.
-2. Appliquez le schéma, au choix :
-   - CLI : `supabase link --project-ref <ref>` puis `supabase db push` ;
-   - ou collez `schema.sql` dans *SQL Editor* et exécutez-le.
+2. Appliquez le schéma : `supabase link --project-ref <ref>` puis `supabase db push`.
+   (Coller `schema.sql` dans *SQL Editor* marche aussi, mais l'historique des migrations
+   reste vide et un `db push` ultérieur tenterait de tout rejouer.)
 3. Déployez la fonction d'invitation :
    `supabase functions deploy manage-organization-user`.
 4. *Authentication → URL Configuration* : mettez l'adresse du site déployé
@@ -65,7 +65,18 @@ ligne du journal se corrige ou s'annule, avec une trace dans l'audit.
    puis désactivez les inscriptions publiques (*Authentication → Sign In / Providers →
    Allow new users to sign up*). Les autres membres sont ensuite invités depuis l'écran
    *Équipe*.
-6. Renseignez dans GitHub (*Settings → Secrets and variables → Actions*)
+6. Chargez le catalogue officiel (3 catégories, 5 709 médicaments, stock inconnu) dans
+   la pharmacie du titulaire :
+   ```bash
+   supabase db query --linked "select id, name from organizations"
+   npm run db:export-supabase -- <id_de_la_pharmacie>
+   # puis chaque fichier affiché, dans l'ordre :
+   supabase db query --linked -f supabase/.temp/catalog-export/01-categories.sql
+   ```
+   Rejouable sans risque : un produit déjà présent (même identifiant ou même
+   code-barres) n'est jamais écrasé. Il faut d'abord `npm run db:build` si
+   `data/pharmaopt.db` est absent.
+7. Renseignez dans GitHub (*Settings → Secrets and variables → Actions*)
    `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (clé *anon / publishable*, jamais la
    clé *service_role*).
 

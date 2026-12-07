@@ -17,15 +17,16 @@ const router = createRouter({
         { path: 'backup', name: 'backup', component: () => import('../views/BackupView.vue'), meta: { roles: ['manager'] } },
         { path: 'products', name: 'products', component: () => import('../views/ProductsView.vue'), meta: { roles: ['manager'] } },
         { path: 'categories', name: 'categories', component: () => import('../views/CategoriesView.vue'), meta: { roles: ['manager'] } },
-        { path: 'clients', name: 'clients', component: () => import('../views/ClientsView.vue'), meta: { roles: ['manager'], legacySales: true } },
+        { path: 'clients', name: 'clients', component: () => import('../views/ClientsView.vue'), meta: { pos: true } },
         { path: 'reports', name: 'reports', component: () => import('../views/ReportsView.vue'), meta: { roles: ['manager'], legacySales: true } },
         { path: 'organizations', name: 'organizations', component: () => import('../views/OrganizationsView.vue'), meta: { superAdmin: true } },
         { path: 'team', name: 'team', component: () => import('../views/TeamView.vue'), meta: { roles: ['agent', 'manager'] } },
         { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
-        // Facturation / POS hérités : masqués (APP_CONFIG.features.legacySales), code conservé
-        { path: 'invoices/new', name: 'invoice-new', component: () => import('../views/InvoiceCreateView.vue'), meta: { legacySales: true } },
-        { path: 'invoices', name: 'invoices', component: () => import('../views/InvoicesView.vue'), meta: { legacySales: true } },
-        { path: 'invoices/:id', name: 'invoice-detail', component: () => import('../views/InvoiceDetailView.vue'), meta: { legacySales: true } }
+        // Caisse (APP_CONFIG.features.pos) : droits fins réglés par pharmacie (pos_settings)
+        { path: 'invoices/new', name: 'invoice-new', component: () => import('../views/InvoiceCreateView.vue'), meta: { pos: true, fullBleed: true } },
+        { path: 'invoices', name: 'invoices', component: () => import('../views/InvoicesView.vue'), meta: { pos: true } },
+        { path: 'invoices/:id', name: 'invoice-detail', component: () => import('../views/InvoiceDetailView.vue'), meta: { pos: true } },
+        { path: 'settings/pos', name: 'pos-settings', component: () => import('../views/PosSettingsView.vue'), meta: { pos: true } }
       ]
     },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFoundView.vue') }
@@ -48,6 +49,7 @@ router.beforeEach(async (to, from, next) => {
   if (!auth.isAuthenticated) return next({ name: 'login' })
   if (to.name === 'login' && auth.isAuthenticated) return next({ name: 'dashboard' })
   if (to.meta.legacySales && !APP_CONFIG.features.legacySales) return next({ name: 'dashboard' })
+  if (to.meta.pos && !APP_CONFIG.features.pos) return next({ name: 'dashboard' })
   if (to.meta.superAdmin && !auth.isSuperAdmin) return next({ name: 'dashboard' })
   if (to.meta.roles && !to.meta.roles.includes(auth.user?.role) && !auth.isSuperAdmin) return next({ name: 'dashboard' })
   next()

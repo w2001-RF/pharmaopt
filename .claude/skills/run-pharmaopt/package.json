@@ -1,0 +1,9 @@
+{
+  "name": "run-pharmaopt-driver",
+  "private": true,
+  "type": "module",
+  "description": "Headless browser driver for the run-pharmaopt skill",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

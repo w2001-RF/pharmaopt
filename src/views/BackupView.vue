@@ -142,7 +142,7 @@ onMounted(loadSnapshots)
 .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
 .panel h3 { margin: 14px 0 6px; font-size: 1rem; }
 .hint { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
-.warning { margin: 0; padding: 12px 14px; border-radius: 10px; background: #fff7e6; border: 1px solid #f5c86b; color: #7a4f05; }
+.warning { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--warning-soft); border: 1px solid var(--warning-line); color: var(--warning-ink); }
 .file-picker { display: inline-flex; gap: 8px; align-items: center; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
 .counts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .counts li { display: flex; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }

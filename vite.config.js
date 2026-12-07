@@ -44,7 +44,9 @@ export default defineConfig(({ mode }) => {
       fs: {
         allow: ['..']
       },
-      allowedHosts: 'all'
+      allowedHosts: 'all',
+      // Sources téléchargées (pages AMMPS…) : pas des fichiers de l'application, pas de rechargement.
+      watch: { ignored: ['**/data/sources/**'] }
     },
     test: {
       environment: 'jsdom',

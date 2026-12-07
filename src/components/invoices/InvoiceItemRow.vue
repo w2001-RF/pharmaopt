@@ -4,7 +4,7 @@
       <div class="line-info">
         <div class="line-name">{{ line.product_name }}</div>
         <div class="line-meta">
-          <span v-if="line.product_barcode" class="barcode">📊 {{ line.product_barcode }}</span>
+          <span v-if="line.product_barcode" class="barcode">𝄃𝄂𝄀𝄁𝄃𝄂𝄂𝄃 {{ line.product_barcode }}</span>
           <span class="stock-hint" v-if="maxStock != null">
             {{ $t('pos.stock', { stock: maxStock }) }}
           </span>
@@ -41,17 +41,8 @@
         <!-- Contrôle prix unitaire -->
         <div class="price-control">
           <label class="price-label">{{ $t('pos.unitPrice') }}</label>
-          <input
-            type="number"
-            class="price-input"
-            :value="line.unit_price"
-            :min="0"
-            step="0.01"
-            @input="onPriceInput"
-            @blur="validatePrice"
-            inputmode="decimal"
-          />
-          <span class="currency">MAD</span>
+          <!-- Prix de la fiche produit : une baisse passe par la remise (droits + plafond). -->
+          <span class="price-readonly">{{ formatMoney(line.unit_price) }}</span>
         </div>
 
         <!-- Total de la ligne -->
@@ -124,13 +115,6 @@ function clampQuantity(value) {
   return q
 }
 
-function clampPrice(value) {
-  let p = parseFloat(value)
-  if (isNaN(p) || p < 0) p = 0
-  // Arrondi à 2 décimales
-  return Math.round(p * 100) / 100
-}
-
 const lineTotal = computed(() => {
   return Math.round(props.line.quantity * props.line.unit_price * 100) / 100
 })
@@ -158,32 +142,18 @@ function validateQuantity(event) {
   // Force la valeur clamped dans l'input
   event.target.value = clampQuantity(event.target.value)
 }
-
-function onPriceInput(event) {
-  const newPrice = clampPrice(event.target.value)
-  emit('update:line', { unit_price: newPrice })
-}
-
-function validatePrice(event) {
-  const clamped = clampPrice(event.target.value)
-  event.target.value = clamped
-  // Réémet pour synchroniser le state si la valeur a été clampée
-  if (clamped !== props.line.unit_price) {
-    emit('update:line', { unit_price: clamped })
-  }
-}
 </script>
 
 <style scoped>
 .invoice-item-row {
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .invoice-item-row:hover {
-  border-color: #3b82f6;
+  border-color: var(--info);
   box-shadow: 0 2px 4px rgba(59, 130, 246, 0.08);
 }
 
@@ -201,7 +171,7 @@ function validatePrice(event) {
 
 .line-name {
   font-weight: 500;
-  color: #1f2937;
+  color: var(--ink);
   word-break: break-word;
   line-height: 1.3;
 }
@@ -211,7 +181,7 @@ function validatePrice(event) {
   gap: 8px;
   margin-top: 4px;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--muted);
   flex-wrap: wrap;
 }
 
@@ -220,8 +190,8 @@ function validatePrice(event) {
 }
 
 .stock-hint {
-  color: #059669;
-  background: #d1fae5;
+  color: var(--success);
+  background: var(--success-soft);
   padding: 1px 6px;
   border-radius: 8px;
 }
@@ -237,7 +207,7 @@ function validatePrice(event) {
 .qty-control {
   display: flex;
   align-items: center;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   overflow: hidden;
   background: white;
@@ -247,15 +217,15 @@ function validatePrice(event) {
   width: 32px;
   height: 32px;
   border: none;
-  background: #f3f4f6;
+  background: var(--surface-2);
   cursor: pointer;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--ink);
   transition: background 0.15s;
 }
 .qty-btn:hover:not(:disabled) {
-  background: #e5e7eb;
+  background: var(--line);
 }
 .qty-btn:disabled {
   opacity: 0.4;
@@ -267,8 +237,8 @@ function validatePrice(event) {
   height: 32px;
   text-align: center;
   border: none;
-  border-left: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
   font-size: 0.95rem;
   font-weight: 500;
   -moz-appearance: textfield;
@@ -280,7 +250,7 @@ function validatePrice(event) {
 }
 .qty-input:focus {
   outline: none;
-  background: #eff6ff;
+  background: var(--info-soft);
 }
 
 /* ====== Contrôle prix ====== */
@@ -288,7 +258,7 @@ function validatePrice(event) {
   display: flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 0 8px;
   background: white;
@@ -296,33 +266,15 @@ function validatePrice(event) {
 
 .price-label {
   font-size: 0.7rem;
-  color: #6b7280;
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.price-input {
-  width: 70px;
-  height: 32px;
-  border: none;
-  text-align: right;
+.price-readonly {
   font-size: 0.95rem;
   font-weight: 500;
-  -moz-appearance: textfield;
-}
-.price-input::-webkit-outer-spin-button,
-.price-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.price-input:focus {
-  outline: none;
-  background: #eff6ff;
-}
-
-.currency {
-  color: #6b7280;
-  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 /* ====== Total ====== */
@@ -333,7 +285,7 @@ function validatePrice(event) {
 
 .total-label {
   font-size: 0.7rem;
-  color: #6b7280;
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -341,14 +293,14 @@ function validatePrice(event) {
 .total-value {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--info);
 }
 
 /* ====== Bouton supprimer ====== */
 .btn-remove {
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-line);
+  color: var(--danger-ink);
   width: 36px;
   height: 36px;
   border-radius: 6px;
@@ -360,7 +312,7 @@ function validatePrice(event) {
   justify-content: center;
 }
 .btn-remove:hover {
-  background: #fecaca;
+  background: var(--danger-line);
   transform: scale(1.05);
 }
 

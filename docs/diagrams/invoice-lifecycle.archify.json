@@ -1,0 +1,225 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "PharmaOpt — Life of a sale (invoice status)",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-pharmaopt-business-20261207-113401/invoice-lifecycle.html",
+    "repository": {
+      "url": "https://github.com/w2001-RF/pharmaopt.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "388245c95bb9c578011edde9e0312abfb4fa0232"
+    }
+  },
+  "mainPath": [
+    "draft",
+    "checking",
+    "paid",
+    "cancelled"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Ticket open",
+      "sublabel": "in memory, not saved",
+      "tag": "draft",
+      "step": "01",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 128,
+          "end_line": 139,
+          "label": "newDraft"
+        }
+      ]
+    },
+    {
+      "id": "checking",
+      "type": "decision",
+      "label": "Validating",
+      "sublabel": "right, discount, walk-in, stock",
+      "tag": "gate",
+      "step": "02",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 205,
+          "end_line": 257
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "type": "success",
+      "label": "Paid",
+      "sublabel": "received ≥ total",
+      "tag": "paid",
+      "step": "03",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 261,
+          "end_line": 275
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "reason kept, never deleted",
+      "tag": "terminal",
+      "step": "04",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 319,
+          "end_line": 346,
+          "label": "cancelInvoice"
+        },
+        {
+          "path": "supabase/migrations/20261206030000_pos.sql",
+          "line": 277,
+          "end_line": 311,
+          "label": "cancel_invoice RPC"
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending",
+      "sublabel": "credit or partial payment",
+      "tag": "client only",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 9,
+          "end_line": 73,
+          "label": "computePaymentSummary"
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "type": "failure",
+      "label": "Refused",
+      "sublabel": "nothing written",
+      "tag": "message",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 314,
+          "end_line": 330
+        }
+      ]
+    },
+    {
+      "id": "abandoned",
+      "type": "neutral",
+      "label": "Abandoned",
+      "sublabel": "ticket cleared",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 288,
+          "end_line": 295
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-checking",
+      "from": "draft",
+      "to": "checking",
+      "label": "pay (F9)"
+    },
+    {
+      "id": "checking-paid",
+      "from": "checking",
+      "to": "paid",
+      "label": "paid in full",
+      "variant": "emphasis"
+    },
+    {
+      "id": "paid-cancelled",
+      "from": "paid",
+      "to": "cancelled",
+      "label": "cancel",
+      "variant": "security"
+    },
+    {
+      "id": "checking-pending",
+      "from": "checking",
+      "to": "pending",
+      "label": "credit / partial"
+    },
+    {
+      "id": "pending-paid",
+      "from": "pending",
+      "to": "paid",
+      "label": "add payment",
+      "variant": "dashed"
+    },
+    {
+      "id": "pending-cancelled",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "cancel",
+      "variant": "security"
+    },
+    {
+      "id": "checking-refused",
+      "from": "checking",
+      "to": "refused",
+      "label": "a rule fails",
+      "variant": "security"
+    },
+    {
+      "id": "refused-draft",
+      "from": "refused",
+      "to": "draft",
+      "label": "fix ticket"
+    },
+    {
+      "id": "draft-abandoned",
+      "from": "draft",
+      "to": "abandoned",
+      "label": "clear ticket"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Returns",
+      "items": [
+        "Returned quantity is added to the invoice line, up to what was sold",
+        "Stock comes back only if it was known and decremented by this sale",
+        "A return does not change the invoice status"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Cancellation",
+      "items": [
+        "Cancel needs a reason and the cancel right; tracked stock comes back as a 'return'",
+        "Reason is mandatory; cancelled_at and cancelled_by are recorded",
+        "Owner and manager may cancel by default; cashiers may not",
+        "Every create, payment and cancel writes an audit_log row"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Pending → paid",
+      "items": [
+        "The add_invoice_payment RPC (Supabase) settles a credit sale",
+        "No screen calls it yet: a pending sale stays pending in the app"
+      ]
+    }
+  ]
+}

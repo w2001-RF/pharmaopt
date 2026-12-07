@@ -1,10 +1,9 @@
 -- =====================================================================
--- PharmaOpt — schéma Supabase complet (projet NEUF)
+-- PharmaOpt — migration initiale (déjà appliquée : NE PLUS MODIFIER)
 -- ---------------------------------------------------------------------
--- Ce fichier est identique à supabase/migrations/20261206000000_pharmaopt_init.sql
--- (un test le vérifie). Pour un projet neuf : `supabase db push`, ou coller ce fichier
--- dans l'éditeur SQL. Il ne reprend AUCUNE donnée ni table de School Store
--- (archivées dans supabase/legacy/school-store/, non appliquées).
+-- Toute évolution passe par une nouvelle migration datée. supabase/schema.sql est la
+-- photo du schéma obtenu après toutes les migrations (un test le vérifie).
+-- Il ne reprend AUCUNE donnée ni table de School Store.
 --
 -- Principes (plan-pharmaopt-corrige.md, docs/architecture.md) :
 --   * Isolation stricte par pharmacie (organization_id) via RLS sur toutes les tables.

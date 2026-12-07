@@ -13,7 +13,9 @@ describe('isLowStock', () => {
     expect(isLowStock({ stock: 5, low_stock_threshold: 5 })).toBe(false)
   })
 
-  it('treats missing stock as zero', () => {
-    expect(isLowStock({})).toBe(true)
+  it('does not alert on unknown stock (never assume zero)', () => {
+    expect(isLowStock({})).toBe(false)
+    expect(isLowStock({ stock: null })).toBe(false)
+    expect(isLowStock({ stock: 0 })).toBe(true)
   })
 })

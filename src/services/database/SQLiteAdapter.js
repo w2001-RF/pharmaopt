@@ -2,7 +2,6 @@ import { DatabaseAdapter } from './DatabaseAdapter.js'
 import { STORAGE_KEYS } from '../../config/index.js'
 
 export const DEFAULT_DB_NAME = 'pharmaopt.db'
-export const LEGACY_DB_NAME = 'school_store.db'
 
 /**
  * Stockage des fichiers SQLite dans l'OPFS (Origin Private File System), dossier `sqlite/`.
@@ -59,6 +58,33 @@ export function createMemoryStorage(initial = {}) {
   }
 }
 
+/** Colonnes ajoutées à products pour le catalogue des médicaments (phase 3). */
+export const PRODUCT_REFERENCE_COLUMNS = [
+  ['dci', 'TEXT'],
+  ['dosage', 'TEXT'],
+  ['dosage_form', 'TEXT'],
+  ['presentation', 'TEXT'],
+  ['laboratory', 'TEXT'],
+  ['therapeutic_class', 'TEXT'],
+  ['ppv_cents', 'INTEGER CHECK (ppv_cents IS NULL OR ppv_cents > 0)'],
+  ['hospital_price_cents', 'INTEGER CHECK (hospital_price_cents IS NULL OR hospital_price_cents > 0)'],
+  ['practiced_price_cents', 'INTEGER CHECK (practiced_price_cents IS NULL OR practiced_price_cents > 0)'],
+  ['reimbursement_rate', 'INTEGER CHECK (reimbursement_rate IS NULL OR reimbursement_rate BETWEEN 0 AND 100)'],
+  ['is_generic', 'INTEGER'],
+  ['is_medicine', 'INTEGER'],
+  ['requires_prescription', 'INTEGER'],
+  ['source', 'TEXT'],
+  ['source_ref', 'TEXT'],
+  // Fiche réglementaire (vides tant qu'une source autorisée ou le pharmacien ne les remplit pas)
+  ['composition', 'TEXT'],
+  ['atc_code', 'TEXT'],
+  ['market_status', "TEXT CHECK (market_status IS NULL OR market_status IN ('marketed', 'not_marketed', 'withdrawn'))"],
+  ['tableau', "TEXT CHECK (tableau IS NULL OR tableau IN ('A', 'B', 'C'))"],
+  ['product_nature', 'TEXT'],
+  ['is_reimbursable', 'INTEGER'],
+  ['notice_url', 'TEXT']
+]
+
 /**
  * SQLiteAdapter - base de données SQL réelle via sql.js.
  *
@@ -67,8 +93,10 @@ export function createMemoryStorage(initial = {}) {
  *
  * Options :
  *   dbName        nom du fichier (défaut pharmaopt.db)
- *   legacyDbName  ancien fichier repris (copié) si dbName n'existe pas encore
  *   storage       { read, write, remove, list } (défaut : OPFS)
+ *   initialData   async () => Uint8Array | null : base de départ utilisée au tout premier
+ *                 lancement (data/pharmaopt.db, catalogue de référence inclus). À défaut,
+ *                 la base est créée vide.
  *   locateFile    résolution du .wasm (tests Node)
  *   seed          false pour ne pas créer les données de démonstration
  */
@@ -76,12 +104,12 @@ export class SQLiteAdapter extends DatabaseAdapter {
   constructor(config = {}) {
     super()
     this.dbName = config.dbName || DEFAULT_DB_NAME
-    this.legacyDbName = config.legacyDbName === undefined ? LEGACY_DB_NAME : config.legacyDbName
     this.storage = config.storage || createOpfsStorage()
     this.locateFile = config.locateFile || null
     this.seedDemoData = config.seed !== false
     this.sessionStorage = config.sessionStorage || globalThis.sessionStorage
-    this.migratedFromLegacy = false
+    this.initialData = config.initialData || null
+    this.startedFromInitialData = false
     this.db = null
     this.SQL = null
     this.ready = this._init()
@@ -99,7 +127,11 @@ export class SQLiteAdapter extends DatabaseAdapter {
     try {
       this.SQL = await this._loadSqlJs()
 
-      const fileBuffer = await this._loadFromFile()
+      let fileBuffer = await this._loadFromFile()
+      if (!fileBuffer && this.initialData) {
+        fileBuffer = await this._loadInitialData()
+        this.startedFromInitialData = !!fileBuffer
+      }
       this.db = fileBuffer
         ? new this.SQL.Database(new Uint8Array(fileBuffer))
         : new this.SQL.Database()
@@ -122,16 +154,21 @@ export class SQLiteAdapter extends DatabaseAdapter {
 
   // ============== Persistance ==============
   async _loadFromFile() {
-    const current = await this.storage.read(this.dbName)
-    if (current || !this.legacyDbName || this.legacyDbName === this.dbName) return current
-    // Reprise des données School Store : copie, l'ancien fichier est conservé (retour arrière).
-    const legacy = await this.storage.read(this.legacyDbName)
-    if (legacy) {
-      await this.storage.write(this.dbName, new Uint8Array(legacy))
-      this.migratedFromLegacy = true
-      console.info(`[SQLite] Données reprises depuis ${this.legacyDbName}`)
+    return this.storage.read(this.dbName)
+  }
+
+  /** Base de départ (data/pharmaopt.db). Un échec n'empêche pas de démarrer avec une base vide. */
+  async _loadInitialData() {
+    try {
+      const bytes = await this.initialData()
+      if (!bytes?.byteLength) return null
+      const probe = new this.SQL.Database(new Uint8Array(bytes))
+      try { probe.exec('PRAGMA schema_version') } finally { probe.close() }
+      return bytes
+    } catch (e) {
+      console.warn('[SQLite] Base de départ illisible, création d’une base vide :', e.message)
+      return null
     }
-    return legacy
   }
 
   async _saveToFile() {
@@ -328,7 +365,20 @@ export class SQLiteAdapter extends DatabaseAdapter {
    * Les règles métier critiques sont aussi garanties par des contraintes et triggers.
    */
   _ensurePharmaOptSchema() {
+    // Champs médicament du catalogue (mêmes noms que supabase/schema.sql). Facultatifs.
+    const productColumns = new Set((this.db.exec('PRAGMA table_info(products)')[0]?.values || []).map(([, name]) => name))
+    for (const [name, type] of PRODUCT_REFERENCE_COLUMNS) {
+      if (!productColumns.has(name)) this.db.run(`ALTER TABLE products ADD COLUMN ${name} ${type}`)
+    }
     this.db.run(`
+      CREATE INDEX IF NOT EXISTS idx_products_dci ON products(dci);
+
+      CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT,
+        updated_at TEXT DEFAULT (datetime('now'))
+      );
+
       CREATE TABLE IF NOT EXISTS import_batches (
         id TEXT PRIMARY KEY,
         kind TEXT NOT NULL DEFAULT 'sales_entries',
@@ -399,6 +449,37 @@ export class SQLiteAdapter extends DatabaseAdapter {
       BEFORE DELETE ON audit_log
       BEGIN SELECT RAISE(ABORT, 'Journal d''audit en ajout seul'); END;
     `)
+    this._ensurePosSchema()
+  }
+
+  /** Caisse (POS) : mêmes champs que supabase/migrations/20261206030000_pos.sql. */
+  _ensurePosSchema() {
+    const addColumns = (table, columns) => {
+      const existing = new Set((this.db.exec(`PRAGMA table_info(${table})`)[0]?.values || []).map(([, name]) => name))
+      for (const [name, type] of columns) {
+        if (!existing.has(name)) this.db.run(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`)
+      }
+    }
+    addColumns('clients', [['ice', 'TEXT'], ['updated_at', 'TEXT']])
+    addColumns('payments', [['updated_at', 'TEXT']])
+    // updated_at : l'adaptateur le met à jour à chaque modification (absent du schéma hérité).
+    addColumns('invoices', [['subtotal_amount', 'REAL'], ['cancel_reason', 'TEXT'], ['cancelled_at', 'TEXT'], ['cancelled_by', 'TEXT'], ['updated_at', 'TEXT']])
+    // 1 = la vente a décrémenté un stock connu ; 0 = stock inconnu, rien à remettre en cas d'annulation.
+    // created_at / updated_at : renseignés par l'adaptateur (absents du schéma hérité).
+    addColumns('invoice_items', [['stock_tracked', 'INTEGER NOT NULL DEFAULT 0'], ['created_at', 'TEXT'], ['updated_at', 'TEXT']])
+    // Une seule ligne (id 'local') : rôles en texte JSON.
+    this.db.run(`CREATE TABLE IF NOT EXISTS pos_settings (
+      id TEXT PRIMARY KEY,
+      sell_roles TEXT NOT NULL,
+      discount_roles TEXT NOT NULL,
+      cancel_roles TEXT NOT NULL,
+      max_discount_percent INTEGER NOT NULL DEFAULT 10 CHECK (max_discount_percent BETWEEN 0 AND 100),
+      receipt_header TEXT,
+      receipt_footer TEXT,
+      updated_by TEXT,
+      updated_at TEXT DEFAULT (datetime('now')),
+      created_at TEXT DEFAULT (datetime('now'))
+    )`)
   }
 
   _seed() {

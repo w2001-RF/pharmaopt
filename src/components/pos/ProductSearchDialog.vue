@@ -52,12 +52,12 @@ function cartQuantity(productId) {
 
 <style scoped>
 .search-dialog { display: grid; gap: 12px; }
-input { box-sizing: border-box; width: 100%; border: 1px solid #9ca3af; border-radius: 6px; padding: 10px; font: inherit; }
-.results { display: grid; border: 1px solid #e5e7eb; border-radius: 6px; max-height: 360px; overflow: auto; }
-.results button { display: grid; gap: 3px; border: 0; border-bottom: 1px solid #e5e7eb; background: #fff; cursor: pointer; padding: 10px; text-align: left; }
+input { box-sizing: border-box; width: 100%; border: 1px solid var(--muted); border-radius: 6px; padding: 10px; font: inherit; }
+.results { display: grid; border: 1px solid var(--line); border-radius: 6px; max-height: 360px; overflow: auto; }
+.results button { display: grid; gap: 3px; border: 0; border-bottom: 1px solid var(--line); background: #fff; cursor: pointer; padding: 10px; text-align: left; }
 .results button:last-child { border-bottom: 0; }
-.results button:hover { background: #f3f4f6; }
+.results button:hover { background: var(--surface-2); }
 .results button:disabled { cursor: not-allowed; opacity: .55; }
-small, .empty { color: #6b7280; }
+small, .empty { color: var(--muted); }
 .empty { margin: 0; text-align: center; }
 </style>

@@ -48,6 +48,18 @@ L'intégration continue (`.github/workflows/ci.yml`) relance ces trois commandes
 - Pas de suppression physique des données métier : annulation tracée.
 - Une fonctionnalité héritée inutilisée est d'abord **masquée**, pas supprimée.
 
+## Données livrées et interface
+
+- `data/pharmaopt.db` est **généré** : ne pas le modifier à la main. Après un changement
+  du schéma SQLite ou du fichier source, lancer `npm run db:build` et committer le
+  résultat avec le code.
+- Toute nouvelle colonne de `products` est ajoutée **à la fois** dans
+  `PRODUCT_REFERENCE_COLUMNS` (`SQLiteAdapter.js`) et dans `supabase/schema.sql`, avec
+  le même nom.
+- Couleurs : utiliser les variables de `src/style.css` (`--brand`, `--ink`, `--muted`,
+  `--danger-soft`…), jamais de code hexadécimal dans les composants. Vérifier le rendu en
+  thème clair **et** sombre, en français **et** en arabe.
+
 ## Tests
 
 - Vitest + jsdom. En test, l'adaptateur `local` est forcé (`vite.config.js`).

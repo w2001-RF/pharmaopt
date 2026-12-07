@@ -113,18 +113,18 @@ async function remove(organization) {
 .page-head h2, .card-head h3 { margin: 0; }
 .organization-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .organization-card { background: white; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.organization-card p { color: #6b7280; overflow-wrap: anywhere; }
+.organization-card p { color: var(--muted); overflow-wrap: anywhere; }
 .status { text-transform: capitalize; font-weight: 600; }
 .actions { display: flex; gap: 8px; margin-top: 14px; }
-.icon-button { border: none; background: #f3f4f6; padding: 7px 10px; border-radius: 6px; cursor: pointer; }
-.icon-button.danger:hover { background: #fee2e2; }
+.icon-button { border: none; background: var(--surface-2); padding: 7px 10px; border-radius: 6px; cursor: pointer; }
+.icon-button.danger:hover { background: var(--danger-soft); }
 .btn-primary, .btn-secondary { border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
-.btn-primary { background: #3b82f6; color: white; }
-.btn-secondary { background: #e5e7eb; color: #374151; }
+.btn-primary { background: var(--brand-strong); color: white; }
+.btn-secondary { background: var(--line); color: var(--ink); }
 .form-group { margin-bottom: 12px; }
 .form-group label { display: block; margin-bottom: 4px; font-size: .9rem; }
-.form-group input, .form-group select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+.form-group input, .form-group select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 6px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.error { color: #b91c1c; background: #fef2f2; padding: 8px; border-radius: 6px; }
-.empty { padding: 40px; text-align: center; color: #6b7280; }
+.error { color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
 </style>

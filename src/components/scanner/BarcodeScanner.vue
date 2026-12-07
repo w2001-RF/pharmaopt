@@ -194,7 +194,7 @@ function submitManual() {
 .scanner-error {
   text-align: center;
   padding: 20px;
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .scanner-active {
@@ -216,7 +216,7 @@ function submitManual() {
   margin: 0 auto;
   border-radius: 8px;
   overflow: hidden;
-  background: #111827;
+  background: var(--ink);
 }
 
 .scanner-video :deep(video) {
@@ -239,7 +239,7 @@ function submitManual() {
 .scan-corners {
   position: absolute;
   inset: 0;
-  border: 3px solid #10b981;
+  border: 3px solid var(--success);
   border-radius: 8px;
 }
 
@@ -248,9 +248,9 @@ function submitManual() {
   left: 0;
   right: 0;
   height: 2px;
-  background: #10b981;
+  background: var(--success);
   animation: scan 2s linear infinite;
-  box-shadow: 0 0 8px #10b981;
+  box-shadow: 0 0 8px var(--success);
 }
 
 @keyframes scan {
@@ -282,14 +282,14 @@ function submitManual() {
 .manual-entry input {
   flex: 1;
   padding: 10px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
 }
 
 .last-scanned {
   margin-top: 12px;
   padding: 10px;
-  background: #d1fae5;
+  background: var(--success-soft);
   border-radius: 6px;
   text-align: center;
 }
@@ -326,11 +326,11 @@ function submitManual() {
 .hardware-status h3 {
   margin: 12px 0 8px;
   font-size: 1.3rem;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 .status-text {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 
@@ -344,13 +344,13 @@ function submitManual() {
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: var(--brand-strong);
   color: white;
 }
 
 .btn-secondary {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--line);
+  color: var(--ink);
 }
 
 @media (max-width: 640px) {
@@ -382,7 +382,7 @@ function submitManual() {
 
   .scanner-video :deep(#qr-shaded-region) {
     border-width: 3px !important;
-    border-color: #10b981 !important;
+    border-color: var(--success) !important;
     border-radius: 8px !important;
   }
 
