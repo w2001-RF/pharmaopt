@@ -89,6 +89,6 @@ onUnmounted(() => {
   .modal-backdrop { align-items: stretch; padding: 0; }
   .modal { border-radius: 0; max-height: none; }
   .modal-head { padding: 16px; }
-  .modal-body { padding: 16px; }
+  .modal-body { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 </style>

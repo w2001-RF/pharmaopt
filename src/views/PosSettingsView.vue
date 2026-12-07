@@ -124,7 +124,7 @@ onMounted(async () => { await store.load(); reset() })
 
 <style scoped>
 .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.block { padding: 18px; display: grid; gap: 14px; }
+.block { padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .block h3 { margin: 0; font-size: 1rem; }
 .hint { margin: -8px 0 0; color: var(--muted); font-size: .86rem; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
@@ -134,6 +134,7 @@ onMounted(async () => { await store.load(); reset() })
 .suffix { display: flex; align-items: center; gap: 8px; }
 .suffix input { width: 110px; }
 .preview-title { margin: 4px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; text-align: center; }
-.save-bar { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--paper) 30%); }
-@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+.save-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--paper) 30%); }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { .block { padding: 14px; } .block :deep(.receipt.preview) { max-width: 100%; } }
 </style>
