@@ -133,7 +133,7 @@
           <span v-for="tag in sheetTags(p)" :key="tag.key" class="sheet-tag" :class="tag.tone">{{ tag.label }}</span>
           <a v-if="p.notice_url" :href="p.notice_url" target="_blank" rel="noopener noreferrer" class="sheet-tag link">📄 {{ $t('productDetails.notice') }}</a>
         </p>
-        <p class="barcode">📊 {{ p.barcode }}</p>
+        <p v-if="p.barcode" class="barcode"><span class="barcode-glyph" aria-hidden="true">𝄃𝄂𝄀𝄁𝄃𝄂𝄂𝄃</span> {{ p.barcode }}</p>
         <p class="category" v-if="getCategoryName(p.category_id)">🏷️ {{ getCategoryName(p.category_id) }}</p>
         <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small><small v-else-if="p.source === 'ammps'" class="price-source current"> · {{ $t('productsView.ammpsPrice') }}</small></p>
         <div class="actions">
@@ -807,4 +807,5 @@ tr.selected, .product-row.selected { background: var(--brand-soft) !important; }
   .product-row .badge { display: none; }
   .product-row .row-actions { grid-column: 2 / -1; text-align: start; }
 }
+.barcode-glyph { font-family: 'Segoe UI Symbol', 'Noto Music', 'Apple Symbols', sans-serif; letter-spacing: -.05em; }
 </style>
