@@ -19,5 +19,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # The test suite checks the shipped database: build it from the tracked
+      # CNOPS file into a temporary file of the runner (data/ is git-ignored).
+      - name: Build a temporary reference database
+        run: npm run db:build
+        env:
+          PHARMAOPT_DB_PATH: ${{ runner.temp }}/pharmaopt.db
       - run: npm run test:run
+        env:
+          PHARMAOPT_DB_PATH: ${{ runner.temp }}/pharmaopt.db
+      # The app bundles data/pharmaopt.db as its starting database (imported with ?url).
+      - name: Put the reference database in place for the bundle
+        run: mkdir -p data && cp "$RUNNER_TEMP/pharmaopt.db" data/pharmaopt.db
       - run: npm run build

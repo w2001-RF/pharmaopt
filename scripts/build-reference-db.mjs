@@ -6,6 +6,7 @@
  *   3. catalogue de référence importé du fichier officiel data/sources/*.xlsx.
  *
  * Usage : npm run db:build [-- chemin/vers/fichier.xlsx]
+ * PHARMAOPT_DB_PATH=/tmp/x.db npm run db:build écrit la base ailleurs (CI, essais).
  * Aucun accès réseau : le fichier source est versionné dans data/sources/.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs'
@@ -19,7 +20,7 @@ import { AMMPS_SOURCE, parseAmmpsPage, cnopsMatchKey, matchAmmps, ammpsUpdate, a
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const sourcePath = path.resolve(process.argv[2] || path.join(root, 'data/sources/ref-des-medicaments-cnops-2014.xlsx'))
-const outputPath = path.join(root, 'data', DEFAULT_DB_NAME)
+const outputPath = path.resolve(process.env.PHARMAOPT_DB_PATH || path.join(root, 'data', DEFAULT_DB_NAME))
 const wasmDir = path.join(root, 'node_modules/sql.js/dist')
 
 // --- 1. Lecture du fichier officiel ---

@@ -69,10 +69,13 @@ describe('referenceCatalog', () => {
   })
 })
 
+// PHARMAOPT_DB_PATH : base générée ailleurs (la CI la construit dans un fichier temporaire).
+const dbPath = path.resolve(process.cwd(), process.env.PHARMAOPT_DB_PATH || 'data/pharmaopt.db')
+
 describe('data/pharmaopt.db (fichier livré)', () => {
   it('contains the reference catalogue, its provenance and an empty journal', async () => {
     const SQL = await initSqlJs({ locateFile: f => path.resolve(process.cwd(), 'node_modules/sql.js/dist', f) })
-    const db = new SQL.Database(readFileSync(path.resolve(process.cwd(), 'data/pharmaopt.db')))
+    const db = new SQL.Database(readFileSync(dbPath))
     const one = sql => db.exec(sql)[0]?.values?.[0]?.[0]
     const meta = Object.fromEntries(db.exec('SELECT key, value FROM app_meta')[0].values)
     expect(meta).toMatchObject({ catalog_source: 'cnops-2014', catalog_price_year: '2014' })
