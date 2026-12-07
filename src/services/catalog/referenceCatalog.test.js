@@ -76,7 +76,11 @@ describe('data/pharmaopt.db (fichier livré)', () => {
     const one = sql => db.exec(sql)[0]?.values?.[0]?.[0]
     const meta = Object.fromEntries(db.exec('SELECT key, value FROM app_meta')[0].values)
     expect(meta).toMatchObject({ catalog_source: 'cnops-2014', catalog_price_year: '2014' })
-    expect(one("SELECT COUNT(*) FROM products WHERE source = 'cnops-2014'")).toBe(Number(meta.catalog_product_count))
+    // CNOPS 2014, mis à jour (source 'ammps') ou complété par la base AMMPS quand elle a été téléchargée.
+    const total = Number(meta.catalog_product_count)
+    expect(one('SELECT COUNT(*) FROM products')).toBe(total)
+    expect(one("SELECT COUNT(*) FROM products WHERE source IN ('cnops-2014', 'ammps')")).toBe(total)
+    expect(one("SELECT COUNT(*) FROM products WHERE source_ref LIKE 'ammps:%'")).toBe(Number(meta.ammps_added || 0))
     expect(one('SELECT COUNT(*) FROM products WHERE stock IS NOT NULL')).toBe(0)
     expect(one('SELECT COUNT(*) FROM products WHERE ppv_cents IS NULL OR ppv_cents <= 0')).toBe(0)
     expect(one('SELECT COUNT(*) FROM sales_entries')).toBe(0)
