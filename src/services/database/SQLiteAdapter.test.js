@@ -74,7 +74,8 @@ describe('SQLiteAdapter (schéma réel)', () => {
   })
 
   it('starts from the bundled initial database on first launch only', async () => {
-    const initial = readFileSync(path.resolve(process.cwd(), 'data', DEFAULT_DB_NAME))
+    // PHARMAOPT_DB_PATH : base générée ailleurs (la CI la construit dans un fichier temporaire).
+    const initial = readFileSync(path.resolve(process.cwd(), process.env.PHARMAOPT_DB_PATH || path.join('data', DEFAULT_DB_NAME)))
     const initialData = vi.fn(async () => new Uint8Array(initial))
     const storage = createMemoryStorage()
     const first = await makeAdapter({ storage, initialData })

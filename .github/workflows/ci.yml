@@ -25,10 +25,12 @@ jobs:
         run: npm run db:build
         env:
           PHARMAOPT_DB_PATH: ${{ runner.temp }}/pharmaopt.db
+      # The app imports data/pharmaopt.db (with ?url) as its starting database:
+      # the store tests load that module and the bundle embeds the file, so it
+      # must be in place before the tests, not only before the build.
+      - name: Put the reference database in place
+        run: mkdir -p data && cp "$RUNNER_TEMP/pharmaopt.db" data/pharmaopt.db
       - run: npm run test:run
         env:
           PHARMAOPT_DB_PATH: ${{ runner.temp }}/pharmaopt.db
-      # The app bundles data/pharmaopt.db as its starting database (imported with ?url).
-      - name: Put the reference database in place for the bundle
-        run: mkdir -p data && cp "$RUNNER_TEMP/pharmaopt.db" data/pharmaopt.db
       - run: npm run build
