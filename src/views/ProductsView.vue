@@ -97,6 +97,7 @@
             <td class="row-actions">
               <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
               <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
+              <button class="btn-icon" :title="$t('productsView.duplicate')" :aria-label="$t('productsView.duplicate')" data-testid="duplicate-product" @click="openClone(p)"><AppIcon name="copy" :size="16" /></button>
               <button class="btn-icon danger" :title="$t('common.delete')" :aria-label="$t('common.delete')" @click="requestDelete(p)">🗑️</button>
             </td>
           </tr>
@@ -115,6 +116,7 @@
         <div class="row-actions">
           <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
           <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
+          <button class="btn-icon" :title="$t('productsView.duplicate')" :aria-label="$t('productsView.duplicate')" data-testid="duplicate-product" @click="openClone(p)"><AppIcon name="copy" :size="16" /></button>
           <button class="btn-icon danger" :title="$t('common.delete')" :aria-label="$t('common.delete')" @click="requestDelete(p)">🗑️</button>
         </div>
       </li>
@@ -138,18 +140,20 @@
         <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small><small v-else-if="p.source === 'ammps'" class="price-source current"> · {{ $t('productsView.ammpsPrice') }}</small></p>
         <div class="actions">
           <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
-          <button class="btn-icon" @click="openForm(p)">✏️</button>
+          <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
+          <button class="btn-icon" :title="$t('productsView.duplicate')" :aria-label="$t('productsView.duplicate')" data-testid="duplicate-product" @click="openClone(p)"><AppIcon name="copy" :size="16" /></button>
           <button class="btn-icon danger" @click="requestDelete(p)">🗑️</button>
         </div>
       </div>
     </div>
     <Pagination :page="page" :total-pages="totalPages" :total-items="filtered.length" :page-size="pageSize" @change="goToPage" @update:page-size="changePageSize" />
 
-    <Modal v-if="showForm" @close="showForm = false" :title="form.id ? $t('productsView.edit') : $t('productsView.newTitle')">
+    <Modal v-if="showForm" @close="showForm = false" :title="form.id ? $t('productsView.edit') : cloneOf ? $t('productsView.duplicateTitle', { name: isolatedCloneName }) : $t('productsView.newTitle')">
       <form @submit.prevent="save">
+        <p v-if="cloneOf && !form.id" class="field-hint clone-hint" data-testid="clone-hint">{{ $t('productsView.duplicateHint') }}</p>
         <div class="form-group">
           <label>{{ $t('common.name') }} *</label>
-          <input v-model="form.name" required />
+          <input v-model="form.name" dir="auto" required />
         </div>
         <div class="form-group" aria-live="polite">
           <label>{{ $t('common.barcode') }} *</label>
@@ -365,7 +369,7 @@ import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
 import { formatMoney } from '../utils/format.js'
 import { normalizeSearchText } from '../services/sales/salesEntries.js'
-import { MARKET_STATUSES, TABLEAUX, PRODUCT_NATURES, normalizeProductDetails, toProductForm } from '../services/catalog/productDetails.js'
+import { MARKET_STATUSES, TABLEAUX, PRODUCT_NATURES, normalizeProductDetails, toProductForm, cloneProductForm } from '../services/catalog/productDetails.js'
 import { countActiveFilters, emptyProductFilters, filterProducts } from '../services/catalog/productFilters.js'
 import { APP_CONFIG, STORAGE_KEYS } from '../config/index.js'
 import { useToast } from '../composables/useToast.js'
@@ -587,7 +591,20 @@ function getCategoryName(id) {
   return categoriesStore.items.find(c => c.id === id)?.name
 }
 
+// Nom de la fiche copiée par « Dupliquer » (titre du formulaire) ; vide pour créer ou modifier.
+const cloneOf = ref('')
+// Isole le nom (souvent en latin) dans un titre arabe, pour que « » restent à leur place.
+const isolatedCloneName = computed(() => String.fromCharCode(0x2068) + cloneOf.value + String.fromCharCode(0x2069))
+
+function openClone(p) {
+  form.value = cloneProductForm(p, t('productsView.copySuffix'))
+  cloneOf.value = p.name
+  formError.value = ''
+  showForm.value = true
+}
+
 function openForm(p = null) {
+  cloneOf.value = ''
   form.value = p
     ? toProductForm(p)
     : { name: '', barcode: '', price: 0, stock: null, low_stock_threshold: null, category_id: null, description: '', image_url: '', ppv: null, hospital_price: null, is_medicine: null, is_generic: null, is_reimbursable: null, requires_prescription: null, market_status: null, tableau: null }
@@ -749,6 +766,7 @@ async function submitAdjust() {
   width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;
 }
 .barcode-field { display: flex; gap: 8px; }
+.clone-hint { margin: 0 0 12px; }
 .barcode-field input { min-width: 0; }
 .scan-form-barcode { flex: 0 0 42px; padding: 0; }
 .field-hint { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; }

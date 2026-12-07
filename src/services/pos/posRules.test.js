@@ -62,4 +62,5 @@ describe('planStock', () => {
 
 it('builds sortable invoice numbers', () => {
   expect(newInvoiceNumber(new Date(2026, 11, 6, 9, 5, 7), () => 0.042)).toBe('F-20261206-090507-042')
+  expect(newInvoiceNumber(new Date(2026, 11, 6, 9, 5, 7), () => 0.042, 'A1B2')).toBe('F-20261206-090507-A1B2-042')
 })
