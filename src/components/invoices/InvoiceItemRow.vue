@@ -4,7 +4,7 @@
       <div class="line-info">
         <div class="line-name">{{ line.product_name }}</div>
         <div class="line-meta">
-          <span v-if="line.product_barcode" class="barcode">📊 {{ line.product_barcode }}</span>
+          <span v-if="line.product_barcode" class="barcode">𝄃𝄂𝄀𝄁𝄃𝄂𝄂𝄃 {{ line.product_barcode }}</span>
           <span class="stock-hint" v-if="maxStock != null">
             {{ $t('pos.stock', { stock: maxStock }) }}
           </span>
