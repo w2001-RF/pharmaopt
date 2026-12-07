@@ -1,273 +1,221 @@
 <template>
-  <div v-if="invoice">
-    <button @click="$router.back()" class="btn-back">← {{ $t('detail.back') }}</button>
-    <div class="invoice-detail">
-      <div class="head">
-        <div>
-          <h2>🧾 {{ invoice.invoice_number }}</h2>
-          <p>{{ $t('detail.date') }} : {{ formatDate(invoice.created_at) }}</p>
-          <p>{{ $t('detail.customer') }} : {{ invoice.customer_name || '—' }}</p>
-          <p v-if="auth.isManager" class="invoice-agent">{{ $t('detail.createdBy') }} : {{ invoice.agent_name || '—' }}</p>
-        </div>
-        <span class="status" :class="invoice.status">{{ $t(`status.${invoice.status}`) }}</span>
+  <div v-if="invoice" class="detail">
+    <div class="page-head">
+      <div>
+        <router-link to="/invoices" class="back"><AppIcon name="back" :size="16" /> {{ $t('sales.title') }}</router-link>
+        <h2 class="mono">{{ invoice.invoice_number }}</h2>
+        <p>{{ formatDate(invoice.created_at) }} · {{ invoice.customer_name || $t('register.walkIn') }}<template v-if="invoice.agent_name"> · {{ invoice.agent_name }}</template></p>
       </div>
-      <div v-if="auth.isManager" class="manager-actions">
-        <label>
-          {{ $t('detail.status') }}
-          <select :value="invoice.status" @change="changeStatus($event.target.value)">
-            <option value="pending">{{ $t('status.pending') }}</option>
-            <option value="paid">{{ $t('status.paid') }}</option>
-            <option value="cancelled">{{ $t('status.cancelled') }}</option>
-          </select>
-        </label>
-        <button type="button" class="icon-action danger" :title="$t('detail.delete')" :aria-label="$t('detail.delete')" @click.prevent="deleteInvoice()">🗑️</button>
-        <button type="button" class="icon-action" :title="$t('detail.returnItems')" :aria-label="$t('detail.returnItems')" :disabled="!hasReturnableItems" @click="openReturn">↩️</button>
+      <div class="head-actions">
+        <span class="pill big" :class="statusClass" data-testid="invoice-status">{{ $t(`status.${invoice.status}`) }}</span>
+        <button v-if="canCancel && hasReturnableItems" type="button" class="btn-secondary" @click="openReturn"><AppIcon name="transfer" :size="18" /> {{ $t('detail.returnItems') }}</button>
+        <button v-if="canCancel" type="button" class="btn-secondary danger-outline" data-testid="cancel-invoice" @click="showCancel = true"><AppIcon name="cancel" :size="18" /> {{ $t('sales.cancel') }}</button>
+        <button type="button" class="btn-primary" data-testid="print-invoice" @click="print"><AppIcon name="printer" :size="18" /> {{ $t('register.done.print') }}</button>
       </div>
-      <button class="btn-refresh-detail" type="button" :disabled="refreshing" :title="$t('actions.refresh')" @click="refreshInvoice">↻ {{ $t('actions.refresh') }}</button>
-      <table class="items">
-        <thead>
-          <tr><th>{{ $t('detail.product') }}</th><th>{{ $t('detail.quantity') }}</th><th>{{ $t('detail.unitPrice') }}</th><th>{{ $t('detail.total') }}</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in invoice.items" :key="item.id">
-            <td>{{ item.product_name }}</td>
-            <td>{{ item.quantity }}<small v-if="item.returned_quantity"> ({{ $t('detail.returned', { count: item.returned_quantity }) }})</small></td>
-            <td>{{ formatMoney(item.unit_price) }}</td>
-            <td>{{ formatMoney(item.total_price) }}</td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr><td colspan="3">{{ $t('detail.subtotal') }}</td><td>{{ formatMoney(subtotalAmount) }}</td></tr>
-          <tr v-if="discountAmount > 0"><td colspan="3">{{ $t('detail.discount') }}</td><td>-{{ formatMoney(discountAmount) }}</td></tr>
-          <tr><td colspan="3"><strong>{{ $t('detail.total') }}</strong></td><td><strong>{{ formatMoney(invoice.total_amount) }}</strong></td></tr>
-          <tr><td colspan="3">{{ $t('detail.paid') }}</td><td>{{ formatMoney(invoice.paid_amount) }}</td></tr>
-          <tr v-if="remainingAmountValue > 0"><td colspan="3">{{ $t('detail.remaining') }}</td><td>{{ formatMoney(remainingAmountValue) }}</td></tr>
-        </tfoot>
-      </table>
-      <section class="payment-history">
-        <h3>{{ $t('detail.paymentHistory') }}</h3>
-        <p v-if="!invoice.payments?.length" class="empty-payments">{{ $t('detail.noPayments') }}</p>
-        <ul v-else>
+    </div>
+
+    <p v-if="invoice.status === 'cancelled'" class="banner bad" data-testid="cancel-banner">
+      <AppIcon name="cancel" :size="18" />
+      <span>{{ $t('sales.cancelledOn', { date: formatDate(invoice.cancelled_at) }) }}<template v-if="invoice.cancel_reason"> — « {{ invoice.cancel_reason }} »</template></span>
+    </p>
+
+    <div class="layout">
+      <section class="card">
+        <table class="table-pro">
+          <thead>
+            <tr><th>{{ $t('detail.product') }}</th><th class="num">{{ $t('detail.quantity') }}</th><th class="num">{{ $t('detail.unitPrice') }}</th><th class="num">{{ $t('detail.total') }}</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in invoice.items" :key="item.id">
+              <td>
+                {{ item.product_name }}
+                <small v-if="item.product_barcode" class="muted mono"> {{ item.product_barcode }}</small>
+                <span v-if="item.returned_quantity" class="pill warn">{{ $t('detail.returned', { count: item.returned_quantity }) }}</span>
+              </td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ formatMoney(item.unit_price) }}</td>
+              <td class="num"><strong>{{ formatMoney(item.total_price) }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <dl class="totals">
+          <div><dt>{{ $t('pos.subtotal') }}</dt><dd>{{ formatMoney(subtotalAmount) }}</dd></div>
+          <div v-if="discountAmount > 0"><dt>{{ $t('pos.discount') }}</dt><dd>-{{ formatMoney(discountAmount) }}</dd></div>
+          <div class="grand"><dt>{{ $t('pos.total') }}</dt><dd>{{ formatMoney(invoice.total_amount) }}</dd></div>
+          <div><dt>{{ $t('detail.paid') }}</dt><dd>{{ formatMoney(invoice.paid_amount) }}</dd></div>
+          <div v-if="remainingAmountValue > 0 && invoice.status !== 'cancelled'" class="due"><dt>{{ $t('register.remaining') }}</dt><dd>{{ formatMoney(remainingAmountValue) }}</dd></div>
+        </dl>
+        <h3 class="sub">{{ $t('detail.paymentHistory') }}</h3>
+        <p v-if="!invoice.payments?.length" class="muted pad">{{ $t('detail.noPayments') }}</p>
+        <ul v-else class="payments">
           <li v-for="payment in invoice.payments" :key="payment.id">
-            <span>{{ paymentMethodLabel(payment.method) }} - {{ formatDate(payment.paid_at || payment.created_at) }}</span>
+            <span><strong>{{ methodLabel(payment.method) }}</strong><small v-if="payment.payment_reference" class="muted"> · {{ payment.payment_reference }}</small><br /><small class="muted">{{ formatDate(payment.paid_at || payment.created_at) }}</small></span>
             <strong>{{ formatMoney(payment.amount) }}</strong>
           </li>
         </ul>
       </section>
-      <button type="button" class="btn-print" @click="printInvoice">🖨️ {{ $t('detail.print') }}</button>
+
+      <aside class="preview-col">
+        <p class="preview-title">{{ $t('sales.receiptPreview') }}</p>
+        <ReceiptTicket :invoice="invoice" :header="posSettings.settings.receipt_header" :footer="posSettings.settings.receipt_footer" :shop-name="shopName" preview />
+      </aside>
     </div>
+
+    <Teleport to="body">
+      <div class="receipt-print print-only">
+        <ReceiptTicket :invoice="invoice" :header="posSettings.settings.receipt_header" :footer="posSettings.settings.receipt_footer" :shop-name="shopName" />
+      </div>
+    </Teleport>
+
+    <Modal v-if="showCancel" :title="$t('sales.cancelTitle')" width="480px" @close="showCancel = false">
+      <form class="dialog-form" @submit.prevent="confirmCancel">
+        <p class="muted">{{ $t('sales.cancelHint') }}</p>
+        <label class="field-pro">{{ $t('sales.reason') }} *
+          <textarea v-model.trim="cancelReason" rows="3" required maxlength="300" data-testid="cancel-reason"></textarea>
+        </label>
+        <p v-if="actionError" class="banner bad" role="alert">{{ actionError }}</p>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" @click="showCancel = false">{{ $t('common.cancel') }}</button>
+          <button type="submit" class="btn-danger" :disabled="!cancelReason || busy" data-testid="confirm-cancel">{{ $t('sales.confirmCancel') }}</button>
+        </div>
+      </form>
+    </Modal>
+
+    <Modal v-if="showReturn" :title="$t('detail.returnItems')" @close="showReturn = false">
+      <form class="dialog-form" @submit.prevent="submitReturn">
+        <label v-for="item in returnableItems" :key="item.id" class="field-pro">
+          {{ item.product_name }} <small>{{ $t('detail.returnMax', { max: item.maxReturnable }) }}</small>
+          <input v-model.number="returnQuantities[item.id]" type="number" min="0" :max="item.maxReturnable" />
+        </label>
+        <p v-if="actionError" class="banner bad" role="alert">{{ actionError }}</p>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" @click="showReturn = false">{{ $t('common.cancel') }}</button>
+          <button type="submit" class="btn-primary" :disabled="busy">{{ $t('detail.confirmReturn') }}</button>
+        </div>
+      </form>
+    </Modal>
   </div>
-  <div v-if="showDeleteConfirmation" class="confirmation-backdrop" @click.self="showDeleteConfirmation = false">
-    <div class="confirmation-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-      <h3 id="delete-title">Supprimer la facture ?</h3>
-      <p>Cette action est définitive.</p>
-      <div class="confirmation-actions">
-        <button type="button" class="btn-cancel" @click="showDeleteConfirmation = false">Annuler</button>
-        <button type="button" class="btn-confirm-delete" @click="confirmDeleteInvoice">Supprimer</button>
-      </div>
-    </div>
-  </div>
-  <Modal v-if="showReturn" :title="$t('detail.returnItems')" @close="showReturn = false">
-    <form @submit.prevent="submitReturn">
-      <div v-for="item in returnableItems" :key="item.id" class="form-group">
-        <label>{{ item.product_name }} ({{ $t('detail.returnMax', { max: item.maxReturnable }) }})</label>
-        <input
-          v-model.number="returnQuantities[item.id]"
-          type="number"
-          min="0"
-          :max="item.maxReturnable"
-        />
-      </div>
-      <p v-if="!returnableItems.length" class="empty-payments">{{ $t('detail.noReturnableItems') }}</p>
-      <div v-if="returnError" class="error" aria-live="polite" role="alert">{{ returnError }}</div>
-      <div class="form-actions">
-        <button type="button" class="btn-cancel" @click="showReturn = false">{{ $t('common.cancel') }}</button>
-        <button type="submit" class="btn-confirm-delete" :disabled="!returnableItems.length">{{ $t('detail.confirmReturn') }}</button>
-      </div>
-    </form>
-  </Modal>
+  <div v-else-if="notFound" class="card empty">{{ $t('sales.notFound') }}</div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useInvoicesStore } from '../stores/invoices.js'
-import { useAuthStore } from '../stores/auth.js'
-import { useToast } from '../composables/useToast.js'
-import { formatMoney, formatDate, remainingAmount } from '../utils/format.js'
-import Modal from '../components/common/Modal.vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useInvoicesStore } from '../stores/invoices.js'
+import { usePosSettingsStore } from '../stores/posSettings.js'
+import { useTenantStore } from '../stores/tenant.js'
+import { useToast } from '../composables/useToast.js'
+import { APP_CONFIG } from '../config/index.js'
+import { formatMoney, formatDate, remainingAmount } from '../utils/format.js'
+import { printReceipt } from '../utils/printReceipt.js'
+import Modal from '../components/common/Modal.vue'
+import AppIcon from '../components/common/AppIcon.vue'
+import ReceiptTicket from '../components/pos/ReceiptTicket.vue'
 
 const route = useRoute()
-const router = useRouter()
 const invoices = useInvoicesStore()
-const auth = useAuthStore()
+const posSettings = usePosSettingsStore()
+const tenant = useTenantStore()
 const toast = useToast()
-const { t } = useI18n()
+const { t, te } = useI18n()
+
 const invoice = ref(null)
-const showDeleteConfirmation = ref(false)
-const refreshing = ref(false)
+const notFound = ref(false)
+const showCancel = ref(false)
+const cancelReason = ref('')
 const showReturn = ref(false)
 const returnQuantities = ref({})
-const returnError = ref('')
-const subtotalAmount = computed(() => Number(invoice.value?.subtotal_amount) || (invoice.value?.items || []).reduce((total, item) => total + Number(item.total_price || 0), 0))
+const actionError = ref('')
+const busy = ref(false)
+const shopName = computed(() => tenant.organization?.name || APP_CONFIG.name)
+
+const canCancel = computed(() => invoice.value?.status !== 'cancelled' && posSettings.can('cancel'))
+const statusClass = computed(() => ({ paid: 'ok', pending: 'warn', cancelled: 'bad' }[invoice.value?.status] || 'muted'))
+const subtotalAmount = computed(() => Number(invoice.value?.subtotal_amount) || (invoice.value?.items || []).reduce((s, i) => s + Number(i.total_price || 0), 0))
 const discountAmount = computed(() => Number(invoice.value?.discount_amount || 0))
 const remainingAmountValue = computed(() => remainingAmount(invoice.value))
 const returnableItems = computed(() => (invoice.value?.items || [])
   .map(item => ({ ...item, maxReturnable: Number(item.quantity) - Number(item.returned_quantity || 0) }))
   .filter(item => item.maxReturnable > 0))
 const hasReturnableItems = computed(() => returnableItems.value.length > 0)
-onMounted(async () => { invoice.value = await invoices.fetchWithItems(route.params.id) })
+const methodLabel = m => (te(`register.methods.${m}`) ? t(`register.methods.${m}`) : m)
+const errorText = e => (e?.code ? t(`register.errors.${e.code}`, { ...e.params }) : (e?.message || String(e)))
 
-async function refreshInvoice() {
-  refreshing.value = true
-  try { invoice.value = await invoices.fetchWithItems(route.params.id) }
-  finally { refreshing.value = false }
+onMounted(async () => {
+  await posSettings.load()
+  invoice.value = await invoices.fetchWithItems(route.params.id)
+  notFound.value = !invoice.value
+})
+
+function print() {
+  if (!printReceipt()) toast.error(t('register.errors.print'))
 }
 
-function printInvoice() {
-  if (typeof window === 'undefined' || typeof window.print !== 'function') {
-    toast.error('Impression indisponible dans ce navigateur')
-    return
-  }
-  window.print()
-}
-
-async function changeStatus(status) {
+async function confirmCancel() {
+  actionError.value = ''
+  busy.value = true
   try {
-    invoice.value = { ...invoice.value, ...(await invoices.updateStatus(invoice.value.id, status)) }
-  } catch (error) { toast.error(error.message) }
+    invoice.value = await invoices.cancelInvoice(invoice.value.id, cancelReason.value)
+    showCancel.value = false
+    cancelReason.value = ''
+    toast.success(t('sales.cancelled'))
+  } catch (e) {
+    actionError.value = errorText(e)
+  } finally { busy.value = false }
 }
 
 function openReturn() {
   returnQuantities.value = Object.fromEntries(returnableItems.value.map(item => [item.id, 0]))
-  returnError.value = ''
+  actionError.value = ''
   showReturn.value = true
 }
 
 async function submitReturn() {
-  returnError.value = ''
   const returns = returnableItems.value
     .map(item => ({ itemId: item.id, productId: item.product_id, quantity: Number(returnQuantities.value[item.id] || 0) }))
-    .filter(entry => entry.quantity > 0)
-  if (!returns.length) {
-    returnError.value = t('detail.noReturnableItems')
-    return
-  }
+    .filter(r => r.quantity > 0)
+  if (!returns.length) { actionError.value = t('detail.noReturnableItems'); return }
+  busy.value = true
   try {
     invoice.value = await invoices.returnItems(invoice.value.id, returns)
     showReturn.value = false
-  } catch (error) { returnError.value = error.message }
-}
-
-function deleteInvoice() {
-  showDeleteConfirmation.value = true
-}
-
-async function confirmDeleteInvoice() {
-  showDeleteConfirmation.value = false
-  try {
-    await invoices.remove(invoice.value.id)
-    await router.replace({ name: 'invoices' })
-  } catch (error) { toast.error(error?.message || 'Impossible de supprimer la facture') }
-}
-
-function paymentMethodLabel(method) {
-  const key = { cash: 'pos.cash', card: 'pos.card', transfer: 'pos.transfer', other: 'pos.other' }[method]
-  return key ? t(key) : method
+    toast.success(t('sales.returnDone'))
+  } catch (e) {
+    actionError.value = errorText(e)
+  } finally { busy.value = false }
 }
 </script>
 
 <style scoped>
-.btn-back { background: none; border: none; color: var(--info); cursor: pointer; margin-bottom: 12px; font-size: 0.95rem; }
-.invoice-detail { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-.head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-.head h2 { margin: 0 0 8px; }
-.head p { margin: 4px 0; color: var(--muted); }
-.status { padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
-.status.paid { background: var(--success-soft); color: var(--success-ink); }
-.status.pending { background: var(--warning-soft); color: var(--warning-ink); }
-.status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
-.items { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-.items th, .items td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); }
-.items th { background: var(--surface-2); font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
-.items tfoot td { border-top: 2px solid var(--ink); border-bottom: none; padding-top: 12px; }
-.payment-history { border-top: 1px solid var(--line); margin: 20px 0; padding-top: 16px; }
-.payment-history h3 { font-size: 1rem; margin: 0 0 8px; }
-.payment-history ul { list-style: none; margin: 0; padding: 0; }
-.payment-history li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.empty-payments { color: var(--muted); margin: 0; }
-.btn-print { background: var(--info); color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
-.btn-refresh-detail { margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: white; color: var(--ink); cursor: pointer; }
-.btn-refresh-detail:disabled { cursor: wait; opacity: .55; }
-.manager-actions { display: flex; align-items: end; gap: 12px; margin-bottom: 16px; }
-.manager-actions label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.85rem; }
-.manager-actions select { padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); }
-.btn-delete { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-line); padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-.icon-action { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; border: none; border-radius: 6px; background: transparent; cursor: pointer; font-size: 1rem; }
-.icon-action.danger:hover { background: var(--danger-soft); }
-.confirmation-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(17, 24, 39, 0.45); }
-.confirmation-dialog { width: min(100%, 420px); padding: 24px; border-radius: 10px; background: white; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
-.confirmation-dialog h3 { margin: 0 0 8px; color: var(--ink); }
-.confirmation-dialog p { margin: 0 0 20px; color: var(--muted); }
-.confirmation-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.confirmation-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
-.btn-cancel { background: white; color: var(--ink); }
-.btn-confirm-delete { background: var(--danger-solid); color: white; border-color: var(--danger) !important; }
-.form-group { margin-bottom: 12px; }
-.form-group label { display: block; margin-bottom: 4px; font-size: 0.9rem; }
-.form-group input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.form-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
-.form-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.error { margin: 0 0 12px; color: var(--danger); background: var(--danger-soft); padding: 8px; border-radius: 6px; }
-
-@media print {
-  @page { size: 80mm auto; margin: 0; }
-
-  :global(html), :global(body) { width: 80mm; margin: 0; padding: 0; background: white; }
-  :global(.topbar), :global(.sidebar), :global(.hamburger), :global(.content) { box-shadow: none !important; }
-  :global(.topbar), :global(.sidebar), :global(.hamburger) { display: none !important; }
-  :global(.content) { padding: 0 !important; }
-
-  .btn-back, .manager-actions, .btn-print, .btn-refresh-detail, .confirmation-backdrop, .payment-history { display: none !important; }
-  .invoice-detail {
-    width: 80mm;
-    max-width: 80mm;
-    min-height: auto;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 5mm 4mm;
-    border-radius: 0;
-    box-shadow: none;
-    color: #000;
-    font-family: "Courier New", monospace;
-    font-size: 10px;
-  }
-  .head { display: block; margin-bottom: 4mm; text-align: center; }
-  .head h2 { margin: 0 0 2mm; font-size: 16px; }
-  .head p { margin: 1mm 0; color: #000; }
-  .invoice-agent { display: none !important; }
-  .status { display: inline-block; margin-top: 1mm; padding: 0; background: none !important; color: #000 !important; font-size: 10px; }
-  .items { table-layout: fixed; margin-bottom: 4mm; }
-  .items th, .items td { padding: 1.5mm 0; border-bottom: 1px dashed #000; color: #000; font-size: 10px; }
-  .items th { background: none; font-weight: 700; }
-  .items th:first-child, .items td:first-child { width: 45%; text-align: left; overflow-wrap: anywhere; }
-  .items th:nth-child(2), .items td:nth-child(2) { width: 13%; text-align: center; }
-  .items th:nth-child(3), .items td:nth-child(3) { width: 21%; text-align: right; }
-  .items th:nth-child(4), .items td:nth-child(4) { width: 21%; text-align: right; }
-  .items tfoot td { border-top: 1px solid #000; border-bottom: none; padding-top: 2mm; }
-  .items tfoot tr + tr td { border-top: none; padding-top: 1mm; }
-}
-
-@media (max-width: 450px) {
-  .invoice-detail { padding: 16px; }
-  .head { flex-direction: column; align-items: stretch; }
-  .status { align-self: flex-start; }
-  .manager-actions { flex-direction: column; align-items: stretch; }
-  .manager-actions select { width: 100%; }
-  .btn-refresh-detail, .btn-print { width: 100%; text-align: center; }
-  .items { display: block; overflow-x: auto; white-space: nowrap; }
-  .payment-history li { flex-wrap: wrap; }
-}
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: .86rem; margin-bottom: 6px; }
+.back:hover { color: var(--brand); }
+:root[dir='rtl'] .back .app-icon { transform: scaleX(-1); }
+.mono { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; }
+.totals dd, .table-pro .num, .payments li > strong { unicode-bidi: isolate; direction: ltr; }
+.head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill.big { font-size: .82rem; padding: 6px 12px; }
+.danger-outline { color: var(--danger-ink); border-color: var(--danger-line); }
+.danger-outline:hover:not(:disabled) { background: var(--danger-soft) !important; }
+.banner { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 14px; border-radius: var(--radius-sm); font-weight: 600; }
+.banner.bad { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger-line); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.layout > .card { overflow: hidden; }
+.muted { color: var(--muted); }
+.totals { margin: 0; padding: 12px 14px; display: grid; gap: 6px; border-bottom: 1px solid var(--line); }
+.totals div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.totals dd { margin: 0; }
+.totals .grand { font-size: 1.15rem; font-weight: 750; padding-top: 6px; border-top: 1px dashed var(--line-strong); }
+.totals .due { color: var(--warning-ink); font-weight: 700; }
+.sub { margin: 0; padding: 14px 14px 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pad { padding: 0 14px 14px; margin: 0; }
+.payments { list-style: none; margin: 0; padding: 0 14px 10px; }
+.payments li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.payments li:last-child { border-bottom: 0; }
+.preview-col { position: sticky; top: calc(var(--topbar-h) + 16px); }
+.preview-title { margin: 0 0 10px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; text-align: center; }
+.dialog-form { display: grid; gap: 12px; }
+.dialog-form p { margin: 0; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .preview-col { position: static; } }
 </style>

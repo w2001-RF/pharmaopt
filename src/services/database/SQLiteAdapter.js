@@ -449,6 +449,37 @@ export class SQLiteAdapter extends DatabaseAdapter {
       BEFORE DELETE ON audit_log
       BEGIN SELECT RAISE(ABORT, 'Journal d''audit en ajout seul'); END;
     `)
+    this._ensurePosSchema()
+  }
+
+  /** Caisse (POS) : mêmes champs que supabase/migrations/20261206030000_pos.sql. */
+  _ensurePosSchema() {
+    const addColumns = (table, columns) => {
+      const existing = new Set((this.db.exec(`PRAGMA table_info(${table})`)[0]?.values || []).map(([, name]) => name))
+      for (const [name, type] of columns) {
+        if (!existing.has(name)) this.db.run(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`)
+      }
+    }
+    addColumns('clients', [['ice', 'TEXT'], ['updated_at', 'TEXT']])
+    addColumns('payments', [['updated_at', 'TEXT']])
+    // updated_at : l'adaptateur le met à jour à chaque modification (absent du schéma hérité).
+    addColumns('invoices', [['subtotal_amount', 'REAL'], ['cancel_reason', 'TEXT'], ['cancelled_at', 'TEXT'], ['cancelled_by', 'TEXT'], ['updated_at', 'TEXT']])
+    // 1 = la vente a décrémenté un stock connu ; 0 = stock inconnu, rien à remettre en cas d'annulation.
+    // created_at / updated_at : renseignés par l'adaptateur (absents du schéma hérité).
+    addColumns('invoice_items', [['stock_tracked', 'INTEGER NOT NULL DEFAULT 0'], ['created_at', 'TEXT'], ['updated_at', 'TEXT']])
+    // Une seule ligne (id 'local') : rôles en texte JSON.
+    this.db.run(`CREATE TABLE IF NOT EXISTS pos_settings (
+      id TEXT PRIMARY KEY,
+      sell_roles TEXT NOT NULL,
+      discount_roles TEXT NOT NULL,
+      cancel_roles TEXT NOT NULL,
+      max_discount_percent INTEGER NOT NULL DEFAULT 10 CHECK (max_discount_percent BETWEEN 0 AND 100),
+      receipt_header TEXT,
+      receipt_footer TEXT,
+      updated_by TEXT,
+      updated_at TEXT DEFAULT (datetime('now')),
+      created_at TEXT DEFAULT (datetime('now'))
+    )`)
   }
 
   _seed() {

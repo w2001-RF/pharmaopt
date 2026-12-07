@@ -1,115 +1,163 @@
 <template>
-  <aside class="sidebar" :class="{ open, rtl: isRTL }">
+  <aside class="sidebar" :class="{ open, rail }" :aria-label="$t('layout.mainMenu')">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 6h12v12h12v12H30v12H18V30H6V18h12Z" /></svg>
-      <span><strong class="brand-name">{{ $t('brand.name') }}</strong><small>{{ $t('brand.tagline') }}</small></span>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M18 6h12v12h12v12H30v12H18V30H6V18h12Z" /></svg>
+      </span>
+      <span class="brand-text"><strong>{{ $t('brand.name') }}</strong><small>{{ $t('brand.tagline') }}</small></span>
     </div>
-    <nav class="nav" :aria-label="$t('layout.mainMenu')">
-      <router-link to="/dashboard" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">🏠</span> {{ $t('nav.dashboard') }}
-      </router-link>
-      <router-link to="/journal" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">✍️</span> {{ $t('nav.salesJournal') }}
-      </router-link>
-      <router-link v-if="auth.isManager" to="/products" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">📦</span> {{ $t('nav.products') }}
-      </router-link>
-      <router-link v-if="auth.isManager" to="/categories" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">🏷️</span> {{ $t('nav.categories') }}
-      </router-link>
-      <router-link v-if="legacySales && auth.isManager" to="/clients" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">👥</span> {{ $t('nav.clients') }}
-      </router-link>
-      <router-link v-if="legacySales && auth.isManager" to="/reports" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">📊</span> {{ $t('nav.reports') }}
-      </router-link>
-      <router-link v-if="auth.isAgent" to="/team" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">👥</span> {{ $t('nav.team') }}
-      </router-link>
-      <router-link v-if="auth.isSuperAdmin" to="/organizations" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">🏢</span> {{ $t('organizations.title') }}
-      </router-link>
-      <router-link v-if="auth.isManager" to="/backup" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">💾</span> {{ $t('nav.backup') }}
-      </router-link>
-      <router-link to="/profile" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">👤</span> {{ $t('profile.title') }}
-      </router-link>
-      <router-link v-if="legacySales" to="/invoices/new" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">🧾</span> {{ $t('nav.newInvoice') }}
-      </router-link>
-      <router-link v-if="legacySales" to="/invoices" class="nav-item" @click="$emit('close')">
-        <span aria-hidden="true">📋</span> {{ $t('nav.invoices') }}
-      </router-link>
+
+    <router-link v-if="pos" to="/invoices/new" class="new-sale" :title="$t('nav.newSale')" @click="$emit('close')">
+      <AppIcon name="register" :size="20" />
+      <span class="label">{{ $t('nav.newSale') }}</span>
+      <kbd class="label">F1</kbd>
+    </router-link>
+
+    <nav class="nav">
+      <template v-for="group in groups" :key="group.key">
+        <p v-if="group.items.length" class="group-title">{{ $t(group.title) }}</p>
+        <router-link
+          v-for="item in group.items"
+          :key="item.to"
+          :to="item.to"
+          class="nav-item"
+          :title="$t(item.label)"
+          @click="$emit('close')"
+        >
+          <AppIcon :name="item.icon" :size="19" />
+          <span class="label">{{ $t(item.label) }}</span>
+        </router-link>
+      </template>
     </nav>
+
+    <div class="foot">
+      <span class="mode" :class="online ? 'on' : 'off'" :title="online ? $t('layout.online') : $t('layout.offline')">
+        <AppIcon :name="online ? 'online' : 'offline'" :size="16" />
+        <span class="label">{{ storageLabel }} · {{ online ? $t('layout.online') : $t('layout.offline') }}</span>
+      </span>
+      <span class="label version">v{{ version }}</span>
+    </div>
   </aside>
   <div v-if="open" class="backdrop" @click="$emit('close')"></div>
 </template>
 
 <script setup>
-import { useAuthStore } from '../../stores/auth.js'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '../../stores/auth.js'
 import { APP_CONFIG } from '../../config/index.js'
+import AppIcon from '../common/AppIcon.vue'
 
-defineProps({ open: Boolean })
+defineProps({ open: Boolean, rail: Boolean })
 defineEmits(['close'])
 const auth = useAuthStore()
+const { t } = useI18n()
+const pos = APP_CONFIG.features.pos
 const legacySales = APP_CONFIG.features.legacySales
-const { locale } = useI18n()
-const isRTL = computed(() => locale.value === 'ar')
+const version = APP_CONFIG.version
+const supabase = (import.meta.env.VITE_DB_ADAPTER || 'sqlite').toLowerCase() === 'supabase'
+const storageLabel = computed(() => supabase ? t('layout.cloud') : t('layout.local'))
+
+const online = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
+const setOnline = () => { online.value = navigator.onLine }
+onMounted(() => { window.addEventListener('online', setOnline); window.addEventListener('offline', setOnline) })
+onBeforeUnmount(() => { window.removeEventListener('online', setOnline); window.removeEventListener('offline', setOnline) })
+
+const groups = computed(() => {
+  const m = auth.isManager
+  const when = (cond, item) => (cond ? [item] : [])
+  return [
+    { key: 'sales', title: 'nav.groupSales', items: [
+      ...when(pos, { to: '/invoices', icon: 'receipt', label: 'nav.invoices' }),
+      ...when(pos, { to: '/clients', icon: 'users', label: 'nav.clients' }),
+      { to: '/journal', icon: 'journal', label: 'nav.salesJournal' }
+    ] },
+    { key: 'catalog', title: 'nav.groupCatalog', items: [
+      ...when(m, { to: '/products', icon: 'pill', label: 'nav.products' }),
+      ...when(m, { to: '/categories', icon: 'tag', label: 'nav.categories' })
+    ] },
+    { key: 'overview', title: 'nav.groupOverview', items: [
+      { to: '/dashboard', icon: 'dashboard', label: 'nav.dashboard' },
+      ...when(legacySales && m, { to: '/reports', icon: 'chart', label: 'nav.reports' })
+    ] },
+    { key: 'admin', title: 'nav.groupAdmin', items: [
+      ...when(pos, { to: '/settings/pos', icon: 'settings', label: 'nav.posSettings' }),
+      ...when(auth.isAgent, { to: '/team', icon: 'team', label: 'nav.team' }),
+      ...when(auth.isSuperAdmin, { to: '/organizations', icon: 'building', label: 'organizations.title' }),
+      ...when(m, { to: '/backup', icon: 'database', label: 'nav.backup' }),
+      { to: '/profile', icon: 'user', label: 'profile.title' }
+    ] }
+  ]
+})
 </script>
 
 <style scoped>
 .sidebar {
-  width: 250px; background: var(--sidebar-bg); color: var(--sidebar-ink);
+  --rail-w: 68px;
+  width: 236px; background: var(--sidebar-bg); color: var(--sidebar-ink);
   display: flex; flex-direction: column; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden;
+  border-inline-end: 1px solid rgba(255, 255, 255, .06);
 }
-.brand {
-  padding: 24px 20px; display: flex; align-items: center; gap: 12px;
-  font-size: 1.1rem; font-weight: 700;
-  border-bottom: 1px solid rgba(255,255,255,.14);
-}
-.logo { width: 32px; height: 32px; fill: none; stroke: #7fe0b0; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
-.brand-name { display: block; }
-.brand small { display: block; margin-top: 3px; color: var(--sidebar-ink); opacity: .75; font-size: .72rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 16px 16px 14px; min-height: 64px; }
+.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand); flex-shrink: 0; }
+.logo svg { width: 22px; height: 22px; fill: #fff; }
+.brand-text strong { display: block; font-size: 1.02rem; letter-spacing: -.01em; color: #fff; }
+.brand-text small { display: block; margin-top: 1px; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
 
-:root[dir='rtl'] .brand {
-  flex-direction: row-reverse;
+.new-sale {
+  display: flex; align-items: center; gap: 10px; margin: 4px 12px 10px; padding: 11px 12px;
+  border-radius: 10px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 650;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
 }
-.nav { display: flex; flex-direction: column; padding: 12px 0; flex: 1; }
+.new-sale:hover { filter: brightness(1.08); }
+.new-sale kbd { margin-inline-start: auto; font: 600 .68rem/1 var(--font-sans); padding: 3px 5px; border-radius: 5px; border-color: transparent; background: rgba(255, 255, 255, .18); color: #fff; }
+
+.nav { display: flex; flex-direction: column; padding: 2px 0 12px; flex: 1; }
+.group-title { margin: 14px 20px 6px; font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; opacity: .45; }
 .nav-item {
-  margin: 3px 12px; padding: 13px 14px; color: var(--sidebar-ink); opacity: .88; text-decoration: none;
-  display: flex; align-items: center; gap: 12px;
-  border-radius: 10px;
+  position: relative; display: flex; align-items: center; gap: 12px;
+  margin: 1px 10px; padding: 9px 12px; border-radius: 8px;
+  color: var(--sidebar-ink); opacity: .78; text-decoration: none; font-size: .92rem;
 }
-.nav-item:hover { background: rgba(255,255,255,.1); color: white; opacity: 1; transform: translateX(3px); }
-.nav-item.router-link-exact-active { background: #e2f3ea; color: #06492d; opacity: 1; font-weight: 600; box-shadow: 0 8px 18px rgba(0,0,0,.14); }
-.nav-item.highlight { background: var(--brand-strong); color: white; margin: 8px 12px; border-radius: 6px; }
-.nav-item.highlight:hover { filter: brightness(1.1); }
+.nav-item:hover { background: rgba(255, 255, 255, .07); opacity: 1; }
+.nav-item.router-link-active { background: rgba(255, 255, 255, .1); opacity: 1; color: #fff; font-weight: 600; }
+.nav-item.router-link-active::before {
+  content: ''; position: absolute; inset-inline-start: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand);
+}
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .74rem; }
+.mode { display: inline-flex; align-items: center; gap: 6px; opacity: .8; }
+.mode.on .app-icon { color: #6ee7a8; }
+.mode.off .app-icon { color: #fbbf24; }
+.version { opacity: .45; }
+
+/* Rail : icônes seules (écran de caisse, écrans moyens). */
+.sidebar.rail { width: var(--rail-w); }
+.sidebar.rail .label, .sidebar.rail .brand-text, .sidebar.rail .group-title, .sidebar.rail .version { display: none; }
+.sidebar.rail .brand { justify-content: center; padding-inline: 0; }
+.sidebar.rail .new-sale, .sidebar.rail .nav-item { justify-content: center; padding-inline: 0; }
+.sidebar.rail .nav { padding-top: 8px; }
+.sidebar.rail .foot { justify-content: center; }
+
 .backdrop { display: none; }
 
-:root[dir='rtl'] .nav-item {
-  flex-direction: row-reverse;
-}
-
-:root[dir='rtl'] .nav-item:hover {
-  transform: translateX(-3px);
+@media (max-width: 1180px) and (min-width: 769px) {
+  .sidebar { width: var(--rail-w); }
+  .sidebar .label, .sidebar .brand-text, .sidebar .group-title, .sidebar .version { display: none; }
+  .sidebar .brand, .sidebar .foot { justify-content: center; padding-inline: 0; }
+  .sidebar .new-sale, .sidebar .nav-item { justify-content: center; padding-inline: 0; }
 }
 
 @media (max-width: 768px) {
-  .sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
-    transform: translateX(-100%); transition: transform 0.3s ease;
+  .sidebar, .sidebar.rail {
+    position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 100; width: 260px;
+    transform: translateX(-100%); transition: transform .25s ease;
   }
-  .sidebar.open { transform: translateX(0); }
-  .sidebar.rtl {
-    left: auto; right: 0;
-    transform: translateX(100%);
-  }
-  .sidebar.rtl.open { transform: translateX(0); }
-  .backdrop {
-    display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99;
-  }
+  :root[dir='rtl'] .sidebar { transform: translateX(100%); }
+  .sidebar.open, :root[dir='rtl'] .sidebar.open { transform: translateX(0); }
+  .sidebar.rail .label, .sidebar.rail .brand-text, .sidebar.rail .group-title, .sidebar.rail .version { display: revert; }
+  .sidebar.rail .new-sale, .sidebar.rail .nav-item { justify-content: flex-start; padding-inline: 12px; }
+  .backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 99; }
 }
 </style>

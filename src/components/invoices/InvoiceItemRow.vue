@@ -41,17 +41,8 @@
         <!-- Contrôle prix unitaire -->
         <div class="price-control">
           <label class="price-label">{{ $t('pos.unitPrice') }}</label>
-          <input
-            type="number"
-            class="price-input"
-            :value="line.unit_price"
-            :min="0"
-            step="0.01"
-            @input="onPriceInput"
-            @blur="validatePrice"
-            inputmode="decimal"
-          />
-          <span class="currency">MAD</span>
+          <!-- Prix de la fiche produit : une baisse passe par la remise (droits + plafond). -->
+          <span class="price-readonly">{{ formatMoney(line.unit_price) }}</span>
         </div>
 
         <!-- Total de la ligne -->
@@ -124,13 +115,6 @@ function clampQuantity(value) {
   return q
 }
 
-function clampPrice(value) {
-  let p = parseFloat(value)
-  if (isNaN(p) || p < 0) p = 0
-  // Arrondi à 2 décimales
-  return Math.round(p * 100) / 100
-}
-
 const lineTotal = computed(() => {
   return Math.round(props.line.quantity * props.line.unit_price * 100) / 100
 })
@@ -157,20 +141,6 @@ function onQuantityInput(event) {
 function validateQuantity(event) {
   // Force la valeur clamped dans l'input
   event.target.value = clampQuantity(event.target.value)
-}
-
-function onPriceInput(event) {
-  const newPrice = clampPrice(event.target.value)
-  emit('update:line', { unit_price: newPrice })
-}
-
-function validatePrice(event) {
-  const clamped = clampPrice(event.target.value)
-  event.target.value = clamped
-  // Réémet pour synchroniser le state si la valeur a été clampée
-  if (clamped !== props.line.unit_price) {
-    emit('update:line', { unit_price: clamped })
-  }
 }
 </script>
 
@@ -301,28 +271,10 @@ function validatePrice(event) {
   letter-spacing: 0.5px;
 }
 
-.price-input {
-  width: 70px;
-  height: 32px;
-  border: none;
-  text-align: right;
+.price-readonly {
   font-size: 0.95rem;
   font-weight: 500;
-  -moz-appearance: textfield;
-}
-.price-input::-webkit-outer-spin-button,
-.price-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.price-input:focus {
-  outline: none;
-  background: var(--info-soft);
-}
-
-.currency {
-  color: var(--muted);
-  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 /* ====== Total ====== */

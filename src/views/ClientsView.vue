@@ -22,7 +22,7 @@
           <button class="icon-button" title="Modifier le client" :aria-label="`Modifier ${client.name}`" @click="openForm(client)">✏️</button>
           <button class="icon-button" title="Gérer les tarifs produits" :aria-label="`Gérer les tarifs de ${client.name}`" @click="openPricing(client)">💶</button>
           <button class="icon-button" :title="$t('clientsView.statement')" :aria-label="`${$t('clientsView.statement')} ${client.name}`" @click="openStatement(client)">📄</button>
-          <button class="icon-button danger" title="Supprimer le client" :aria-label="`Supprimer ${client.name}`" @click="requestRemove(client)">🗑️</button>
+          <button v-if="canDelete" class="icon-button danger" title="Supprimer le client" :aria-label="`Supprimer ${client.name}`" @click="requestRemove(client)">🗑️</button>
         </div>
       </article>
     </div>
@@ -92,11 +92,15 @@ import Modal from '../components/common/Modal.vue'
 import BulkImportModal from '../components/common/BulkImportModal.vue'
 import Pagination from '../components/common/Pagination.vue'
 import { usePagination } from '../composables/usePagination.js'
+import { usePosSettingsStore } from '../stores/posSettings.js'
 
 const store = useClientsStore()
 const products = useProductsStore()
 const invoices = useInvoicesStore()
 const toast = useToast()
+const posSettings = usePosSettingsStore()
+// Même règle que la RLS Supabase : seuls titulaire et gérant suppriment une fiche client.
+const canDelete = computed(() => ['owner', 'manager'].includes(posSettings.role))
 const search = ref('')
 const showForm = ref(false)
 const showBulk = ref(false)

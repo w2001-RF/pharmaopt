@@ -6,8 +6,13 @@
         <h2>{{ $t('dashboard.greeting', { name: auth.user?.fullName }) }} <span aria-hidden="true">👋</span></h2>
         <p class="welcome-copy">{{ $t('dashboard.welcomeCopy') }}</p>
       </div>
-      <router-link to="/journal" class="welcome-action">✍️ {{ $t('dashboard.enterSales') }}</router-link>
-      <router-link v-if="legacySales" to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
+      <div class="welcome-actions">
+        <router-link v-if="pos" to="/invoices/new" class="welcome-action new-sale" data-testid="dashboard-new-sale">
+          <AppIcon name="register" :size="22" /> {{ $t('nav.newSale') }} <kbd>F1</kbd>
+        </router-link>
+        <router-link to="/journal" class="welcome-action">✍️ {{ $t('dashboard.enterSales') }}</router-link>
+        <router-link v-if="legacySales && !pos" to="/invoices/new" class="welcome-action">➕ {{ $t('dashboard.createInvoice') }}</router-link>
+      </div>
     </section>
     <div v-if="backupReminder" class="backup-reminder" role="note">
       <span>💾 {{ backupReminder }}</span>
@@ -24,7 +29,7 @@
       <router-link to="/journal" class="stat-card">
         <div class="stat-icon">💰</div>
         <div class="stat-info">
-          <div class="stat-value">{{ formatCents(journal.todayAmount) }}</div>
+          <div class="stat-value"><bdi dir="ltr">{{ formatCents(journal.todayAmount) }}</bdi></div>
           <div class="stat-label">{{ $t('dashboard.journalTodayAmount') }}</div>
         </div>
       </router-link>
@@ -59,7 +64,7 @@
       <div v-if="legacySales" class="stat-card highlight">
         <div class="stat-icon">💰</div>
         <div class="stat-info">
-          <div class="stat-value">{{ formatMoney(stats.totalRevenue) }}</div>
+          <div class="stat-value"><bdi dir="ltr">{{ formatMoney(stats.totalRevenue) }}</bdi></div>
           <div class="stat-label">{{ $t('dashboard.revenue') }}</div>
         </div>
       </div>
@@ -77,11 +82,15 @@
       </div>
     </div>
     <div class="quick-actions">
+      <router-link v-if="pos" to="/invoices/new" class="action-card action-sale">
+        <span class="action-icon"><AppIcon name="register" :size="24" /></span>
+        <span>{{ $t('nav.newSale') }}</span>
+      </router-link>
       <router-link to="/journal" class="action-card">
         <span class="action-icon">✍️</span>
         <span>{{ $t('dashboard.enterSales') }}</span>
       </router-link>
-      <router-link v-if="legacySales" to="/invoices/new" class="action-card">
+      <router-link v-if="legacySales && !pos" to="/invoices/new" class="action-card">
         <span class="action-icon">➕</span>
         <span>{{ $t('dashboard.createInvoice') }}</span>
       </router-link>
@@ -133,9 +142,11 @@ import { db } from '../services/database/index.js'
 import { isLowStock } from '../stores/products.js'
 import { formatMoney } from '../utils/format.js'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '../components/common/AppIcon.vue'
 
 const auth = useAuthStore()
 const legacySales = APP_CONFIG.features.legacySales
+const pos = APP_CONFIG.features.pos
 const journal = ref({ todayLines: 0, todayAmount: 0, unlinked: 0 })
 
 const backupReminder = computed(() => {
@@ -208,6 +219,11 @@ a.stat-card { text-decoration: none; color: inherit; }
 .eyebrow { margin: 0 0 8px; color: var(--line-strong); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .welcome-copy { margin: 0; color: rgba(255, 255, 255, .85); }
 .welcome-action { flex-shrink: 0; padding: 12px 16px; border-radius: 10px; background: #ffffff; color: #06492d; text-decoration: none; font-weight: 700; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.welcome-action.new-sale { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; font-size: 1.08rem; background: var(--success-solid); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.welcome-action.new-sale kbd { background: rgba(255,255,255,.2); color: #fff; border-color: rgba(255,255,255,.35); }
+.action-card.action-sale { background: var(--success-solid); color: #fff; border-color: transparent; font-weight: 700; }
+.action-sale .action-icon { display: inline-grid; }
 .welcome-action:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.15); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .stat-card {
@@ -245,5 +261,5 @@ a.stat-card { text-decoration: none; color: inherit; }
 .status.pending { background: var(--warning-soft); color: var(--warning-ink); }
 .status.cancelled { background: var(--danger-soft); color: var(--danger-ink); }
 .empty { padding: 20px; color: var(--muted); text-align: center; }
-@media (max-width: 640px) { .welcome-band { align-items: stretch; flex-direction: column; padding: 22px; } .welcome-action { text-align: center; } .invoice-row { grid-template-columns: 1fr auto; } .invoice-row .status { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 640px) { .welcome-band { align-items: stretch; flex-direction: column; padding: 22px; } .welcome-actions { flex-direction: column; } .welcome-action { text-align: center; justify-content: center; } .invoice-row { grid-template-columns: 1fr auto; } .invoice-row .status { grid-column: 1 / -1; justify-self: start; } }
 </style>

@@ -1,6 +1,6 @@
 ---
 name: run-pharmaopt
-description: Run, start, launch, drive or screenshot the PharmaOpt app (Vue 3 + Vite, offline SQLite in the browser), check a change in the real UI (journal, products, backup, Arabic RTL, dark theme), run its tests, or query/seed the linked Supabase project. Use when asked to run PharmaOpt, take screenshots of it, verify a UI change, or run its test suite.
+description: Run, start, launch, drive or screenshot the PharmaOpt app (Vue 3 + Vite, offline SQLite in the browser), check a change in the real UI (POS register / caisse, sales, receipts, journal, products, backup, Arabic RTL, dark theme), run its tests, or query/seed the linked Supabase project. Use when asked to run PharmaOpt, take screenshots of it, verify a UI change, or run its test suite.
 ---
 
 # Run PharmaOpt
@@ -44,6 +44,7 @@ for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}" http://localhost
 # 3. drive it
 node .claude/skills/run-pharmaopt/driver.mjs smoke --out "$TEMP/pharmaopt-shots"
 node .claude/skills/run-pharmaopt/driver.mjs shot products --locale ar --theme dark --out "$TEMP/pharmaopt-shots"
+node .claude/skills/run-pharmaopt/driver.mjs pos --out "$TEMP/pharmaopt-shots"
 ```
 
 - `smoke`:
@@ -55,9 +56,22 @@ node .claude/skills/run-pharmaopt/driver.mjs shot products --locale ar --theme d
   6. backup screen.
 
   Screenshots are `1-dashboard.png`, `2-products.png`, `2b-products-filters.png`, `2c-product-sheet.png`, then `3-…` to `5-backup-ar.png`.
+- `pos` (register / caisse):
+  1. `#/invoices/new`: searches "doliprane", clicks the first tile twice (ticket 44,40 DH);
+  2. F9 opens the payment pad, picks the 100 DH note, confirms: "Vente enregistrée", change 55,60 DH;
+  3. `#/invoices` (sales list, today's KPIs), opens the sale, cancels it with a reason
+     (status "Annulée" + banner with the reason);
+  4. `#/settings/pos`: fills the receipt header, saves;
+  5. register in Arabic, checks `dir=rtl`.
+
+  Screenshots `pos-1-register.png` to `pos-9-register-ar.png`. Stable hooks are `data-testid`
+  attributes (`register-search`, `product-tiles`, `pay`, `confirm-payment`, `sale-done`, …).
+  The bundled catalogue has no stock (`NULL` = not tracked), so sales never block on stock here;
+  stock rules are covered by `src/stores/invoicesPos.test.js`.
 - `shot <route> [--locale fr|ar] [--theme light|dark]`: logs in, opens `#/<route>`,
   prints the start of `<main>` text and saves one screenshot. Routes include `dashboard`,
-  `journal`, `products`, `categories`, `team`, `backup` and `profile`.
+  `journal`, `products`, `categories`, `team`, `backup`, `profile`, `invoices/new`
+  (register), `invoices`, `clients` and `settings/pos`.
 - Options: `--base http://localhost:5188/` and `--out DIR` (default `./shots`).
 - Exit code 1 if a step fails (it then saves `failure.png`) or if the page logged a console error.
   Always **open the PNGs** and check them; a passing run can still show a broken layout.
@@ -119,8 +133,19 @@ supabase db query --linked -f supabase/.temp/catalog-export/01-categories.sql   
   order, give exactly the same schema as `schema.sql`.
 - OPFS persists only within one browser profile. To test "data survives a reload", reload
   the same page; a new driver run always starts empty.
-- In Arabic, some labels stay in French: pagination ("Suivant", "Precedent", "Par page"),
-  "Tout sélectionner" and the category names. This is an existing i18n gap, not something the driver causes.
+- In Arabic, some labels stay in French: "Tout sélectionner" and the category names
+  (data, not labels). Pagination is translated.
+- **Vite reloads the page whenever a file under the project changes**, including downloads.
+  `data/sources/**` is excluded in `vite.config.js` so `npm run db:fetch-ammps` can run
+  next to a driver session; anything else written into the project mid-run reloads the page
+  and the step times out.
+- **The local adapter writes `created_at` on every insert and `updated_at` on every update.**
+  A table without those columns fails only when that path first runs (it bit
+  `invoice_items` and `invoices`, hidden for months behind a disabled feature).
+  `_ensurePosSchema()` in `SQLiteAdapter.js` adds them; do the same for any new table.
+- **Local roles map onto pharmacy roles** for the POS rights: `manager` = titulaire
+  (always every right), `agent` = caissier. `manager@demo.com` can therefore sell, discount
+  and cancel.
 
 ## Troubleshooting
 

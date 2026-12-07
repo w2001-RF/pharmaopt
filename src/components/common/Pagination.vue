@@ -1,16 +1,16 @@
 <template>
-  <nav v-if="totalItems > 0" class="pagination" aria-label="Pagination">
+  <nav v-if="totalItems > 0" class="pagination" :aria-label="$t('pagination.page', { page, total: totalPages })">
     <span class="pagination-summary">{{ startItem }}-{{ endItem }} / {{ totalItems }}</span>
     <label class="page-size">
-      Par page
+      {{ $t('pagination.perPage') }}
       <select :value="pageSize" @change="$emit('update:page-size', Number($event.target.value))">
         <option v-for="size in pageSizes" :key="size" :value="size">{{ size }}</option>
       </select>
     </label>
     <div class="page-actions">
-      <button type="button" :disabled="page <= 1" @click="$emit('change', page - 1)">Precedent</button>
-      <span>Page {{ page }} / {{ totalPages }}</span>
-      <button type="button" :disabled="page >= totalPages" @click="$emit('change', page + 1)">Suivant</button>
+      <button type="button" :disabled="page <= 1" @click="$emit('change', page - 1)">{{ $t('pagination.previous') }}</button>
+      <span>{{ $t('pagination.page', { page, total: totalPages }) }}</span>
+      <button type="button" :disabled="page >= totalPages" @click="$emit('change', page + 1)">{{ $t('pagination.next') }}</button>
     </div>
   </nav>
 </template>

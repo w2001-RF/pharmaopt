@@ -156,7 +156,35 @@ les mêmes noms en SQLite et en Supabase : `dci`, `dosage`, `dosage_form`,
 - **Identifiants stables.** Une référence importée a un identifiant dérivé de son
   code-barres, identique d'une génération de la base à l'autre.
 
-### 5.3 Montants
+### 5.3 Caisse (POS)
+
+Écran de vente au comptoir (`#/invoices/new`), historique des ventes (`#/invoices`),
+fichier clients (`#/clients`) et réglages (`#/settings/pos`). Activé par défaut,
+désactivable par `VITE_FEATURE_POS=false`.
+
+- **Ajout d'un produit** : douchette USB (elle « tape » le code puis Entrée dans le champ de
+  recherche), caméra du téléphone (`html5-qrcode`), recherche nom/DCI, ou tuile. Une
+  référence sans code-barres (ajoutée depuis l'AMMPS) se vend par recherche.
+- **Prix** : celui de la fiche produit (ou le tarif du client). Le caissier ne le modifie
+  pas ; une baisse passe par la remise, soumise aux droits et au plafond.
+- **Stock** : décrémenté **seulement s'il est connu**. Un stock connu insuffisant bloque la
+  vente ; un stock inconnu (`NULL`) reste inconnu. `invoice_items.stock_tracked` mémorise
+  ce qui a été décrémenté, pour le remettre à l'annulation.
+- **Droits réglés par pharmacie** (`pos_settings`) : rôles autorisés à vendre, à faire une
+  remise, à annuler ; plafond de remise en %. Le titulaire garde toujours tous les droits.
+  En local, `manager` = titulaire et `agent` = caissier.
+- **Client** : client de passage (paiement complet obligatoire) ou fiche client (nom,
+  téléphone, ICE…), qui permet le paiement partiel ou à crédit.
+- **Aucune suppression** : une vente s'annule avec un motif obligatoire, reste dans
+  l'historique et dans `audit_log`.
+- **Écritures atomiques** : en local, une seule transaction SQLite (facture, lignes,
+  paiement, stock, audit) ; en Supabase, uniquement par les fonctions
+  `create_invoice_transaction`, `add_invoice_payment` et `cancel_invoice`
+  (`SECURITY DEFINER`, droits revérifiés côté serveur).
+- **Ticket** : format 80 mm (imprimante thermique), en-tête et pied réglables, imprimé
+  depuis le navigateur (`window.print`).
+
+### 5.4 Montants
 
 Toutes les nouvelles tables stockent les montants en **centimes entiers**. Conversion et
 affichage (« 12,50 DH ») sont centralisés dans `src/utils/money.js`.
@@ -178,8 +206,17 @@ affichage (« 12,50 DH ») sont centralisés dans `src/utils/money.js`.
   - Les anciens noms (`--teal`, `--coral`…) restent comme alias.
 - **Polices** : polices du système (dont Noto Sans Arabic si disponible). Rien n'est
   téléchargé, ce qui garde l'interface utilisable hors ligne.
-- **Fonctions héritées** : facturation, caisse, clients et rapports restent dans le code
-  mais sont masqués du menu et des routes (`APP_CONFIG.features.legacySales`).
+- **Présentation de type logiciel de caisse** : menu latéral sombre groupé (Ventes,
+  Catalogue, Pilotage, Administration) avec un bouton « Nouvelle vente » (F1), qui se
+  réduit en barre d'icônes sur l'écran de caisse et les écrans moyens ; barre du haut avec
+  horloge, langue, thème et utilisateur. Icônes au trait dessinées pour l'application
+  (`AppIcon.vue`), sans dépendance ni téléchargement.
+- **Raccourcis de caisse** : F1 nouvelle vente, F2 recherche, F4 client, F9 encaisser,
+  + / − / Suppr sur la ligne sélectionnée, Entrée pour valider.
+- **Montants en arabe** : toujours « 12,50 DH » (isolés en gauche-à-droite), et les noms
+  latins des produits gardent leur sens de lecture.
+- **Fonctions héritées** : seuls les rapports de School Store restent masqués
+  (`APP_CONFIG.features.legacySales`).
 
 ## 7. Décisions
 
@@ -192,6 +229,10 @@ affichage (« 12,50 DH ») sont centralisés dans `src/utils/money.js`.
 | Montants | Centimes entiers | Pas d'erreurs d'arrondi ; même format dans tous les adaptateurs |
 | Rôles locaux | `manager` (pharmacien) et `agent` (assistant) | Seuls les responsables corrigent ou annulent |
 | Firebase | Non utilisé | Retrait de la dépendance dans une PR séparée |
+| Données clients | Fichier clients nominatif (nom, téléphone, ICE) | Choix de la pharmacie : factures au nom du client et ventes à crédit |
+| Stock à la vente | Décrémenté seulement s'il est connu | Ne jamais inventer une quantité ; ne jamais passer en négatif sans le dire |
+| Droits de caisse | Réglables par pharmacie, titulaire toujours autorisé | Chaque officine répartit différemment caisse, remises et annulations |
+| Catalogue AMMPS | Mise à jour des références 2014 + ajout des spécialités commercialisées | Prix et statuts actuels ; une référence retirée n'a rien à faire en caisse |
 
 ## 8. Historique de l'audit (phase 0)
 
@@ -223,8 +264,8 @@ Livré sur des branches empilées, à fusionner dans l'ordre :
 
 Limites connues :
 
-- **Les prix du catalogue datent de 2014** : l'écran *Médicaments* le signale. Il faudra
-  les mettre à jour dès qu'une liste officielle plus récente sera publiée en fichier.
+- **Prix du catalogue** : les références rapprochées de la base AMMPS portent le PPV
+  actuel (« PPV AMMPS ») ; les autres gardent le PPV 2014, signalé à l'écran.
 - Le journal et le catalogue sont chargés entièrement en mémoire et filtrés dans le
   navigateur. Cela convient pour quelques dizaines de milliers de lignes ; à revoir
   (filtres SQL, pagination) avant les tests de charge pluriannuels de la phase 8.

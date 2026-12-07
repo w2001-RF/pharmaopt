@@ -26,7 +26,9 @@ export const APP_CONFIG = {
   features: {
     // Facturation, POS et clients hérités de School Store : masqués tant que les règles
     // de sortie de stock ne sont pas validées par le pharmacien responsable.
-    legacySales: env.VITE_FEATURE_LEGACY_SALES === 'true'
+    legacySales: env.VITE_FEATURE_LEGACY_SALES === 'true',
+    // Caisse (POS) : vente au comptoir, tickets, fichier clients. Désactivable : VITE_FEATURE_POS=false.
+    pos: env.VITE_FEATURE_POS !== 'false'
   }
 }
 

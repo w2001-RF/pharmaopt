@@ -59,6 +59,7 @@
     </section>
     <p v-if="referenceCount" class="reference-note" role="note">
       ℹ️ {{ $t('productsView.referenceNote', { count: referenceCount }) }}
+      <template v-if="ammpsCount"> {{ $t('productsView.ammpsNote', { count: ammpsCount }) }}</template>
     </p>
     <div v-if="store.loading" class="empty">{{ $t('common.loading') }}</div>
     <div v-else-if="filtered.length === 0" class="empty">{{ $t('productsView.noProducts') }}</div>
@@ -78,7 +79,7 @@
         </p>
         <p class="barcode">📊 {{ p.barcode }}</p>
         <p class="category" v-if="getCategoryName(p.category_id)">🏷️ {{ getCategoryName(p.category_id) }}</p>
-        <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small></p>
+        <p class="price">{{ formatMoney(p.price) }}<small v-if="p.source === 'cnops-2014'" class="price-source"> · {{ $t('productsView.referencePrice') }}</small><small v-else-if="p.source === 'ammps'" class="price-source current"> · {{ $t('productsView.ammpsPrice') }}</small></p>
         <div class="actions">
           <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
           <button class="btn-icon" @click="openForm(p)">✏️</button>
@@ -425,7 +426,8 @@ const searched = computed(() => {
   )
 })
 const filtered = computed(() => filterProducts(searched.value, filters.value, { isLowStock }))
-const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014').length)
+const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014' || p.source === 'ammps').length)
+const ammpsCount = computed(() => store.items.filter(p => p.source === 'ammps').length)
 const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(filtered)
 const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every(product => selectedIds.value.has(product.id)))
 

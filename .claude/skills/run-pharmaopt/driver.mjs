@@ -2,10 +2,13 @@
 //
 //   node .claude/skills/run-pharmaopt/driver.mjs smoke [--base URL] [--out DIR] [--theme light|dark]
 //   node .claude/skills/run-pharmaopt/driver.mjs shot <route> [--locale fr|ar] [--base URL] [--out DIR]
+//   node .claude/skills/run-pharmaopt/driver.mjs pos [--base URL] [--out DIR] [--theme light|dark]
 //
 // smoke: login -> dashboard -> products (search "paracetamol") -> journal (2 lines,
 //        cancel one, history) -> switch to Arabic (RTL) -> backup. Screenshot per step.
 // shot:  login, open #/<route>, one screenshot. For checking a single screen.
+// pos:   register (search "doliprane", add twice, F9, cash 100 DH) -> sale done ->
+//        sales list -> detail -> cancel with a reason -> POS settings -> register in Arabic.
 //
 // Every run uses a fresh browser context, so the app starts from data/pharmaopt.db
 // (OPFS is empty). Exit code 1 if a step fails or the page logged a console error.
@@ -148,6 +151,63 @@ async function smoke() {
   await shot('5-backup-ar')
 }
 
+async function pos() {
+  await login()
+  await page.goto(BASE + '#/invoices/new')
+  await page.waitForSelector('[data-testid=product-tiles] .tile', { timeout: 30000 })
+  await shot('pos-1-register')
+  await page.fill('[data-testid=register-search]', 'doliprane')
+  await page.waitForTimeout(400)
+  const tile = page.locator('[data-testid=product-tiles] .tile:not([disabled])').first()
+  log('first tile:', await text(tile))
+  await tile.click()
+  await tile.click()
+  await page.waitForSelector('[data-testid=ticket-lines] li')
+  log('ticket total:', await text(page.locator('[data-testid=ticket-total]')))
+  await shot('pos-2-ticket')
+
+  await page.keyboard.press('F9')
+  await page.waitForSelector('[data-testid=confirm-payment]')
+  await page.locator('.notes button', { hasText: '100' }).first().click().catch(() => {})
+  log('due:', await text(page.locator('[data-testid=amount-due]')), '| received:', await text(page.locator('[data-testid=amount-received]')))
+  await shot('pos-3-payment')
+  await page.click('[data-testid=confirm-payment]')
+  await page.waitForSelector('[data-testid=sale-done]', { timeout: 15000 })
+  log('sale done:', await text(page.locator('[data-testid=sale-done]')))
+  await shot('pos-4-done')
+  await page.click('[data-testid=new-sale]')
+
+  await page.goto(BASE + '#/invoices')
+  await page.waitForSelector('[data-testid=sales-table] tbody tr')
+  log('sales today:', await text(page.locator('[data-testid=kpi-count]')))
+  await shot('pos-5-sales')
+  await page.click('[data-testid=sales-table] tbody tr')
+  await page.waitForSelector('[data-testid=print-invoice]')
+  await shot('pos-6-detail')
+  await page.click('[data-testid=cancel-invoice]')
+  await page.fill('[data-testid=cancel-reason]', 'Erreur de produit')
+  await page.click('[data-testid=confirm-cancel]')
+  await page.waitForSelector('[data-testid=cancel-banner]')
+  log('after cancel:', await text(page.locator('[data-testid=invoice-status]')), '|', await text(page.locator('[data-testid=cancel-banner]')))
+  await shot('pos-7-cancelled')
+
+  await page.goto(BASE + '#/settings/pos')
+  await page.waitForSelector('[data-testid=rights-matrix]')
+  await page.fill('[data-testid=receipt-header]', ['Pharmacie Exemple', 'Av. Mohammed V, Kénitra', 'Tél. 05 37 00 00 00'].join(String.fromCharCode(10)))
+  await page.click('[data-testid=save-pos-settings]')
+  await page.waitForTimeout(500)
+  await shot('pos-8-settings')
+
+  await page.evaluate(() => localStorage.setItem('pharmaopt-locale', 'ar'))
+  await page.goto(BASE + '#/invoices/new')
+  await page.reload()
+  await page.waitForSelector('[data-testid=product-tiles] .tile', { timeout: 30000 })
+  await page.locator('[data-testid=product-tiles] .tile:not([disabled])').first().click()
+  await page.waitForTimeout(300)
+  log('dir:', await page.evaluate(() => document.documentElement.dir))
+  await shot('pos-9-register-ar')
+}
+
 async function single(route) {
   await login()
   await page.goto(BASE + '#/' + route.replace(/^#?\//, ''))
@@ -160,7 +220,8 @@ let failed = false
 try {
   if (cmd === 'smoke') await smoke()
   else if (cmd === 'shot') await single(argv[1] || 'dashboard')
-  else throw new Error(`unknown command "${cmd}" (smoke | shot <route>)`)
+  else if (cmd === 'pos') await pos()
+  else throw new Error(`unknown command "${cmd}" (smoke | shot <route> | pos)`)
 } catch (e) {
   failed = true
   console.error('!! step failed:', e.message)
