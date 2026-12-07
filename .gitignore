@@ -12,3 +12,6 @@ supabase/.temp/
 
 # Robot Framework e2e output
 e2e/results/
+
+# Archify work folders (receipts hold local paths)
+.archify/

@@ -1,0 +1,388 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "PharmaOpt — POS sale at the register",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-pharmaopt-business-20261207-113401/pos-sale.html",
+    "repository": {
+      "url": "https://github.com/w2001-RF/pharmaopt.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "388245c95bb9c578011edde9e0312abfb4fa0232"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Screen"
+        },
+        "backend": {
+          "label": "Logic"
+        },
+        "security": {
+          "label": "Rule / check"
+        },
+        "database": {
+          "label": "Data"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "register",
+      "label": "Register screen"
+    },
+    {
+      "id": "rules",
+      "label": "Sale rules (checked before writing)"
+    },
+    {
+      "id": "refused",
+      "label": "Refused: nothing is written",
+      "variant": "exception"
+    },
+    {
+      "id": "write",
+      "label": "Local database (SQLite)"
+    }
+  ],
+  "phases": [
+    {
+      "id": "build",
+      "label": "Build the ticket",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "check",
+      "label": "Pay + check",
+      "fromCol": 2,
+      "toCol": 4,
+      "variant": "security"
+    },
+    {
+      "id": "commit",
+      "label": "Record + receipt",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "scan",
+    "ticket",
+    "pay",
+    "sellRight",
+    "discount",
+    "walkIn",
+    "stockPlan",
+    "commit",
+    "done"
+  ],
+  "nodes": [
+    {
+      "id": "scan",
+      "lane": "register",
+      "col": 0,
+      "type": "frontend",
+      "label": "Scan or search",
+      "sublabel": "USB scanner, camera, tiles",
+      "tag": "unknown code refused",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 259,
+          "end_line": 275,
+          "label": "scan + Enter"
+        },
+        {
+          "path": "src/stores/invoices.js",
+          "line": 172,
+          "end_line": 178,
+          "label": "barcode lookup"
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "lane": "register",
+      "col": 1,
+      "type": "frontend",
+      "label": "Ticket",
+      "sublabel": "lines, quantity, customer (F4)",
+      "tag": "price > 0 required",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 140,
+          "end_line": 171,
+          "label": "client price, add line"
+        },
+        {
+          "path": "src/stores/invoices.js",
+          "line": 190,
+          "end_line": 204,
+          "label": "re-price on customer"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "lane": "register",
+      "col": 2,
+      "type": "frontend",
+      "label": "Pay (F9)",
+      "sublabel": "cash, card, cheque, transfer, credit",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 314,
+          "end_line": 330,
+          "label": "confirm payment"
+        }
+      ]
+    },
+    {
+      "id": "sellRight",
+      "lane": "rules",
+      "col": 2,
+      "type": "security",
+      "label": "Right to sell",
+      "sublabel": "role in pos_settings",
+      "tag": "owner always",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 205,
+          "end_line": 209
+        },
+        {
+          "path": "src/services/pos/posRules.js",
+          "line": 52,
+          "end_line": 57,
+          "label": "canPos"
+        }
+      ]
+    },
+    {
+      "id": "discount",
+      "lane": "rules",
+      "col": 3,
+      "type": "security",
+      "label": "Discount check",
+      "sublabel": "right + max % of subtotal",
+      "sources": [
+        {
+          "path": "src/services/pos/posRules.js",
+          "line": 72,
+          "end_line": 79,
+          "label": "checkDiscount"
+        },
+        {
+          "path": "src/stores/invoices.js",
+          "line": 213,
+          "end_line": 219
+        }
+      ]
+    },
+    {
+      "id": "walkIn",
+      "lane": "rules",
+      "col": 4,
+      "type": "security",
+      "label": "Walk-in rule",
+      "sublabel": "walk-in pays in full",
+      "tag": "credit needs a client",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 221,
+          "end_line": 225
+        },
+        {
+          "path": "src/stores/invoices.js",
+          "line": 47,
+          "end_line": 61,
+          "label": "change, remaining"
+        }
+      ]
+    },
+    {
+      "id": "refusal",
+      "lane": "refused",
+      "col": 3,
+      "type": "security",
+      "label": "Sale refused",
+      "sublabel": "translated message, ticket kept",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 324,
+          "end_line": 327
+        }
+      ]
+    },
+    {
+      "id": "stockPlan",
+      "lane": "write",
+      "col": 4,
+      "type": "backend",
+      "label": "Stock plan",
+      "sublabel": "only known stock moves",
+      "tag": "unknown stays unknown",
+      "sources": [
+        {
+          "path": "src/services/pos/posRules.js",
+          "line": 88,
+          "end_line": 105,
+          "label": "planStock"
+        },
+        {
+          "path": "src/stores/invoices.js",
+          "line": 248,
+          "end_line": 257
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "lane": "write",
+      "col": 5,
+      "type": "database",
+      "label": "One transaction",
+      "sublabel": "invoice, lines, payment, stock, audit",
+      "tag": "all or nothing",
+      "sources": [
+        {
+          "path": "src/stores/invoices.js",
+          "line": 259,
+          "end_line": 312
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "lane": "register",
+      "col": 5,
+      "type": "frontend",
+      "label": "Sale done",
+      "sublabel": "change due, 80 mm receipt",
+      "sources": [
+        {
+          "path": "src/views/InvoiceCreateView.vue",
+          "line": 314,
+          "end_line": 337
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "scan-ticket",
+      "from": "scan",
+      "to": "ticket",
+      "label": "add line"
+    },
+    {
+      "id": "ticket-pay",
+      "from": "ticket",
+      "to": "pay"
+    },
+    {
+      "id": "pay-right",
+      "from": "pay",
+      "to": "sellRight",
+      "label": "validate",
+      "variant": "emphasis"
+    },
+    {
+      "id": "right-discount",
+      "from": "sellRight",
+      "to": "discount"
+    },
+    {
+      "id": "discount-walkin",
+      "from": "discount",
+      "to": "walkIn"
+    },
+    {
+      "id": "walkin-stock",
+      "from": "walkIn",
+      "to": "stockPlan",
+      "label": "local mode"
+    },
+    {
+      "id": "stock-commit",
+      "from": "stockPlan",
+      "to": "commit"
+    },
+    {
+      "id": "commit-done",
+      "from": "commit",
+      "to": "done",
+      "label": "saved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "right-refused",
+      "from": "sellRight",
+      "to": "refusal",
+      "label": "no right",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "discount-refused",
+      "from": "discount",
+      "to": "refusal",
+      "label": "too high",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "walkin-refused",
+      "from": "walkIn",
+      "to": "refusal",
+      "label": "unpaid",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "stock-refused",
+      "from": "stockPlan",
+      "to": "refusal",
+      "label": "not enough",
+      "variant": "security",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Stock",
+      "items": [
+        "A product with known stock is decremented and logged as a 'sale' adjustment",
+        "Unknown stock (null) is never touched or guessed",
+        "Known but insufficient stock blocks the whole sale"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Rights (Réglages de caisse)",
+      "items": [
+        "Default: owner, manager and cashier sell; owner and manager discount and cancel",
+        "Max discount defaults to 10 % of the subtotal; the owner has no ceiling"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Supabase mode",
+      "items": [
+        "The same sale goes through the create_invoice_transaction RPC instead of the local transaction",
+        "The server repeats the rights, discount and stock checks under row-level security"
+      ]
+    }
+  ]
+}

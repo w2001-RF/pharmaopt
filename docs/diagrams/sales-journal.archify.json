@@ -1,0 +1,348 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "PharmaOpt — Sales journal (entry, correction, cancellation, import)",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-pharmaopt-business-20261207-113401/sales-journal.html",
+    "repository": {
+      "url": "https://github.com/w2001-RF/pharmaopt.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "388245c95bb9c578011edde9e0312abfb4fa0232"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Screen"
+        },
+        "security": {
+          "label": "Rule / check"
+        },
+        "database": {
+          "label": "Data"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "counter",
+      "label": "Pharmacist"
+    },
+    {
+      "id": "import",
+      "label": "File import"
+    },
+    {
+      "id": "rules",
+      "label": "Journal rules"
+    },
+    {
+      "id": "journal",
+      "label": "sales_entries + audit_log"
+    }
+  ],
+  "phases": [
+    {
+      "id": "enter",
+      "label": "Enter",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "fix",
+      "label": "Correct or cancel",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "quick",
+    "validate",
+    "write",
+    "active",
+    "cancel",
+    "cancelRule",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "quick",
+      "lane": "counter",
+      "col": 0,
+      "type": "frontend",
+      "label": "Quick entry",
+      "sublabel": "label, price, date, qty",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 59,
+          "end_line": 69,
+          "label": "add"
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "lane": "import",
+      "col": 0,
+      "type": "frontend",
+      "label": "CSV / Excel file",
+      "sublabel": "read + SHA-256",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 114,
+          "end_line": 130,
+          "label": "prepareImport"
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "lane": "import",
+      "col": 1,
+      "type": "security",
+      "label": "Batch check",
+      "sublabel": "same file? duplicate ref?",
+      "tag": "rejects listed",
+      "sources": [
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 430,
+          "end_line": 449,
+          "label": "planImport"
+        },
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 133,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "lane": "rules",
+      "col": 1,
+      "type": "security",
+      "label": "Line validation",
+      "sublabel": "label, price > 0, no future date",
+      "sources": [
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 102,
+          "end_line": 156
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "lane": "journal",
+      "col": 2,
+      "type": "database",
+      "label": "Atomic write",
+      "sublabel": "entry + audit row",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 63,
+          "end_line": 66
+        },
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 137,
+          "end_line": 154,
+          "label": "import batch"
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "lane": "journal",
+      "col": 3,
+      "type": "database",
+      "label": "Active line",
+      "sublabel": "status = active",
+      "tag": "no stock change",
+      "sources": [
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 141,
+          "end_line": 156
+        }
+      ]
+    },
+    {
+      "id": "correct",
+      "lane": "counter",
+      "col": 3,
+      "type": "frontend",
+      "label": "Correct or link",
+      "sublabel": "reason, suggested product",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 71,
+          "end_line": 87
+        },
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 382,
+          "end_line": 390,
+          "label": "suggestProducts"
+        }
+      ]
+    },
+    {
+      "id": "correctRule",
+      "lane": "rules",
+      "col": 3,
+      "type": "security",
+      "label": "Traced correction",
+      "sublabel": "field-by-field diff",
+      "sources": [
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 186,
+          "end_line": 220,
+          "label": "buildCorrection"
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "lane": "counter",
+      "col": 4,
+      "type": "frontend",
+      "label": "Cancel",
+      "sublabel": "reason required",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 89,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "cancelRule",
+      "lane": "rules",
+      "col": 4,
+      "type": "security",
+      "label": "Cancellation",
+      "sublabel": "never a delete",
+      "sources": [
+        {
+          "path": "src/services/sales/salesEntries.js",
+          "line": 223,
+          "end_line": 237,
+          "label": "buildCancellation"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "lane": "journal",
+      "col": 5,
+      "type": "database",
+      "label": "Cancelled line",
+      "sublabel": "status = annulee",
+      "tag": "history kept",
+      "sources": [
+        {
+          "path": "src/stores/salesJournal.js",
+          "line": 94,
+          "end_line": 108,
+          "label": "write + history"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "quick-validate",
+      "from": "quick",
+      "to": "validate",
+      "label": "save (Enter)"
+    },
+    {
+      "id": "file-batch",
+      "from": "file",
+      "to": "batch"
+    },
+    {
+      "id": "batch-validate",
+      "from": "batch",
+      "to": "validate",
+      "label": "each row"
+    },
+    {
+      "id": "validate-write",
+      "from": "validate",
+      "to": "write",
+      "label": "valid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write-active",
+      "from": "write",
+      "to": "active"
+    },
+    {
+      "id": "active-correct",
+      "from": "active",
+      "to": "correct",
+      "label": "edit",
+      "role": "branch"
+    },
+    {
+      "id": "correct-rule",
+      "from": "correct",
+      "to": "correctRule"
+    },
+    {
+      "id": "rule-active",
+      "from": "correctRule",
+      "to": "active",
+      "label": "patch + audit",
+      "role": "return"
+    },
+    {
+      "id": "active-cancel",
+      "from": "active",
+      "to": "cancel"
+    },
+    {
+      "id": "cancel-rule",
+      "from": "cancel",
+      "to": "cancelRule"
+    },
+    {
+      "id": "rule-cancelled",
+      "from": "cancelRule",
+      "to": "cancelled",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Journal ≠ stock",
+      "items": [
+        "The journal records what was sold; it never writes product stock",
+        "A missing date stays 'inconnue', an estimated one 'approximative': nothing is invented"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Import",
+      "items": [
+        "A file already imported (same SHA-256) is refused as a whole",
+        "Valid rows and the batch are written in one transaction; invalid rows are listed with their errors"
+      ]
+    }
+  ]
+}
