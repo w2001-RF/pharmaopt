@@ -146,12 +146,17 @@ async function logout() {
 @media (max-width: 768px) {
   .hamburger { display: inline-grid; }
   .topbar { padding: 0 12px; gap: 8px; }
-  .content { padding: 16px 14px 28px; }
+  .content { padding: 16px 14px calc(28px + env(safe-area-inset-bottom)); }
   .picker select { max-width: 70px; }
 }
 @media (max-width: 480px) {
-  .picker { padding: 0 2px 0 7px; }
-  .picker select { max-width: 44px; font-size: .78rem; }
+  /* Téléphone : langue et thème deviennent des boutons-icônes ; le menu natif s'ouvre au toucher
+     (texte tronqué « Frar », « Syst » auparavant). */
+  .picker { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .picker select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; font-size: 16px; }
+  .icon-btn { width: 40px; height: 40px; }
   .user-chip { display: none; }
 }
+/* iPhone (encoche, barre d'accueil) : rien sous les zones non sûres en paysage. */
+.app-layout { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 </style>
