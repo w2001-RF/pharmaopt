@@ -9,6 +9,12 @@
       <button class="btn-secondary filters-toggle" type="button" :aria-expanded="showFilters" aria-controls="product-filters" @click="showFilters = !showFilters">
         ⚙️ {{ $t('productFilters.toggle') }}<span v-if="activeFilterCount" class="filters-count">{{ activeFilterCount }}</span>
       </button>
+      <div class="view-switch" role="radiogroup" :aria-label="$t('productsView.view.label')" data-testid="view-switch">
+        <button
+          v-for="v in VIEW_MODES" :key="v" type="button" role="radio" :aria-checked="viewMode === v"
+          :class="{ on: viewMode === v }" :title="$t(`productsView.view.${v}`)" :data-testid="`view-${v}`" @click="setView(v)"
+        ><AppIcon :name="v" :size="18" /><span class="vs-label">{{ $t(`productsView.view.${v}`) }}</span></button>
+      </div>
       <label class="select-all"><input type="checkbox" :checked="allSelected" @change="toggleAll" /> {{ $t('productFilters.selectAll') }}</label>
       <button v-if="selectedIds.size" class="bulk-delete" type="button" @click="requestBulkDelete">🗑️ Supprimer ({{ selectedIds.size }})</button>
       <button class="btn-secondary" @click="showBulk = true">📥 {{ $t('common.import') }}</button>
@@ -63,6 +69,56 @@
     </p>
     <div v-if="store.loading" class="empty">{{ $t('common.loading') }}</div>
     <div v-else-if="filtered.length === 0" class="empty">{{ $t('productsView.noProducts') }}</div>
+    <div v-else-if="viewMode === 'table'" class="table-scroll card">
+      <table class="table-pro products-table" data-testid="products-table">
+        <thead>
+          <tr>
+            <th class="cb"><input type="checkbox" :checked="allSelected" :aria-label="$t('productFilters.selectAll')" @change="toggleAll" /></th>
+            <th v-for="c in TABLE_COLUMNS" :key="c.key" :class="[c.cls, { sortable: c.sort }]" :aria-sort="c.sort && sortKey === c.sort ? (sortDir === 1 ? 'ascending' : 'descending') : undefined">
+              <button v-if="c.sort" type="button" class="th-sort" :title="$t('productsView.sortBy', { column: $t(`productsView.col.${c.key}`) })" @click="toggleSort(c.sort)">
+                {{ $t(`productsView.col.${c.key}`) }}<span class="arrow" aria-hidden="true">{{ sortKey === c.sort ? (sortDir === 1 ? '▲' : '▼') : '↕' }}</span>
+              </button>
+              <template v-else>{{ $t(`productsView.col.${c.key}`) }}</template>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="p in paginated" :key="p.id" :class="{ selected: selectedIds.has(p.id) }">
+            <td class="cb"><input type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" /></td>
+            <td class="t-product">
+              <strong dir="auto">{{ p.name }}</strong>
+              <small v-if="p.dci || p.dosage" dir="auto">{{ [p.dci, p.dosage].filter(Boolean).join(' · ') }}</small>
+            </td>
+            <td class="hide-md" dir="auto">{{ p.laboratory || '—' }}</td>
+            <td class="mono hide-sm">{{ p.barcode || '—' }}</td>
+            <td class="hide-md">{{ getCategoryName(p.category_id) || '—' }}</td>
+            <td><span class="badge" :class="{ low: isLowStock(p) }">{{ stockLabel(p) }}</span></td>
+            <td class="num"><strong>{{ formatMoney(p.price) }}</strong><small v-if="p.source === 'cnops-2014'" class="price-source">{{ $t('productsView.referencePrice') }}</small></td>
+            <td class="row-actions">
+              <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
+              <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
+              <button class="btn-icon danger" :title="$t('common.delete')" :aria-label="$t('common.delete')" @click="requestDelete(p)">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul v-else-if="viewMode === 'list'" class="products-list card" data-testid="products-list">
+      <li v-for="p in paginated" :key="p.id" class="product-row" :class="{ selected: selectedIds.has(p.id) }">
+        <input type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" />
+        <div class="r-main">
+          <strong dir="auto">{{ p.name }}</strong>
+          <small dir="auto">{{ [p.dci, p.laboratory, getCategoryName(p.category_id)].filter(Boolean).join(' · ') || (p.barcode || $t('productsView.noBarcode')) }}</small>
+        </div>
+        <span class="badge" :class="{ low: isLowStock(p) }">{{ stockLabel(p) }}</span>
+        <strong class="r-price">{{ formatMoney(p.price) }}</strong>
+        <div class="row-actions">
+          <button v-if="auth.isManager" class="btn-icon" :title="$t('productsView.adjustStock')" :aria-label="$t('productsView.adjustStock')" @click="openAdjust(p)">🔧</button>
+          <button class="btn-icon" :title="$t('productsView.edit')" :aria-label="$t('productsView.edit')" @click="openForm(p)">✏️</button>
+          <button class="btn-icon danger" :title="$t('common.delete')" :aria-label="$t('common.delete')" @click="requestDelete(p)">🗑️</button>
+        </div>
+      </li>
+    </ul>
     <div v-else class="products-grid">
       <div v-for="p in paginated" :key="p.id" class="product-card">
         <input class="select-item" type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" />
@@ -311,7 +367,7 @@ import { formatMoney } from '../utils/format.js'
 import { normalizeSearchText } from '../services/sales/salesEntries.js'
 import { MARKET_STATUSES, TABLEAUX, PRODUCT_NATURES, normalizeProductDetails, toProductForm } from '../services/catalog/productDetails.js'
 import { countActiveFilters, emptyProductFilters, filterProducts } from '../services/catalog/productFilters.js'
-import { APP_CONFIG } from '../config/index.js'
+import { APP_CONFIG, STORAGE_KEYS } from '../config/index.js'
 import { useToast } from '../composables/useToast.js'
 import Modal from '../components/common/Modal.vue'
 import BulkImportModal from '../components/common/BulkImportModal.vue'
@@ -320,6 +376,7 @@ import BarcodeScanner from '../components/scanner/BarcodeScanner.vue'
 import { usePagination } from '../composables/usePagination.js'
 import { useDebouncedRef } from '../composables/useDebounce.js'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '../components/common/AppIcon.vue'
 
 const store = useProductsStore()
 const categoriesStore = useCategoriesStore()
@@ -428,7 +485,45 @@ const searched = computed(() => {
 const filtered = computed(() => filterProducts(searched.value, filters.value, { isLowStock }))
 const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014' || p.source === 'ammps').length)
 const ammpsCount = computed(() => store.items.filter(p => p.source === 'ammps').length)
-const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(filtered)
+// Affichage : grille (cartes), liste compacte ou tableau triable ; mémorisé sur le poste.
+const VIEW_MODES = ['grid', 'list', 'table']
+const TABLE_COLUMNS = [
+  { key: 'product', sort: 'name' },
+  { key: 'laboratory', sort: 'laboratory', cls: 'hide-md' },
+  { key: 'barcode', cls: 'hide-sm' },
+  { key: 'category', cls: 'hide-md' },
+  { key: 'stock', sort: 'stock' },
+  { key: 'price', sort: 'price', cls: 'num' },
+  { key: 'actions', cls: 'row-actions' }
+]
+const savedView = localStorage.getItem(STORAGE_KEYS.productsView)
+const viewMode = ref(VIEW_MODES.includes(savedView) ? savedView : 'grid')
+function setView(mode) {
+  viewMode.value = mode
+  localStorage.setItem(STORAGE_KEYS.productsView, mode)
+}
+const sortKey = ref('')
+const sortDir = ref(1)
+function toggleSort(key) {
+  if (sortKey.value !== key) { sortKey.value = key; sortDir.value = 1 }
+  else if (sortDir.value === 1) sortDir.value = -1
+  else sortKey.value = ''
+  resetPage()
+}
+// Un stock ou un prix inconnu reste en fin de liste, quel que soit le sens du tri.
+const sorted = computed(() => {
+  const key = sortKey.value
+  if (!key) return filtered.value
+  const value = p => (key === 'name' || key === 'laboratory' ? (p[key] || null) : (p[key] === null || p[key] === undefined || p[key] === '' ? null : Number(p[key])))
+  return [...filtered.value].sort((a, b) => {
+    const x = value(a)
+    const y = value(b)
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1
+    return (typeof x === 'string' ? x.localeCompare(y, 'fr', { sensitivity: 'base', numeric: true }) : x - y) * sortDir.value
+  })
+})
+const stockLabel = p => (p.stock === null || p.stock === undefined ? t('productsView.stockUnknown') : `${p.stock} ${t('productsView.inStock')}`)
+const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(sorted)
 const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every(product => selectedIds.value.has(product.id)))
 
 function changePageSize(size) {
@@ -668,5 +763,48 @@ async function submitAdjust() {
   .search { font-size: 16px; } /* 16px avoids iOS auto-zoom on focus */
   .toolbar > .btn-primary, .toolbar > .btn-secondary, .toolbar > .bulk-delete { width: 100%; text-align: center; }
   .select-all { justify-content: center; }
+}
+/* Sélecteur d'affichage */
+.view-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
+.view-switch button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+.view-switch button + button { border-inline-start: 1px solid var(--line); }
+.view-switch button:hover { color: var(--ink); background: var(--surface-2); }
+.view-switch button.on { background: var(--ink); color: var(--surface); }
+.view-switch button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+
+/* Tableau */
+.table-scroll { overflow-x: auto; margin-bottom: 16px; }
+.products-table th.cb, .products-table td.cb { width: 36px; padding-inline-end: 0; }
+.products-table .th-sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.products-table .th-sort:hover { color: var(--ink); }
+.products-table .arrow { font-size: .7rem; opacity: .7; }
+.products-table th.num, .products-table td.num { text-align: end; }
+.products-table td.num small { display: block; color: var(--muted); font-size: .7rem; }
+.products-table .t-product { display: flex; flex-direction: column; gap: 2px; min-width: 220px; }
+.products-table .t-product small { color: var(--muted); font-size: .78rem; }
+.products-table .mono { font-variant-numeric: tabular-nums; font-size: .84rem; color: var(--muted); unicode-bidi: isolate; direction: ltr; }
+.products-table .num strong, .product-row .r-price { unicode-bidi: isolate; direction: ltr; white-space: nowrap; }
+.products-table tbody tr:hover, .product-row:hover { background: var(--surface-2); }
+tr.selected, .product-row.selected { background: var(--brand-soft) !important; }
+.row-actions { white-space: nowrap; text-align: end; }
+.products-table .badge, .product-row .badge { white-space: nowrap; }
+.row-actions .btn-icon { padding: 4px 6px; }
+
+/* Liste */
+.products-list { list-style: none; margin: 0 0 16px; padding: 0; overflow: hidden; }
+.product-row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.product-row:last-child { border-bottom: 0; }
+.product-row .r-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.product-row .r-main strong, .product-row .r-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-row .r-main small { color: var(--muted); font-size: .8rem; }
+.product-row .r-price { min-width: 92px; text-align: end; }
+
+@media (max-width: 1100px) { .products-table .hide-md { display: none; } }
+@media (max-width: 720px) {
+  .products-table .hide-sm { display: none; }
+  .view-switch .vs-label { display: none; }
+  .product-row { grid-template-columns: auto 1fr auto; }
+  .product-row .badge { display: none; }
+  .product-row .row-actions { grid-column: 2 / -1; text-align: start; }
 }
 </style>

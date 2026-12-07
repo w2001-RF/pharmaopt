@@ -39,7 +39,8 @@ export const STORAGE_KEYS = {
   session: 'pharmaopt_session',
   localDb: 'pharmaopt_db',
   localAuth: 'pharmaopt_auth',
-  lastBackup: 'pharmaopt-last-backup'
+  lastBackup: 'pharmaopt-last-backup',
+  productsView: 'pharmaopt-products-view'
 }
 
 /** Rappel de sauvegarde sur le tableau de bord au-delà de ce nombre de jours. */

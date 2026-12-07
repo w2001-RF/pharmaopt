@@ -163,6 +163,10 @@ export const pharmaMessages = {
     },
     roles: { manager: 'Pharmacien', agent: 'Assistant' },
     productsView: {
+      view: { label: 'Affichage', grid: 'Grille', list: 'Liste', table: 'Tableau' },
+      col: { product: 'Produit', laboratory: 'Laboratoire', barcode: 'Code-barres', category: 'Catégorie', stock: 'Stock', price: 'Prix', actions: 'Actions' },
+      sortBy: 'Trier par {column}',
+      noBarcode: 'Sans code-barres',
       referenceNote: '{count} références viennent de sources officielles : le Référentiel des médicaments CNOPS 2014 (data.gov.ma, licence ODbL) et la base publique de l’AMMPS. Un prix marqué « PPV 2014 » date de 2014 : vérifiez-le avant de l’utiliser.',
       referencePrice: 'PPV 2014',
       ammpsPrice: 'PPV AMMPS',
@@ -543,6 +547,10 @@ export const pharmaMessages = {
     },
     roles: { manager: 'صيدلي', agent: 'مساعد' },
     productsView: {
+      view: { label: 'طريقة العرض', grid: 'شبكة', list: 'قائمة', table: 'جدول' },
+      col: { product: 'المنتج', laboratory: 'المختبر', barcode: 'الرمز الشريطي', category: 'الفئة', stock: 'المخزون', price: 'الثمن', actions: 'إجراءات' },
+      sortBy: 'ترتيب حسب {column}',
+      noBarcode: 'بدون رمز شريطي',
       referenceNote: '{count} مرجعًا مأخوذة من مصادر رسمية: مرجع الأدوية CNOPS 2014 (data.gov.ma، رخصة ODbL) والقاعدة العمومية لـ AMMPS. الثمن الموسوم «ثمن 2014» يعود إلى 2014: تحقق منه قبل استعماله.',
       referencePrice: 'ثمن 2014',
       ammpsPrice: 'ثمن AMMPS',
