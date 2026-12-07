@@ -12,7 +12,8 @@
     "lint": "eslint . --ext .vue,.js",
     "db:build": "node scripts/build-reference-db.mjs",
     "db:export-supabase": "node scripts/export-catalog-to-supabase.mjs",
-    "db:fetch-ammps": "node scripts/fetch-ammps.mjs"
+    "db:fetch-ammps": "node scripts/fetch-ammps.mjs",
+    "test:e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
