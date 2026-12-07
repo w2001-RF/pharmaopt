@@ -7,6 +7,21 @@
  */
 export const pharmaMessages = {
   fr: {
+    scanner: {
+      starting: 'Ouverture de la caméra…',
+      tip: 'Tenez la boîte à 15–20 cm, le code dans le cadre, sans reflet. Code trop petit ou flou : prenez une photo.',
+      photo: 'Prendre une photo',
+      photoReading: 'Lecture de la photo…',
+      errors: {
+        insecure: 'La caméra demande une connexion sécurisée (https). Ouvrez l’adresse https de l’application, ou saisissez le code.',
+        unsupported: 'Ce navigateur ne donne pas accès à la caméra. Sur iPhone, utilisez Safari, ou prenez une photo du code.',
+        denied: 'Accès à la caméra refusé. Sur iPhone : Réglages › Safari › Appareil photo › Autoriser, puis réessayez. Vous pouvez aussi prendre une photo ou saisir le code.',
+        notFound: 'Aucune caméra trouvée sur cet appareil. Saisissez le code ou utilisez un lecteur.',
+        busy: 'La caméra est occupée par une autre application. Fermez-la puis réessayez.',
+        generic: 'Impossible de démarrer la caméra. Réessayez, prenez une photo du code ou saisissez-le. {detail}',
+        photo: 'Aucun code lu sur la photo. Reprenez-la plus près, bien nette et sans reflet, ou saisissez le code.'
+      }
+    },
     sync: {
       label: 'Synchronisation',
       status: {
@@ -487,6 +502,21 @@ export const pharmaMessages = {
     }
   },
   ar: {
+    scanner: {
+      starting: 'جارٍ فتح الكاميرا…',
+      tip: 'أمسك العلبة على بعد 15–20 سم، والرمز داخل الإطار، دون انعكاس. إذا كان الرمز صغيرًا أو غير واضح: التقط صورة.',
+      photo: 'التقاط صورة',
+      photoReading: 'جارٍ قراءة الصورة…',
+      errors: {
+        insecure: 'تتطلب الكاميرا اتصالًا آمنًا (https). افتح عنوان https للتطبيق، أو أدخل الرمز يدويًا.',
+        unsupported: 'هذا المتصفح لا يتيح الوصول إلى الكاميرا. على iPhone استعمل Safari، أو التقط صورة للرمز.',
+        denied: 'تم رفض الوصول إلى الكاميرا. على iPhone: الإعدادات › Safari › الكاميرا › السماح، ثم أعد المحاولة. يمكنك أيضًا التقاط صورة أو إدخال الرمز.',
+        notFound: 'لا توجد كاميرا على هذا الجهاز. أدخل الرمز أو استعمل قارئًا.',
+        busy: 'الكاميرا مستعملة من تطبيق آخر. أغلقه ثم أعد المحاولة.',
+        generic: 'تعذر تشغيل الكاميرا. أعد المحاولة، أو التقط صورة للرمز، أو أدخله يدويًا. {detail}',
+        photo: 'لم تتم قراءة أي رمز في الصورة. أعد التقاطها عن قرب وبوضوح ودون انعكاس، أو أدخل الرمز.'
+      }
+    },
     sync: {
       label: 'المزامنة',
       status: {
