@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -36,6 +36,11 @@ jobs:
           echo "VITE_DB_ADAPTER=supabase" >> .env.production
           echo "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" >> .env.production
           echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env.production
+
+      # data/ is git-ignored: generate the starting database the app bundles
+      # (src/services/database/index.js imports data/pharmaopt.db?url).
+      - name: Build the reference database
+        run: npm run db:build
 
       - name: Build
         run: npm run build -- --mode production
