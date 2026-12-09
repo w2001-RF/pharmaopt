@@ -1,3 +1,5 @@
+import { matchesProductSearch } from '../catalog/productFilters.js'
+
 /**
  * Interface abstraite pour tous les adapters de base de données.
  * Chaque adapter concret (Supabase, Firebase, Local...) doit implémenter
@@ -39,6 +41,16 @@ export class DatabaseAdapter {
   async update(_resource, _id, _data) { throw this._e('update') }
   async delete(_resource, _id) { throw this._e('delete') }
   async count(_resource, _filters = {}) { throw this._e('count') }
+
+  /**
+   * Recherche texte / code-barres dans TOUS les produits de la base (pas seulement ceux
+   * chargés à l'écran). Par défaut : lecture de la table puis filtrage, ce qui convient
+   * aux bases locales ; Supabase surcharge pour filtrer côté serveur.
+   */
+  async searchProducts(term, options = {}) {
+    const all = await this.find('products', options)
+    return all.filter(product => matchesProductSearch(product, term))
+  }
 
   // ============== REAL-TIME ==============
   subscribe(_resource, _callback) { throw this._e('subscribe') }

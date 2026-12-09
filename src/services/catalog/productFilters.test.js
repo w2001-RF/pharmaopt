@@ -1,5 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { countActiveFilters, emptyProductFilters, filterProducts } from './productFilters.js'
+import { countActiveFilters, emptyProductFilters, filterProducts, matchesProductSearch, productSearchOrFilter } from './productFilters.js'
+
+describe('matchesProductSearch', () => {
+  const otrivine = { name: 'OTRIVINE 0.1 % — 1 FLACON 10 ML', dci: 'Xylométazoline', laboratory: 'GSK', atc_code: 'R01AA07', barcode: '6118000220138' }
+
+  it('matches name, DCI, laboratory, ATC prefix and barcode, ignoring case and accents', () => {
+    expect(matchesProductSearch(otrivine, 'otrivine')).toBe(true)
+    expect(matchesProductSearch(otrivine, 'xylometazoline')).toBe(true)
+    expect(matchesProductSearch(otrivine, 'gsk')).toBe(true)
+    expect(matchesProductSearch(otrivine, 'r01')).toBe(true)
+    expect(matchesProductSearch(otrivine, 'AA07')).toBe(false) // ATC : préfixe seulement
+    expect(matchesProductSearch(otrivine, ' 6118000220138 ')).toBe(true)
+    expect(matchesProductSearch(otrivine, 'doliprane')).toBe(false)
+    expect(matchesProductSearch(otrivine, '')).toBe(true)
+  })
+})
+
+describe('productSearchOrFilter', () => {
+  it('returns null for an empty term', () => {
+    expect(productSearchOrFilter('  ')).toBeNull()
+  })
+
+  it('searches the same columns server-side, with an accent-free variant', () => {
+    expect(productSearchOrFilter('décon')).toBe([
+      'name.ilike."%décon%"', 'dci.ilike."%décon%"', 'laboratory.ilike."%décon%"', 'atc_code.ilike."décon%"', 'barcode.ilike."%décon%"',
+      'name.ilike."%decon%"', 'dci.ilike."%decon%"', 'laboratory.ilike."%decon%"', 'atc_code.ilike."decon%"', 'barcode.ilike."%decon%"'
+    ].join(','))
+  })
+
+  it('escapes LIKE wildcards and PostgREST reserved characters', () => {
+    const filter = productSearchOrFilter('50%_a,(b)"*')
+    expect(filter.split(',dci.')[0]).toBe('name.ilike."%50\\\\%\\\\_a,(b)\\"\\\\*%"')
+  })
+})
 
 const items = [
   { id: 'a', category_id: 'med', price: 14, stock: 2, dosage: '1 G', dci: 'PARACETAMOL', is_reimbursable: 1, is_generic: 0 },

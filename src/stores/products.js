@@ -34,6 +34,11 @@ export const useProductsStore = defineStore('products', () => {
     finally { loading.value = false }
   }
 
+  /** Recherche texte / code-barres dans la base entière (et non dans `items`). */
+  async function search(term) {
+    return await db.searchProducts(term, { orderBy: { field: 'name', ascending: true } })
+  }
+
   async function findByBarcode(barcode) {
     return await db.findOne('products', { barcode })
   }
@@ -97,5 +102,5 @@ export const useProductsStore = defineStore('products', () => {
     }
   }
 
-  return { items, loading, error, lowStockItems, fetchAll, findByBarcode, findBarcodeConflict, create, update, remove, removeMany, adjustStock, logStockAdjustment }
+  return { items, loading, error, lowStockItems, fetchAll, search, findByBarcode, findBarcodeConflict, create, update, remove, removeMany, adjustStock, logStockAdjustment }
 })

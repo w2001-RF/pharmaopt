@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { DatabaseAdapter } from './DatabaseAdapter.js'
+import { productSearchOrFilter } from '../catalog/productFilters.js'
 
 // Doit rester <= au max-rows de PostgREST (1000 par défaut sur Supabase).
 export const FIND_PAGE_SIZE = 1000
@@ -90,6 +91,7 @@ export class SupabaseAdapter extends DatabaseAdapter {
     let q = query
     if (options.select) q = q.select(options.select)
     if (options.where) q = this._applyWhere(q, options.where)
+    if (options.or) q = q.or(options.or)
     if (options.orderBy) {
       q = q.order(options.orderBy.field, { ascending: options.orderBy.ascending ?? true })
     }
@@ -122,6 +124,12 @@ export class SupabaseAdapter extends DatabaseAdapter {
       rows.push(...(data || []))
       if (!data || data.length < FIND_PAGE_SIZE) return rows
     }
+  }
+
+  /** Recherche côté serveur, sur tout le catalogue de l'organisation (RLS). */
+  async searchProducts(term, options = {}) {
+    const or = productSearchOrFilter(term)
+    return this.find('products', or ? { ...options, or } : options)
   }
 
   async findById(resource, id) {

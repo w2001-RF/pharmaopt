@@ -67,7 +67,8 @@
       ℹ️ {{ $t('productsView.referenceNote', { count: referenceCount }) }}
       <template v-if="ammpsCount"> {{ $t('productsView.ammpsNote', { count: ammpsCount }) }}</template>
     </p>
-    <div v-if="store.loading" class="empty">{{ $t('common.loading') }}</div>
+    <div v-if="store.loading || (searching && searchResults === null)" class="empty">{{ $t('common.loading') }}</div>
+    <div v-else-if="searchError" class="empty" role="alert">{{ searchError }}</div>
     <div v-else-if="filtered.length === 0" class="empty">{{ $t('productsView.noProducts') }}</div>
     <div v-else-if="viewMode === 'table'" class="table-scroll card">
       <table class="table-pro products-table" data-testid="products-table">
@@ -368,7 +369,6 @@ import { useCategoriesStore } from '../stores/categories.js'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
 import { formatMoney } from '../utils/format.js'
-import { normalizeSearchText } from '../services/sales/salesEntries.js'
 import { MARKET_STATUSES, TABLEAUX, PRODUCT_NATURES, normalizeProductDetails, toProductForm, cloneProductForm } from '../services/catalog/productDetails.js'
 import { countActiveFilters, emptyProductFilters, filterProducts } from '../services/catalog/productFilters.js'
 import { APP_CONFIG, STORAGE_KEYS } from '../config/index.js'
@@ -475,17 +475,34 @@ function resetFilters() {
 }
 watch(filters, () => resetPage(), { deep: true })
 
-const searched = computed(() => {
-  if (!debouncedSearch.value) return store.items
-  const s = normalizeSearchText(debouncedSearch.value)
-  return store.items.filter(p =>
-    normalizeSearchText(p.name).includes(s) ||
-    normalizeSearchText(p.dci || '').includes(s) ||
-    normalizeSearchText(p.laboratory || '').includes(s) ||
-    normalizeSearchText(p.atc_code || '').startsWith(s) ||
-    (p.barcode || '').includes(debouncedSearch.value.trim())
-  )
-})
+// La recherche (saisie ou scan) interroge la base, pas la liste chargée à l'écran.
+const searchResults = ref(null)
+const searching = ref(false)
+const searchError = ref('')
+let searchSeq = 0
+async function runSearch() {
+  const term = debouncedSearch.value.trim()
+  const seq = ++searchSeq
+  searchError.value = ''
+  if (!term) {
+    searchResults.value = null
+    searching.value = false
+    return
+  }
+  searching.value = true
+  try {
+    const rows = await store.search(term)
+    if (seq === searchSeq) searchResults.value = rows
+  } catch (e) {
+    if (seq === searchSeq) { searchResults.value = []; searchError.value = e.message }
+  } finally {
+    if (seq === searchSeq) searching.value = false
+  }
+}
+watch(debouncedSearch, runSearch)
+// Après création / modification / suppression, la recherche en cours est relancée.
+watch(() => store.items, () => { if (debouncedSearch.value.trim()) runSearch() })
+const searched = computed(() => searchResults.value ?? store.items)
 const filtered = computed(() => filterProducts(searched.value, filters.value, { isLowStock }))
 const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014' || p.source === 'ammps').length)
 const ammpsCount = computed(() => store.items.filter(p => p.source === 'ammps').length)
