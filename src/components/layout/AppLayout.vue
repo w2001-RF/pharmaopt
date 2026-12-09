@@ -72,7 +72,7 @@ const fullBleed = computed(() => Boolean(route.meta.fullBleed))
 const titleKeys = {
   dashboard: 'pages.dashboard', 'sales-journal': 'pages.salesJournal', backup: 'pages.backup', products: 'pages.products', categories: 'pages.categories', clients: 'pages.clients',
   reports: 'pages.reports', team: 'pages.team', organizations: 'organizations.title', profile: 'profile.title', 'invoice-new': 'pages.newInvoice', invoices: 'pages.invoices',
-  'invoice-detail': 'pages.detail', 'pos-settings': 'pages.posSettings'
+  'invoice-detail': 'pages.detail', 'pos-settings': 'pages.posSettings', 'price-proposals': 'pages.priceProposals', 'delivery-notes': 'pages.deliveryNotes'
 }
 const pageTitle = computed(() => t(titleKeys[route.name] || ''))
 const initials = computed(() => (auth.user?.fullName || auth.user?.email || '?')

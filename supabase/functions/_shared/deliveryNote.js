@@ -45,7 +45,8 @@ export function parseDeliveryNoteText(text) {
     if (m) {
       lines.push({
         qty: Number(m[1]),
-        label: m[2].replace(/\s+/g, ' ').trim(),
+        // Les « ^^ » du grossiste sont souvent lus comme des guillemets : on les retire.
+        label: m[2].replace(/[\^*"“”«»]+/g, ' ').replace(/\s+/g, ' ').trim(),
         ppv_cents: toCents(m[3]),
         pph_cents: toCents(m[4]),
         amount_cents: toCents(m[5]),

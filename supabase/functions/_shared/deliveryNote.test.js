@@ -21,7 +21,11 @@ describe('parseDeliveryNoteText', () => {
   })
   it('reads every line, despite handwritten ticks and OCR confusions', () => {
     expect(note.lines).toHaveLength(5)
-    expect(note.lines[2]).toEqual({ qty: 1, label: 'FLAGYL ^^500MG BT 20COMP', ppv_cents: 4650, pph_cents: 3074, amount_cents: 3074, ft: '041', tva: 0, supplier_code: '0001299' })
+    expect(note.lines[2]).toEqual({ qty: 1, label: 'FLAGYL 500MG BT 20COMP', ppv_cents: 4650, pph_cents: 3074, amount_cents: 3074, ft: '041', tva: 0, supplier_code: '0001299' })
+  })
+  it('drops the wholesaler marks that the OCR reads as quotes', () => {
+    const quoted = parseDeliveryNoteText('1 AKINDEX ”” AD SIROP 5% FL 29.40 19.45 19.45 41 0 -- 0003048\n1 PEVAGINE "CR CREME 1% TB 29.50 19.51 19.51 41 0 -- 0001899')
+    expect(quoted.lines.map(l => l.label)).toEqual(['AKINDEX AD SIROP 5% FL', 'PEVAGINE CR CREME 1% TB'])
   })
   it('checks lines and totals, tolerating the wholesaler rounding', () => {
     expect(checkDeliveryNote(note)).toMatchObject({ ok: true, lineErrors: [], totals: [{ ft: '041', printed: 14188, computed: 14189, ok: true }] })
