@@ -363,7 +363,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useProductsStore, isLowStock } from '../stores/products.js'
+import { useProductsStore, isLowStock, isDuplicateKeyError } from '../stores/products.js'
 import { useCategoriesStore } from '../stores/categories.js'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
@@ -548,14 +548,15 @@ function toggleAll() {
   selectedIds.value = next
 }
 
-function handleScan(code) {
+async function handleScan(code) {
   if (scannerTarget.value === 'form') {
     form.value.barcode = code
-    const existingProduct = store.items.find(product => product.barcode === code && product.id !== form.value.id)
-    formError.value = existingProduct
-      ? t('productsView.duplicateBarcode', { name: existingProduct.name })
-      : ''
     showScanner.value = false
+    formError.value = ''
+    try {
+      const existingProduct = await store.findBarcodeConflict(code, form.value.id)
+      if (existingProduct) formError.value = t('productsView.duplicateBarcode', { name: existingProduct.name })
+    } catch { /* vérifié de nouveau à l'enregistrement */ }
     return
   }
   search.value = code
@@ -672,13 +673,22 @@ async function save() {
     return
   }
   try {
+    const conflict = await store.findBarcodeConflict(value.barcode, value.id)
+    if (conflict) {
+      formError.value = t('productsView.duplicateBarcode', { name: conflict.name })
+      return
+    }
     if (value.id) {
       await store.update(value.id, value)
     } else {
       await store.create(value)
     }
     showForm.value = false
-  } catch (e) { formError.value = e.message }
+  } catch (e) {
+    formError.value = isDuplicateKeyError(e)
+      ? t('productsView.duplicateBarcode', { name: (await store.findBarcodeConflict(value.barcode, value.id).catch(() => null))?.name || value.barcode })
+      : e.message
+  }
 }
 
 function requestDelete(p) {
