@@ -10,11 +10,15 @@ permissions:
   pages: write
   id-token: write
 
+# One Pages deployment at a time: two quick merges to main must not deploy over each
+# other. A run already deploying is allowed to finish; a newer queued run replaces an
+# older queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -53,6 +57,17 @@ jobs:
         with:
           path: dist
 
+  # Separate job: by the time it starts, the github-pages artifact is listed by the API
+  # (deploying in the same job right after the upload once found "0 artifact(s)").
+  # If it still fails, "Re-run failed jobs" redeploys the same build without rebuilding.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

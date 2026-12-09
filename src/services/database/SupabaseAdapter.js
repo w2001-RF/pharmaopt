@@ -6,6 +6,8 @@ import { productSearchOrFilter } from '../catalog/productFilters.js'
 export const FIND_PAGE_SIZE = 1000
 
 export class SupabaseAdapter extends DatabaseAdapter {
+  get engine() { return 'supabase' }
+
   constructor(config) {
     super()
     // config.fetch : fetch avec délai maximal (mode hors ligne : une connexion faible ne doit

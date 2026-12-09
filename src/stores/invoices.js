@@ -101,7 +101,7 @@ export function toPosError(error) {
   return new PosError(RPC_CODES[m[1]], params, m[2])
 }
 
-const isSupabase = () => db.constructor.name === 'SupabaseAdapter'
+const isSupabase = () => db.engine === 'supabase'
 const round2 = n => Math.round(n * 100) / 100
 
 function auditOp(entity, entityId, action, oldValues, newValues, reason, by, at) {
