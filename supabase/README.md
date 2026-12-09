@@ -9,6 +9,7 @@ par défaut). Ce dossier sert si vous déployez la version en ligne (`VITE_DB_AD
 | `schema.sql` | Photo lisible du schéma complet obtenu après toutes les migrations |
 | `schema.test.js` | Exécute le schéma dans PostgreSQL (PGlite) et vérifie RLS, rôles et règles |
 | `functions/manage-organization-user/` | Fonction Edge d'invitation des membres |
+| `functions/catalog-sync/`, `functions/delivery-note-import/` | Données externes (AMMPS, Open Food Facts, photos de BL) déposées en propositions à valider |
 
 Une migration déjà appliquée ne se modifie **jamais** : toute évolution passe par une
 nouvelle migration datée, et `schema.sql` est mis à jour en même temps. Un test vérifie
@@ -90,3 +91,55 @@ Vérification locale, sans réseau : `npx vitest run supabase/schema.test.js`.
   montants sont en centimes (`*_cents`). Conversion prévue en phase 3.
 - Les tables des phases 4 à 7 seront ajustées par de nouvelles migrations quand leurs
   écrans seront développés.
+
+## Données externes à valider (migration `20261209000000_catalog_validation.sql`)
+
+Aucune source externe ne modifie directement le catalogue. Elles déposent des
+**propositions** (`price_change_proposals`) ou des **bons de livraison lus**
+(`delivery_imports`) qu'un titulaire ou un responsable valide.
+
+| Source | Fonction | Ce qui est proposé |
+| --- | --- | --- |
+| Base publique AMMPS | `functions/catalog-sync` (`action: 'run'`) | nouveaux PPV / prix hôpital, nouvelles spécialités commercialisées |
+| Open Food Facts (Maroc) | `functions/catalog-sync` (`action: 'barcode'`) | fiche d'un code-barres inconnu (parapharmacie), sans prix ni stock |
+| Photo d'un bon de livraison | `functions/delivery-note-import` | réception, prix d'achat, code grossiste, nouveaux PPV |
+
+### Décisions (`review_price_proposals(ids, decision)`)
+
+- `apply_now` : le prix change tout de suite (trace dans `audit_log`) ;
+- `after_stock` : les boîtes déjà en rayon restent à l'ancien prix ; chaque sortie de
+  stock (vente, casse, inventaire) est décomptée et le prix change à la dernière. Les
+  réceptions arrivent au nouveau prix et ne comptent pas. Impossible si le stock n'est
+  pas compté (`stock_unknown`) : appliquer maintenant ou plus tard ;
+- `reject` : la même valeur venant de la même source n'est plus reproposée.
+
+Un bon de livraison se valide avec `review_delivery_import(id, 'apply', lignes)` : le
+stock n'est augmenté que s'il est compté, et un PPV différent devient une proposition.
+
+### Mise en service
+
+```bash
+supabase db push                                   # migration
+supabase functions deploy catalog-sync
+supabase functions deploy delivery-note-import
+supabase secrets set CATALOG_SYNC_SECRET=<valeur aléatoire longue>
+```
+
+Lecture AMMPS planifiée (15 pages toutes les 10 minutes, 2 s entre deux pages, soit
+environ 9 h pour les 830 pages ; nouvelle passe tous les 7 jours). Dans l'éditeur SQL,
+avec les extensions `pg_cron` et `pg_net` activées et le secret rangé dans Vault
+(`select vault.create_secret('<même valeur>', 'catalog_sync_secret');`) :
+
+```sql
+select cron.schedule('catalog-sync-ammps', '*/10 * * * *', $$
+  select net.http_post(
+    url := 'https://<ref-du-projet>.supabase.co/functions/v1/catalog-sync',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-catalog-sync-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'catalog_sync_secret')),
+    body := '{"action":"run"}'::jsonb,
+    timeout_milliseconds := 120000)
+$$);
+```
+
+Réglages facultatifs : `CATALOG_SYNC_PAGES_PER_RUN` (15), `CATALOG_SYNC_REFRESH_DAYS` (7).
+Le code commun aux fonctions et à l'application est dans `functions/_shared/`.

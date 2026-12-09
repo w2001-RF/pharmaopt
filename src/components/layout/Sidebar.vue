@@ -58,6 +58,7 @@ const legacySales = APP_CONFIG.features.legacySales
 const version = APP_CONFIG.version
 const supabase = (import.meta.env.VITE_DB_ADAPTER || 'sqlite').toLowerCase() === 'supabase'
 const synced = !!db.isSynced
+const cloud = supabase || synced
 const storageLabel = computed(() => synced ? t('layout.synced') : supabase ? t('layout.cloud') : t('layout.local'))
 
 const online = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
@@ -76,7 +77,9 @@ const groups = computed(() => {
     ] },
     { key: 'catalog', title: 'nav.groupCatalog', items: [
       ...when(m, { to: '/products', icon: 'pill', label: 'nav.products' }),
-      ...when(m, { to: '/categories', icon: 'tag', label: 'nav.categories' })
+      ...when(m, { to: '/categories', icon: 'tag', label: 'nav.categories' }),
+      ...when(m && cloud, { to: '/catalog/proposals', icon: 'check', label: 'nav.priceProposals' }),
+      ...when(m && cloud, { to: '/catalog/delivery-notes', icon: 'camera', label: 'nav.deliveryNotes' })
     ] },
     { key: 'overview', title: 'nav.groupOverview', items: [
       { to: '/dashboard', icon: 'dashboard', label: 'nav.dashboard' },
