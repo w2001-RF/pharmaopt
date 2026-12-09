@@ -11,6 +11,11 @@ export function isLowStock(product) {
   return Number(product.stock) < Number(threshold)
 }
 
+/** Violation d'unicité (Postgres 23505, ou SQLite « UNIQUE constraint failed »). */
+export function isDuplicateKeyError(e) {
+  return e?.code === '23505' || /duplicate key|UNIQUE constraint failed/i.test(e?.message || '')
+}
+
 export const useProductsStore = defineStore('products', () => {
   const items = ref([])
   const loading = ref(false)
@@ -29,8 +34,24 @@ export const useProductsStore = defineStore('products', () => {
     finally { loading.value = false }
   }
 
+  /** Recherche texte / code-barres dans la base entière (et non dans `items`). */
+  async function search(term) {
+    return await db.searchProducts(term, { orderBy: { field: 'name', ascending: true } })
+  }
+
   async function findByBarcode(barcode) {
     return await db.findOne('products', { barcode })
+  }
+
+  /**
+   * Autre produit de l'organisation portant déjà ce code-barres, ou null.
+   * Interroge la base (et non `items`) : la liste chargée peut ne pas tout contenir.
+   */
+  async function findBarcodeConflict(barcode, excludeId = null) {
+    const code = String(barcode ?? '').trim()
+    if (!code) return null
+    const existing = await db.findOne('products', { barcode: code })
+    return existing && existing.id !== excludeId ? existing : null
   }
 
   async function create(data) {
@@ -81,5 +102,5 @@ export const useProductsStore = defineStore('products', () => {
     }
   }
 
-  return { items, loading, error, lowStockItems, fetchAll, findByBarcode, create, update, remove, removeMany, adjustStock, logStockAdjustment }
+  return { items, loading, error, lowStockItems, fetchAll, search, findByBarcode, findBarcodeConflict, create, update, remove, removeMany, adjustStock, logStockAdjustment }
 })

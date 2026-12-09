@@ -1,5 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import { DatabaseAdapter } from './DatabaseAdapter.js'
+import { productSearchOrFilter } from '../catalog/productFilters.js'
+
+// Doit rester <= au max-rows de PostgREST (1000 par défaut sur Supabase).
+export const FIND_PAGE_SIZE = 1000
 
 export class SupabaseAdapter extends DatabaseAdapter {
   get engine() { return 'supabase' }
@@ -89,6 +93,7 @@ export class SupabaseAdapter extends DatabaseAdapter {
     let q = query
     if (options.select) q = q.select(options.select)
     if (options.where) q = this._applyWhere(q, options.where)
+    if (options.or) q = q.or(options.or)
     if (options.orderBy) {
       q = q.order(options.orderBy.field, { ascending: options.orderBy.ascending ?? true })
     }
@@ -101,12 +106,32 @@ export class SupabaseAdapter extends DatabaseAdapter {
 
   // ============ CRUD public ============
   async find(resource, options = {}) {
-    const { data, error } = await this._applyOptions(
-      this.client.from(resource).select(options.select || '*'),
-      options
-    )
-    if (error) throw error
-    return data || []
+    if (options.limit != null) {
+      const { data, error } = await this._applyOptions(
+        this.client.from(resource).select(options.select || '*'),
+        options
+      )
+      if (error) throw error
+      return data || []
+    }
+    // Sans limite explicite, PostgREST plafonne la réponse (max-rows, 1000 par défaut) :
+    // on lit page par page pour ne pas tronquer silencieusement les grandes tables
+    // (le catalogue de référence dépasse 5 000 produits).
+    const rows = []
+    for (let from = 0; ; from += FIND_PAGE_SIZE) {
+      // Tri complété par id : un ordre total évite les doublons/oublis entre deux pages.
+      const query = this._applyOptions(this.client.from(resource).select(options.select || '*'), options).order('id')
+      const { data, error } = await query.range(from, from + FIND_PAGE_SIZE - 1)
+      if (error) throw error
+      rows.push(...(data || []))
+      if (!data || data.length < FIND_PAGE_SIZE) return rows
+    }
+  }
+
+  /** Recherche côté serveur, sur tout le catalogue de l'organisation (RLS). */
+  async searchProducts(term, options = {}) {
+    const or = productSearchOrFilter(term)
+    return this.find('products', or ? { ...options, or } : options)
   }
 
   async findById(resource, id) {

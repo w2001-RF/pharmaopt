@@ -357,6 +357,7 @@ import { useAuthStore } from '../stores/auth.js'
 import { usePermissions } from '../composables/usePermissions.js'
 import { usePagination } from '../composables/usePagination.js'
 import { useToast } from '../composables/useToast.js'
+import { useDebouncedRef } from '../composables/useDebounce.js'
 import { db } from '../services/database/index.js'
 import {
   filterEntries, summarizeByDay, suggestProducts, normalizeSearchText, localIsoDay, entriesToExportRows
@@ -526,10 +527,19 @@ async function submitCancel() {
 const linkTarget = ref(null)
 const linkSearch = ref('')
 const linkSuggestions = computed(() => linkTarget.value ? suggestProducts(linkTarget.value.label, activeProducts.value) : [])
-const linkSearchResults = computed(() => {
-  const query = normalizeSearchText(linkSearch.value)
-  if (query.length < 2) return []
-  return activeProducts.value.filter(product => normalizeSearchText(product.name).includes(query)).slice(0, 10)
+// Recherche dans la base (nom, DCI, laboratoire, code-barres…), pas dans la liste chargée.
+const debouncedLinkSearch = useDebouncedRef(linkSearch, 300)
+const linkSearchResults = ref([])
+let linkSearchSeq = 0
+watch(debouncedLinkSearch, async (term) => {
+  const seq = ++linkSearchSeq
+  if (normalizeSearchText(term).length < 2) { linkSearchResults.value = []; return }
+  try {
+    const rows = await productsStore.search(term)
+    if (seq === linkSearchSeq) linkSearchResults.value = rows.filter(product => product.active !== 0 && product.active !== false).slice(0, 10)
+  } catch (e) {
+    if (seq === linkSearchSeq) { linkSearchResults.value = []; modalError.value = e.message }
+  }
 })
 function openLink(entry) { modalError.value = ''; linkSearch.value = ''; linkTarget.value = entry }
 async function applyLink(productId) {

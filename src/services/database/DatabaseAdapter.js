@@ -1,3 +1,5 @@
+import { matchesProductSearch } from '../catalog/productFilters.js'
+
 /**
  * Interface abstraite pour tous les adapters de base de données.
  * Chaque adapter concret (Supabase, Firebase, Local...) doit implémenter
@@ -45,6 +47,16 @@ export class DatabaseAdapter {
    * constructor.name, que la minification du build de production renomme.
    */
   get engine() { return null }
+
+  /**
+   * Recherche texte / code-barres dans TOUS les produits de la base (pas seulement ceux
+   * chargés à l'écran). Par défaut : lecture de la table puis filtrage, ce qui convient
+   * aux bases locales ; Supabase surcharge pour filtrer côté serveur.
+   */
+  async searchProducts(term, options = {}) {
+    const all = await this.find('products', options)
+    return all.filter(product => matchesProductSearch(product, term))
+  }
 
   // ============== REAL-TIME ==============
   subscribe(_resource, _callback) { throw this._e('subscribe') }
