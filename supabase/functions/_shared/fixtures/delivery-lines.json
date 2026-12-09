@@ -1,0 +1,1774 @@
+{
+ "note": "Libellés de grossiste et PPV publics ; fiches du référentiel CNOPS 2014 (data.gov.ma, ODbL). expected = fiche choisie à la main.",
+ "products": [
+  {
+   "id": "p001",
+   "name": "ACLAV 1 G / 125 MG — 1 BOITE 12 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 9900
+  },
+  {
+   "id": "p002",
+   "name": "ACLAV 1 G / 125 MG — 1 BOITE 14 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 14 SACHET",
+   "ppv_cents": 11500
+  },
+  {
+   "id": "p003",
+   "name": "ACLAV 1 G / 125 MG — 1 BOITE 16 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 13200
+  },
+  {
+   "id": "p004",
+   "name": "ACLAV 1 G / 125 MG — 1 BOITE 24 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 24 SACHET",
+   "ppv_cents": 18700
+  },
+  {
+   "id": "p005",
+   "name": "ACLAV 100 MG / 12.5 MG — 1 FLACON 30 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 4420
+  },
+  {
+   "id": "p006",
+   "name": "ACLAV 100 MG / 12.5 MG — 1 FLACON 60 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 7000
+  },
+  {
+   "id": "p007",
+   "name": "ACLAV 100 MG / 12.5 MG — 2 FLACON 30 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "2 FLACON 30 ML",
+   "ppv_cents": 7680
+  },
+  {
+   "id": "p008",
+   "name": "ACLAV 100 MG / 12.5 MG — 2 FLACON 60 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "2 FLACON 60 ML",
+   "ppv_cents": 12280
+  },
+  {
+   "id": "p009",
+   "name": "ACLAV 500 MG / 62.5 MG — 1 BOITE 12 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 7990
+  },
+  {
+   "id": "p010",
+   "name": "ACLAV 500 MG / 62.5 MG — 1 BOITE 16 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 10650
+  },
+  {
+   "id": "p011",
+   "name": "ACLAV 500 MG / 62.5 MG — 1 BOITE 16 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 10650
+  },
+  {
+   "id": "p012",
+   "name": "ACLAV 500 MG / 62.5 MG — 1 BOITE 24 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 24 SACHET",
+   "ppv_cents": 12150
+  },
+  {
+   "id": "p013",
+   "name": "ACLAV 500 MG / 62.5 MG — 1 BOITE 24 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENTION BUVABLE",
+   "presentation": "1 BOITE 24 SACHET",
+   "ppv_cents": 12150
+  },
+  {
+   "id": "p014",
+   "name": "ADO 1000MG — 1 BOITE 30 COMPRIME PELLICULE",
+   "dosage": "1000 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 30 COMPRIME PELLICULE",
+   "ppv_cents": 1990
+  },
+  {
+   "id": "p015",
+   "name": "ADO 1000MG — 1 BOITE 60 COMPRIME PELLICULE",
+   "dosage": "1000 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 60 COMPRIME PELLICULE",
+   "ppv_cents": 3500
+  },
+  {
+   "id": "p016",
+   "name": "ADO 1000MG — 1 BOITE 90 COMPRIME PELLICULE",
+   "dosage": "1000 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 90 COMPRIME PELLICULE",
+   "ppv_cents": 4330
+  },
+  {
+   "id": "p017",
+   "name": "ADO 500 MG — 1 BOITE 50 COMPRIME PELLICULE",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 50 COMPRIME PELLICULE",
+   "ppv_cents": 1750
+  },
+  {
+   "id": "p018",
+   "name": "ADO 850 MG — 1 BOITE 30 COMPRIME PELLICULE",
+   "dosage": "850 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 30 COMPRIME PELLICULE",
+   "ppv_cents": 1900
+  },
+  {
+   "id": "p019",
+   "name": "ADO 850 MG — 1 BOITE 60 COMPRIME PELLICULE",
+   "dosage": "850 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 60 COMPRIME PELLICULE",
+   "ppv_cents": 3400
+  },
+  {
+   "id": "p020",
+   "name": "AKINDEX SIROP ADULTE 0.133 G — 1 FLACON 200 ML",
+   "dosage": "0.133 G",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 200 ML",
+   "ppv_cents": 3150
+  },
+  {
+   "id": "p021",
+   "name": "AKINDEX SIROP ENFANT 0.1 G — 1 FLACON 125 ML",
+   "dosage": "0.1 G",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 125 ML",
+   "ppv_cents": 1940
+  },
+  {
+   "id": "p022",
+   "name": "AMEP 10 10 MG — 1 BOITE 14 COMPRIME",
+   "dosage": "10 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 14 COMPRIME",
+   "ppv_cents": 5480
+  },
+  {
+   "id": "p023",
+   "name": "AMEP 10 10 MG — 1 BOITE 28 COMPRIME",
+   "dosage": "10 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 28 COMPRIME",
+   "ppv_cents": 9890
+  },
+  {
+   "id": "p024",
+   "name": "AMEP 5 5 MG — 1 BOITE 14 COMPRIME",
+   "dosage": "5 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 14 COMPRIME",
+   "ppv_cents": 3500
+  },
+  {
+   "id": "p025",
+   "name": "AMEP 5 5 MG — 1 BOITE 28 COMPRIME",
+   "dosage": "5 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 28 COMPRIME",
+   "ppv_cents": 6000
+  },
+  {
+   "id": "p026",
+   "name": "AMEP 5 5 MG — 1 BOITE 56 COMPRIME",
+   "dosage": "5 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 56 COMPRIME",
+   "ppv_cents": 9900
+  },
+  {
+   "id": "p027",
+   "name": "AMOXIL 1 G — 1 BOITE 1 FLACON",
+   "dosage": "1 G",
+   "dosage_form": "POUDRE POUR USAGE PARENTERAL",
+   "presentation": "1 BOITE 1 FLACON",
+   "ppv_cents": 1510
+  },
+  {
+   "id": "p028",
+   "name": "AMOXIL 1 G — 1 BOITE 12 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 5880
+  },
+  {
+   "id": "p029",
+   "name": "AMOXIL 1 G — 1 BOITE 24 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 11120
+  },
+  {
+   "id": "p030",
+   "name": "AMOXIL 125 MG — 1 FLACON 100 ML",
+   "dosage": "125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 2540
+  },
+  {
+   "id": "p031",
+   "name": "AMOXIL 125 MG — 1 FLACON 60 ML",
+   "dosage": "125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 1530
+  },
+  {
+   "id": "p032",
+   "name": "AMOXIL 250 MG — 1 BOITE 12 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 3005
+  },
+  {
+   "id": "p033",
+   "name": "AMOXIL 250 MG — 1 BOITE 24 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 5330
+  },
+  {
+   "id": "p034",
+   "name": "AMOXIL 250 MG — 1 FLACON 100 ML",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 4500
+  },
+  {
+   "id": "p035",
+   "name": "AMOXIL 250 MG — 1 FLACON 60 ML",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 2890
+  },
+  {
+   "id": "p036",
+   "name": "AMOXIL 500 MG — 1 BOITE 1 FLACON",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 1 FLACON",
+   "ppv_cents": 1220
+  },
+  {
+   "id": "p037",
+   "name": "AMOXIL 500 MG — 1 BOITE 12 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 3460
+  },
+  {
+   "id": "p038",
+   "name": "AMOXIL 500 MG — 1 BOITE 12 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 12 GELULE",
+   "ppv_cents": 4775
+  },
+  {
+   "id": "p039",
+   "name": "AMOXIL 500 MG — 1 BOITE 24 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 6540
+  },
+  {
+   "id": "p040",
+   "name": "AMOXIL 500 MG — 1 BOITE 24 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 24 GELULE",
+   "ppv_cents": 8445
+  },
+  {
+   "id": "p041",
+   "name": "AMOXIL 500 MG — 1 FLACON 100 ML",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 6500
+  },
+  {
+   "id": "p042",
+   "name": "AMOXIL 500 MG — 1 FLACON 60 ML",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 3890
+  },
+  {
+   "id": "p043",
+   "name": "ANTIBIO-SYNALAR 2.5 MG / 0.1 MUI — 1 FLACON 10 ML",
+   "dosage": "2.5 MG / 0.1 MUI",
+   "dosage_form": "SOLUTION POUR GOUTTE AURICULAIRE",
+   "presentation": "1 FLACON 10 ML",
+   "ppv_cents": 1940
+  },
+  {
+   "id": "p044",
+   "name": "ASKARDIL 160MG — 1 BOITE 30 COMPRIME DISPERSIBLE",
+   "dosage": "160 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 30 COMPRIME DISPERSIBLE",
+   "ppv_cents": 2380
+  },
+  {
+   "id": "p045",
+   "name": "ASKARDIL 75MG — 1 BOITE 30 COMPRIME DISPERSIBLE",
+   "dosage": "75 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 30 COMPRIME DISPERSIBLE",
+   "ppv_cents": 2240
+  },
+  {
+   "id": "p046",
+   "name": "AXIMYCINE 1 G — 1 BOITE 1 FLACON",
+   "dosage": "1 G",
+   "dosage_form": "POUDRE POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 1 FLACON",
+   "ppv_cents": 1510
+  },
+  {
+   "id": "p047",
+   "name": "AXIMYCINE 1 G — 1 BOITE 14 COMPRIME DISPERSIBLE",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 14 COMPRIME DISPERSIBLE",
+   "ppv_cents": 6860
+  },
+  {
+   "id": "p048",
+   "name": "AXIMYCINE 1 G — 1 BOITE 24 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 11120
+  },
+  {
+   "id": "p049",
+   "name": "AXIMYCINE 1 G — 1 BOITE 6 FLACON",
+   "dosage": "1 G",
+   "dosage_form": "POUDRE POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 6 FLACON",
+   "ppv_cents": 7270
+  },
+  {
+   "id": "p050",
+   "name": "AXIMYCINE 250 MG — 1 BOITE 1 FLACON",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 1 FLACON",
+   "ppv_cents": 1000
+  },
+  {
+   "id": "p051",
+   "name": "AXIMYCINE 250 MG — 1 BOITE 12 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 3100
+  },
+  {
+   "id": "p052",
+   "name": "AXIMYCINE 250 MG — 1 BOITE 16 SACHET",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 3390
+  },
+  {
+   "id": "p053",
+   "name": "AXIMYCINE 250 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 4590
+  },
+  {
+   "id": "p054",
+   "name": "AXIMYCINE 250 MG — 1 FLACON 100 ML",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 4300
+  },
+  {
+   "id": "p055",
+   "name": "AXIMYCINE 500 MG — 1 BOITE 1 FLACON",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 1 FLACON",
+   "ppv_cents": 1260
+  },
+  {
+   "id": "p056",
+   "name": "AXIMYCINE 500 MG — 1 BOITE 16 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 16 COMPRIME",
+   "ppv_cents": 4610
+  },
+  {
+   "id": "p057",
+   "name": "AXIMYCINE 500 MG — 1 BOITE 16 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 16 GELULE",
+   "ppv_cents": 6450
+  },
+  {
+   "id": "p058",
+   "name": "AXIMYCINE 500 MG — 1 BOITE 24 COMPRIME DISPERSIBLE",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME DISPERSIBLE",
+   "ppv_cents": 6540
+  },
+  {
+   "id": "p059",
+   "name": "AXIMYCINE 500 MG — 1 BOITE 24 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 24 GELULE",
+   "ppv_cents": 9580
+  },
+  {
+   "id": "p060",
+   "name": "AXIMYCINE 500 MG — 1 FLACON 100 ML",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 6490
+  },
+  {
+   "id": "p061",
+   "name": "AZ 200 MG — 1 FLACON 15 ML",
+   "dosage": "200 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 15 ML",
+   "ppv_cents": 6330
+  },
+  {
+   "id": "p062",
+   "name": "AZ 200 MG — 1 FLACON 30 ML",
+   "dosage": "200 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 9700
+  },
+  {
+   "id": "p063",
+   "name": "AZ 250 MG — 1 BOITE 6 GELULE",
+   "dosage": "250 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 6 GELULE",
+   "ppv_cents": 13770
+  },
+  {
+   "id": "p064",
+   "name": "AZ 500 MG — 1 BOITE 3 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME SECABLE",
+   "presentation": "1 BOITE 3 COMPRIME",
+   "ppv_cents": 7970
+  },
+  {
+   "id": "p065",
+   "name": "BETASTENE 0.05 % 0.5 MG/ML — 1 FLACON 30 ML",
+   "dosage": "0.5 MG/ML",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 3000
+  },
+  {
+   "id": "p066",
+   "name": "BETASTENE 2 MG — 1 BOITE 20 COMPRIME DISPERSIBLE",
+   "dosage": "2 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 20 COMPRIME DISPERSIBLE",
+   "ppv_cents": 4150
+  },
+  {
+   "id": "p067",
+   "name": "BRONCHATHIOL ADULTE 5 % — 1 FLACON 150 ML",
+   "dosage": "5 %",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 3120
+  },
+  {
+   "id": "p068",
+   "name": "BRONCHATHIOL ENFANT/NOURRISSON 2 % — 1 FLACON 125 ML",
+   "dosage": "2 %",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 125 ML",
+   "ppv_cents": 1865
+  },
+  {
+   "id": "p069",
+   "name": "BUCCOTHYMOL 0.1 G / 0.1 G — 1 FLACON 150 ML",
+   "dosage": "0.1 G / 0.1 G",
+   "dosage_form": "SOLUTION POUR BAIN DE BOUCHE",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 1890
+  },
+  {
+   "id": "p070",
+   "name": "CATAFLAM 1.5 % — 1 FLACON 15 ML",
+   "dosage": "1.5 %",
+   "dosage_form": "GOUTTES BUVABLES",
+   "presentation": "1 FLACON 15 ML",
+   "ppv_cents": 2785
+  },
+  {
+   "id": "p071",
+   "name": "CATAFLAM 25 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "25 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 2460
+  },
+  {
+   "id": "p072",
+   "name": "CATAFLAM 50 MG — 1 BOITE 10 COMPRIME ENROBE",
+   "dosage": "50 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 10 COMPRIME ENROBE",
+   "ppv_cents": 2400
+  },
+  {
+   "id": "p073",
+   "name": "CATAFLAM 50 MG — 1 BOITE 10 COMPRIME ENROBE",
+   "dosage": "50 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 10 COMPRIME ENROBE",
+   "ppv_cents": 2400
+  },
+  {
+   "id": "p074",
+   "name": "CATAFLAM 50 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "50 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 4550
+  },
+  {
+   "id": "p075",
+   "name": "CATAFLAM 75 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "75 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 2950
+  },
+  {
+   "id": "p076",
+   "name": "CATAFLAM 75 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "75 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 2950
+  },
+  {
+   "id": "p077",
+   "name": "COTIPRED 20 MG — 1 BOITE 20 COMPRIME EFFERVESCENT",
+   "dosage": "20 MG",
+   "dosage_form": "COMPRIME SECABLE EFFERVESCENT",
+   "presentation": "1 BOITE 20 COMPRIME EFFERVESCENT",
+   "ppv_cents": 4850
+  },
+  {
+   "id": "p078",
+   "name": "DEPAKINE 2 % — 1 FLACON 40 ML",
+   "dosage": "2 %",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 40 ML",
+   "ppv_cents": 5820
+  },
+  {
+   "id": "p079",
+   "name": "DEPAKINE 200 MG — 1 BOITE 40 COMPRIME",
+   "dosage": "200 MG",
+   "dosage_form": "COMPRIME GASTRO-RESISTANT",
+   "presentation": "1 BOITE 40 COMPRIME",
+   "ppv_cents": 4350
+  },
+  {
+   "id": "p080",
+   "name": "DEPAKINE 200 MG/ML — 1 FLACON 150 ML",
+   "dosage": "200 MG/ML",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 5080
+  },
+  {
+   "id": "p081",
+   "name": "DEPAKINE 500 MG — 1 BOITE 40 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME GASTRO-RESISTANT",
+   "presentation": "1 BOITE 40 COMPRIME",
+   "ppv_cents": 10010
+  },
+  {
+   "id": "p082",
+   "name": "DEPAKINE CHRONO 500 MG — 1 BOITE 30 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME PELLICULE SECABLE A LP",
+   "presentation": "1 BOITE 30 COMPRIME",
+   "ppv_cents": 11330
+  },
+  {
+   "id": "p083",
+   "name": "DOLIPRANE 1 G — 1 BOITE 10 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME SECABLE",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 1400
+  },
+  {
+   "id": "p084",
+   "name": "DOLIPRANE 1 G — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "1 G",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 1440
+  },
+  {
+   "id": "p085",
+   "name": "DOLIPRANE 1 G — 1 BOITE 8 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME EFFERVESCENT",
+   "presentation": "1 BOITE 8 COMPRIME",
+   "ppv_cents": 1580
+  },
+  {
+   "id": "p086",
+   "name": "DOLIPRANE 100 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "100 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 860
+  },
+  {
+   "id": "p087",
+   "name": "DOLIPRANE 100 MG — 1 BOITE 12 SACHET",
+   "dosage": "100 MG",
+   "dosage_form": "POUDRE POUR SOLUTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 860
+  },
+  {
+   "id": "p088",
+   "name": "DOLIPRANE 150 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "150 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 970
+  },
+  {
+   "id": "p089",
+   "name": "DOLIPRANE 150 MG — 1 BOITE 12 SACHET",
+   "dosage": "150 MG",
+   "dosage_form": "POUDRE POUR SOLUTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 970
+  },
+  {
+   "id": "p090",
+   "name": "DOLIPRANE 200 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "200 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 1175
+  },
+  {
+   "id": "p091",
+   "name": "DOLIPRANE 200 MG — 1 BOITE 12 SACHET",
+   "dosage": "200 MG",
+   "dosage_form": "POUDRE POUR SOLUTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 1120
+  },
+  {
+   "id": "p092",
+   "name": "DOLIPRANE 300 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "300 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 1285
+  },
+  {
+   "id": "p093",
+   "name": "DOLIPRANE 300 MG — 1 BOITE 12 SACHET",
+   "dosage": "300 MG",
+   "dosage_form": "POUDRE POUR SOLUTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 1285
+  },
+  {
+   "id": "p094",
+   "name": "DOLIPRANE 500 MG — 1 BOITE 12 COMPRIME ORODISPERSIBLE",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME ORODISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME ORODISPERSIBLE",
+   "ppv_cents": 1600
+  },
+  {
+   "id": "p095",
+   "name": "DOLIPRANE 500 MG — 1 BOITE 12 SACHET",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SOLUTION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 1440
+  },
+  {
+   "id": "p096",
+   "name": "DOLIPRANE 500 MG — 1 BOITE 16 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME EFFERVESCENT",
+   "presentation": "1 BOITE 16 COMPRIME",
+   "ppv_cents": 1580
+  },
+  {
+   "id": "p097",
+   "name": "DOLIPRANE 500 MG — 1 BOITE 16 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 16 GELULE",
+   "ppv_cents": 1530
+  },
+  {
+   "id": "p098",
+   "name": "DOLIPRANE 500 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME SECABLE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 1030
+  },
+  {
+   "id": "p099",
+   "name": "DOLIPRANE VITAMINE C 500 MG / 150 MG — 1 BOITE 16 COMPRIME EFFERVESCENT",
+   "dosage": "500 MG / 150 MG",
+   "dosage_form": "COMPRIME EFFERVESCENT",
+   "presentation": "1 BOITE 16 COMPRIME EFFERVESCENT",
+   "ppv_cents": 1800
+  },
+  {
+   "id": "p100",
+   "name": "FAZOL 2 % — 1 TUBE 20 G",
+   "dosage": "2 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 20 G",
+   "ppv_cents": 2440
+  },
+  {
+   "id": "p101",
+   "name": "FAZOL G 300 MG — 1 BOITE 3 OVULE",
+   "dosage": "300 MG",
+   "dosage_form": "OVULE",
+   "presentation": "1 BOITE 3 OVULE",
+   "ppv_cents": 4630
+  },
+  {
+   "id": "p102",
+   "name": "FLAGYL 250 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 2510
+  },
+  {
+   "id": "p103",
+   "name": "FLAGYL 4 % — 1 FLACON 120 ML",
+   "dosage": "4 %",
+   "dosage_form": "SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 120 ML",
+   "ppv_cents": 3290
+  },
+  {
+   "id": "p104",
+   "name": "FLAGYL 500 MG — 1 BOITE 10 OVULE",
+   "dosage": "500 MG",
+   "dosage_form": "OVULE",
+   "presentation": "1 BOITE 10 OVULE",
+   "ppv_cents": 3630
+  },
+  {
+   "id": "p105",
+   "name": "FLAGYL 500 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 4980
+  },
+  {
+   "id": "p106",
+   "name": "FLAGYL 500 MG — 25 POCHE 100 ML",
+   "dosage": "500 MG",
+   "dosage_form": "SOLUTION POUR PERFUSION",
+   "presentation": "25 POCHE 100 ML",
+   "ppv_cents": 93800
+  },
+  {
+   "id": "p107",
+   "name": "FUCIDINE 2 % — 1 TUBE 15 G",
+   "dosage": "2 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 15 G",
+   "ppv_cents": 3970
+  },
+  {
+   "id": "p108",
+   "name": "FUCIDINE 2 % — 1 TUBE 15 G",
+   "dosage": "2 %",
+   "dosage_form": "POMMADE",
+   "presentation": "1 TUBE 15 G",
+   "ppv_cents": 3970
+  },
+  {
+   "id": "p109",
+   "name": "FUCIDINE 250 MG — 1 BOITE 10 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME PELLICULE",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 13770
+  },
+  {
+   "id": "p110",
+   "name": "FUCIDINE ENFANT 250 MG — 1 FLACON 90 ML",
+   "dosage": "250 MG",
+   "dosage_form": "SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 90 ML",
+   "ppv_cents": 22500
+  },
+  {
+   "id": "p111",
+   "name": "LIFONGID 1 % — 1 FLACON 30 ML",
+   "dosage": "1 %",
+   "dosage_form": "SOLUTION POUR APPLICATION LOCALE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p112",
+   "name": "LIFONGID 1 % — 1 FLACON 30 ML",
+   "dosage": "1 %",
+   "dosage_form": "SOLUTION POUR APPLICATION LOCALE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p113",
+   "name": "LIFONGID 1 % — 1 FLACON 30 ML",
+   "dosage": "1 %",
+   "dosage_form": "SOLUTION POUR APPLICATION LOCALE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p114",
+   "name": "LIFONGID 1 % — 1 TUBE 15 G",
+   "dosage": "1 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 15 G",
+   "ppv_cents": 4000
+  },
+  {
+   "id": "p115",
+   "name": "LIFONGID 1 % — 1 TUBE 15 G",
+   "dosage": "1 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 15 G",
+   "ppv_cents": 4000
+  },
+  {
+   "id": "p116",
+   "name": "LIFONGID 1 % — 1 TUBE 30 G",
+   "dosage": "1 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 30 G",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p117",
+   "name": "LIFONGID 1 % — 1 TUBE 30 G",
+   "dosage": "1 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 30 G",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p118",
+   "name": "LIFONGID 250 MG — 1 BOITE 28 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 28 COMPRIME",
+   "ppv_cents": 24900
+  },
+  {
+   "id": "p119",
+   "name": "LIFONGID 250 MG — 1 BOITE 28 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 28 COMPRIME",
+   "ppv_cents": 24900
+  },
+  {
+   "id": "p120",
+   "name": "LIFONGID 250MG — 1 BOITE 14 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 14 COMPRIME",
+   "ppv_cents": 13900
+  },
+  {
+   "id": "p121",
+   "name": "LIFONGID 250MG — 1 BOITE 14 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 14 COMPRIME",
+   "ppv_cents": 13900
+  },
+  {
+   "id": "p122",
+   "name": "LIFONGID 250MG — 1 BOITE 7 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 7 COMPRIME",
+   "ppv_cents": 7500
+  },
+  {
+   "id": "p123",
+   "name": "LIFONGID 250MG — 1 BOITE 7 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 7 COMPRIME",
+   "ppv_cents": 7500
+  },
+  {
+   "id": "p124",
+   "name": "MIGRALGINE 400 MG / 62.5 MG — 1 BOITE 18 GELULE",
+   "dosage": "400 MG / 62.5 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 18 GELULE",
+   "ppv_cents": 2150
+  },
+  {
+   "id": "p125",
+   "name": "NAZAIR 50 µG — 1 FLACON 100 DOSE",
+   "dosage": "50 µG",
+   "dosage_form": "SUSPENSION NASALE",
+   "presentation": "1 FLACON 100 DOSE",
+   "ppv_cents": 7500
+  },
+  {
+   "id": "p126",
+   "name": "NEOMOX 1 G — 1 BOITE 12 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 5810
+  },
+  {
+   "id": "p127",
+   "name": "NEOMOX 1 G — 1 BOITE 14 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 14 COMPRIME",
+   "ppv_cents": 6730
+  },
+  {
+   "id": "p128",
+   "name": "NEOMOX 1 G — 1 BOITE 24 COMPRIME",
+   "dosage": "1 G",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 10810
+  },
+  {
+   "id": "p129",
+   "name": "NEOMOX 125 MG — 1 FLACON 100 ML",
+   "dosage": "125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 2540
+  },
+  {
+   "id": "p130",
+   "name": "NEOMOX 125 MG — 1 FLACON 60 ML",
+   "dosage": "125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 1530
+  },
+  {
+   "id": "p131",
+   "name": "NEOMOX 250 MG — 1 BOITE 12 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 3060
+  },
+  {
+   "id": "p132",
+   "name": "NEOMOX 250 MG — 1 BOITE 24 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 4690
+  },
+  {
+   "id": "p133",
+   "name": "NEOMOX 250 MG — 1 FLACON 100 ML",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 3360
+  },
+  {
+   "id": "p134",
+   "name": "NEOMOX 250 MG — 1 FLACON 60 ML",
+   "dosage": "250 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 2800
+  },
+  {
+   "id": "p135",
+   "name": "NEOMOX 500 MG — 1 BOITE 12 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 12 COMPRIME",
+   "ppv_cents": 3460
+  },
+  {
+   "id": "p136",
+   "name": "NEOMOX 500 MG — 1 BOITE 12 GELULE",
+   "dosage": "500 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 12 GELULE",
+   "ppv_cents": 4530
+  },
+  {
+   "id": "p137",
+   "name": "NEOMOX 500 MG — 1 BOITE 24 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME DISPERSIBLE",
+   "presentation": "1 BOITE 24 COMPRIME",
+   "ppv_cents": 6540
+  },
+  {
+   "id": "p138",
+   "name": "NEOMOX 500 MG — 1 FLACON 100 ML",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 100 ML",
+   "ppv_cents": 5900
+  },
+  {
+   "id": "p139",
+   "name": "NEOMOX 500 MG — 1 FLACON 60 ML",
+   "dosage": "500 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 3770
+  },
+  {
+   "id": "p140",
+   "name": "NURAVIT 0.08 G / 0.012 G — 1 FLACON 125 ML",
+   "dosage": "0.08 G / 0.012 G",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 125 ML",
+   "ppv_cents": 2100
+  },
+  {
+   "id": "p141",
+   "name": "OEDES 20 MG — 1 BOITE 14 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 14 GELULE",
+   "ppv_cents": 5500
+  },
+  {
+   "id": "p142",
+   "name": "OEDES 20 MG — 1 BOITE 28 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 28 GELULE",
+   "ppv_cents": 9900
+  },
+  {
+   "id": "p143",
+   "name": "OEDES 20 MG — 1 BOITE 56 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 56 GELULE",
+   "ppv_cents": 14000
+  },
+  {
+   "id": "p144",
+   "name": "OEDES 20 MG — 1 BOITE 7 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 7 GELULE",
+   "ppv_cents": 4200
+  },
+  {
+   "id": "p145",
+   "name": "OEDES 40MG — 1 BOITE 1 FLACON + AMPOULE",
+   "dosage": "40 MG",
+   "dosage_form": "LYOPHILISAT POUR SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 1 FLACON + AMPOULE",
+   "ppv_cents": 9500
+  },
+  {
+   "id": "p146",
+   "name": "OMIZ 20 MG — 1 BOITE 14 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 14 GELULE",
+   "ppv_cents": 4200
+  },
+  {
+   "id": "p147",
+   "name": "OMIZ 20 MG — 1 BOITE 28 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 28 GELULE",
+   "ppv_cents": 8140
+  },
+  {
+   "id": "p148",
+   "name": "OMIZ 20 MG — 1 BOITE 7 GELULE",
+   "dosage": "20 MG",
+   "dosage_form": "GELULE",
+   "presentation": "1 BOITE 7 GELULE",
+   "ppv_cents": 2250
+  },
+  {
+   "id": "p149",
+   "name": "PECTRYL 40 MG / 4 G — 1 FLACON 150 ML",
+   "dosage": "40 MG / 4 G",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 2270
+  },
+  {
+   "id": "p150",
+   "name": "PECTRYL 40 MG / 4 G — 1 FLACON 250 ML",
+   "dosage": "40 MG / 4 G",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 250 ML",
+   "ppv_cents": 3470
+  },
+  {
+   "id": "p151",
+   "name": "PEVAGINE 1 % — 1 TUBE 30 G",
+   "dosage": "1 %",
+   "dosage_form": "CREME",
+   "presentation": "1 TUBE 30 G",
+   "ppv_cents": 3310
+  },
+  {
+   "id": "p152",
+   "name": "PEVAGINE 150 MG — 1 BOITE 3 OVULE",
+   "dosage": "150 MG",
+   "dosage_form": "OVULE",
+   "presentation": "1 BOITE 3 OVULE",
+   "ppv_cents": 5150
+  },
+  {
+   "id": "p153",
+   "name": "PONSTYL 500 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 2880
+  },
+  {
+   "id": "p154",
+   "name": "PONSTYL 500 MG — 1 BOITE 8 SUPPOSITOIRE",
+   "dosage": "500 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 8 SUPPOSITOIRE",
+   "ppv_cents": 3050
+  },
+  {
+   "id": "p155",
+   "name": "PULMOFLUIDE AD 2000 MG / 250 MG — 1 FLACON 150 ML",
+   "dosage": "2000 MG / 250 MG",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 1800
+  },
+  {
+   "id": "p156",
+   "name": "PULMOFLUIDE ENF 41 MG / 19.7 MG — 1 FLACON 150 ML",
+   "dosage": "41 MG / 19.7 MG",
+   "dosage_form": "SIROP",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 1190
+  },
+  {
+   "id": "p157",
+   "name": "SEPCEN 250 MG — 1 BOITE 10 COMPRIME",
+   "dosage": "250 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 11820
+  },
+  {
+   "id": "p158",
+   "name": "SEPCEN 500 MG — 1 BOITE 10 COMPRIME",
+   "dosage": "500 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 21000
+  },
+  {
+   "id": "p159",
+   "name": "SEPCEN 750 MG — 1 BOITE 10 COMPRIME",
+   "dosage": "750 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 36100
+  },
+  {
+   "id": "p160",
+   "name": "SPASFON 150 MG / 150 MG — 1 BOITE 8 SUPPOSITOIRE",
+   "dosage": "150 MG / 150 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 8 SUPPOSITOIRE",
+   "ppv_cents": 2260
+  },
+  {
+   "id": "p161",
+   "name": "SPASFON 150 MG / 150 MG — 1 BOITE 8 SUPPOSITOIRE",
+   "dosage": "150 MG / 150 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 8 SUPPOSITOIRE",
+   "ppv_cents": 2260
+  },
+  {
+   "id": "p162",
+   "name": "SPASFON 40 MG 40 MG / 0.04 MG — 6 AMPOULE 4 ML",
+   "dosage": "40 MG / 0.04 MG",
+   "dosage_form": "SOLUTION INJECTABLE",
+   "presentation": "6 AMPOULE 4 ML",
+   "ppv_cents": 3300
+  },
+  {
+   "id": "p163",
+   "name": "SPASFON 40 MG 40 MG / 0.04 MG — 6 AMPOULE 4 ML",
+   "dosage": "40 MG / 0.04 MG",
+   "dosage_form": "SOLUTION INJECTABLE",
+   "presentation": "6 AMPOULE 4 ML",
+   "ppv_cents": 3300
+  },
+  {
+   "id": "p164",
+   "name": "SPASFON 80 MG — 1 BOITE 30 COMPRIME",
+   "dosage": "80 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 30 COMPRIME",
+   "ppv_cents": 2750
+  },
+  {
+   "id": "p165",
+   "name": "SPASFON 80 MG / 80 MG — 1 BOITE 30 COMPRIME ENROBE",
+   "dosage": "80 MG / 80 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 30 COMPRIME ENROBE",
+   "ppv_cents": 2750
+  },
+  {
+   "id": "p166",
+   "name": "SPASFON 80 MG / 80 MG — 1 BOITE 30 COMPRIME ENROBE",
+   "dosage": "80 MG / 80 MG",
+   "dosage_form": "COMPRIME ENROBE",
+   "presentation": "1 BOITE 30 COMPRIME ENROBE",
+   "ppv_cents": 2750
+  },
+  {
+   "id": "p167",
+   "name": "SPASFON LYOC 80 MG — 1 BOITE 10 LYOPHILISAT ORAL",
+   "dosage": "80 MG",
+   "dosage_form": "LYOPHILISAT ORAL",
+   "presentation": "1 BOITE 10 LYOPHILISAT ORAL",
+   "ppv_cents": 2300
+  },
+  {
+   "id": "p168",
+   "name": "SPASFON LYOC 80 MG — 1 BOITE 10 LYOPHILISAT ORAL",
+   "dosage": "80 MG",
+   "dosage_form": "LYOPHILISAT ORAL",
+   "presentation": "1 BOITE 10 LYOPHILISAT ORAL",
+   "ppv_cents": 2300
+  },
+  {
+   "id": "p169",
+   "name": "VENTOLINE 0.5 MG/ML — 1 BOITE 6 AMPOULE INJECTABLE",
+   "dosage": "0.5 MG/ML",
+   "dosage_form": "SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 6 AMPOULE INJECTABLE",
+   "ppv_cents": 2510
+  },
+  {
+   "id": "p170",
+   "name": "VENTOLINE 100 µG — 1 FLACON 200 DOSE",
+   "dosage": "100 µG",
+   "dosage_form": "SUSPENSION POUR INHALATION BUCCALE",
+   "presentation": "1 FLACON 200 DOSE",
+   "ppv_cents": 4530
+  },
+  {
+   "id": "p171",
+   "name": "VENTOLINE 2 MG — 1 BOITE 40 COMPRIME",
+   "dosage": "2 MG",
+   "dosage_form": "COMPRIME",
+   "presentation": "1 BOITE 40 COMPRIME",
+   "ppv_cents": 1870
+  },
+  {
+   "id": "p172",
+   "name": "VENTOLINE 2 MG/5ML — 1 FLACON 150 ML",
+   "dosage": "2 MG/5ML",
+   "dosage_form": "SOLUTION BUVABLE",
+   "presentation": "1 FLACON 150 ML",
+   "ppv_cents": 2730
+  },
+  {
+   "id": "p173",
+   "name": "VENTOLINE 5 MG/ML — 1 FLACON 10 ML",
+   "dosage": "5 MG/ML",
+   "dosage_form": "SOLUTION POUR INHALATION PAR NEBULISEUR",
+   "presentation": "1 FLACON 10 ML",
+   "ppv_cents": 2950
+  },
+  {
+   "id": "p174",
+   "name": "VOLTARENE 0.1% 1 MG — 1 FLACON 5 ML",
+   "dosage": "1 MG",
+   "dosage_form": "COLLYRE",
+   "presentation": "1 FLACON 5 ML",
+   "ppv_cents": 4700
+  },
+  {
+   "id": "p175",
+   "name": "VOLTARENE 100 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "100 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 5200
+  },
+  {
+   "id": "p176",
+   "name": "VOLTARENE 100 MG — 1 BOITE 5 SUPPOSITOIRE",
+   "dosage": "100 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 5 SUPPOSITOIRE",
+   "ppv_cents": 2700
+  },
+  {
+   "id": "p177",
+   "name": "VOLTARENE 100 MG — 1 BOITE 5 SUPPOSITOIRE",
+   "dosage": "100 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 5 SUPPOSITOIRE",
+   "ppv_cents": 2700
+  },
+  {
+   "id": "p178",
+   "name": "VOLTARENE 12.5 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "12.5 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 1170
+  },
+  {
+   "id": "p179",
+   "name": "VOLTARENE 25 MG — 1 BOITE 10 SUPPOSITOIRE",
+   "dosage": "25 MG",
+   "dosage_form": "SUPPOSITOIRE",
+   "presentation": "1 BOITE 10 SUPPOSITOIRE",
+   "ppv_cents": 1640
+  },
+  {
+   "id": "p180",
+   "name": "VOLTARENE 25 MG — 1 BOITE 30 COMPRIME DRAGEFIE",
+   "dosage": "25 MG",
+   "dosage_form": "COMPRIME ENROBE GASTRO-RESISTANT",
+   "presentation": "1 BOITE 30 COMPRIME DRAGEFIE",
+   "ppv_cents": 3540
+  },
+  {
+   "id": "p181",
+   "name": "VOLTARENE 50 MG — 1 BOITE 30 COMPRIME DRAGEFIE",
+   "dosage": "50 MG",
+   "dosage_form": "COMPRIME ENROBE GASTRO-RESISTANT",
+   "presentation": "1 BOITE 30 COMPRIME DRAGEFIE",
+   "ppv_cents": 6680
+  },
+  {
+   "id": "p182",
+   "name": "VOLTARENE 75 MG — 1 BOITE 2 AMPOULE INJECTABLE",
+   "dosage": "75 MG",
+   "dosage_form": "SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 2 AMPOULE INJECTABLE",
+   "ppv_cents": 2330
+  },
+  {
+   "id": "p183",
+   "name": "VOLTARENE 75 MG — 1 BOITE 5 AMPOULE INJECTABLE",
+   "dosage": "75 MG",
+   "dosage_form": "SOLUTION INJECTABLE",
+   "presentation": "1 BOITE 5 AMPOULE INJECTABLE",
+   "ppv_cents": 5630
+  },
+  {
+   "id": "p184",
+   "name": "VOLTARENE EMULGEL 1 % — 1 TUBE 20 G",
+   "dosage": "1 %",
+   "dosage_form": "GEL",
+   "presentation": "1 TUBE 20 G",
+   "ppv_cents": 3420
+  },
+  {
+   "id": "p185",
+   "name": "VOLTARENE EMULGEL 1 % — 1 TUBE 50 G",
+   "dosage": "1 %",
+   "dosage_form": "GEL",
+   "presentation": "1 TUBE 50 G",
+   "ppv_cents": 5700
+  },
+  {
+   "id": "p186",
+   "name": "VOLTARENE LP 100 MG — 1 BOITE 10 COMPRIME",
+   "dosage": "100 MG",
+   "dosage_form": "COMPRIME LP",
+   "presentation": "1 BOITE 10 COMPRIME",
+   "ppv_cents": 5130
+  },
+  {
+   "id": "p187",
+   "name": "VOLTARENE SR 75 MG — 1 BOITE 20 COMPRIME",
+   "dosage": "75 MG",
+   "dosage_form": "COMPRIME LP",
+   "presentation": "1 BOITE 20 COMPRIME",
+   "ppv_cents": 7620
+  },
+  {
+   "id": "p188",
+   "name": "ZAMOX 1 G / 125 MG — 1 BOITE 12 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 9800
+  },
+  {
+   "id": "p189",
+   "name": "ZAMOX 1 G / 125 MG — 1 BOITE 16 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 11600
+  },
+  {
+   "id": "p190",
+   "name": "ZAMOX 1 G / 125 MG — 1 BOITE 16 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 16 SACHET",
+   "ppv_cents": 11600
+  },
+  {
+   "id": "p191",
+   "name": "ZAMOX 1 G / 125 MG — 1 BOITE 24 SACHET",
+   "dosage": "1 G / 125 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 24 SACHET",
+   "ppv_cents": 16700
+  },
+  {
+   "id": "p192",
+   "name": "ZAMOX 100 MG / 12.5 MG — 1 FLACON 30 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 30 ML",
+   "ppv_cents": 4300
+  },
+  {
+   "id": "p193",
+   "name": "ZAMOX 100 MG / 12.5 MG — 1 FLACON 60 ML",
+   "dosage": "100 MG / 12.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 FLACON 60 ML",
+   "ppv_cents": 7000
+  },
+  {
+   "id": "p194",
+   "name": "ZAMOX 500 MG / 62.5 MG — 1 BOITE 12 SACHET",
+   "dosage": "500 MG / 62.5 MG",
+   "dosage_form": "POUDRE POUR SUSPENSION BUVABLE",
+   "presentation": "1 BOITE 12 SACHET",
+   "ppv_cents": 6800
+  }
+ ],
+ "lines": [
+  {
+   "label": "AKINDEX ^^ AD SIROP 5% FL",
+   "ppv_cents": 2940,
+   "expected": "AKINDEX SIROP ADULTE 0.133 G — 1 FLACON 200 ML"
+  },
+  {
+   "label": "BUCCOTHYMOL ^^ B.BOU FL",
+   "ppv_cents": 1760,
+   "expected": "BUCCOTHYMOL 0.1 G / 0.1 G — 1 FLACON 150 ML"
+  },
+  {
+   "label": "FLAGYL ^^500MG BT 20COMP",
+   "ppv_cents": 4650,
+   "expected": "FLAGYL 500 MG — 1 BOITE 20 COMPRIME"
+  },
+  {
+   "label": "PEVAGINE ^^CR CREME 1% TB",
+   "ppv_cents": 2950,
+   "expected": "PEVAGINE 1 % — 1 TUBE 30 G"
+  },
+  {
+   "label": "ZAMOX ^^ 1G/12 SACH 1G BT 12",
+   "ppv_cents": 9160,
+   "expected": "ZAMOX 1 G / 125 MG — 1 BOITE 12 SACHET"
+  },
+  {
+   "label": "ACOL 1000 MG BT 30 CPS",
+   "ppv_cents": 1830,
+   "expected": null
+  },
+  {
+   "label": "ADO 1000MG/60 CPS MM",
+   "ppv_cents": 3500,
+   "expected": "ADO 1000MG — 1 BOITE 60 COMPRIME PELLICULE"
+  },
+  {
+   "label": "BETASTENE 2 MG 20 CPS DISP",
+   "ppv_cents": 3660,
+   "expected": "BETASTENE 2 MG — 1 BOITE 20 COMPRIME DISPERSIBLE"
+  },
+  {
+   "label": "CATAFLAM ^^ 50MG BT 10 PM",
+   "ppv_cents": 2240,
+   "expected": "CATAFLAM 50 MG — 1 BOITE 10 COMPRIME ENROBE"
+  },
+  {
+   "label": "COTIPRED** EFF COMP 20MG BT",
+   "ppv_cents": 4000,
+   "expected": "COTIPRED 20 MG — 1 BOITE 20 COMPRIME EFFERVESCENT"
+  },
+  {
+   "label": "NAN 2 PROTECT ** LAIT BT 400G",
+   "ppv_cents": 9900,
+   "expected": null
+  },
+  {
+   "label": "OMIZ ^^20MG MM 14 GELULES",
+   "ppv_cents": 3920,
+   "expected": "OMIZ 20 MG — 1 BOITE 14 GELULE"
+  },
+  {
+   "label": "ASKARDIL 75 MG 30 CPS DISP",
+   "ppv_cents": 2240,
+   "expected": "ASKARDIL 75MG — 1 BOITE 30 COMPRIME DISPERSIBLE"
+  },
+  {
+   "label": "BRONCHATHIOL ^^ENF SIROP 2%",
+   "ppv_cents": 1740,
+   "expected": "BRONCHATHIOL ENFANT/NOURRISSON 2 % — 1 FLACON 125 ML"
+  },
+  {
+   "label": "DOLIPRANE ^^COMP 1G BT10",
+   "ppv_cents": 1310,
+   "expected": "DOLIPRANE 1 G — 1 BOITE 10 COMPRIME"
+  },
+  {
+   "label": "MIGRALGINE ^^ GELU 400/20MG",
+   "ppv_cents": 2010,
+   "expected": "MIGRALGINE 400 MG / 62.5 MG — 1 BOITE 18 GELULE"
+  },
+  {
+   "label": "NAZAIR ^^ NASAL SPRAY 50MG FL",
+   "ppv_cents": 7010,
+   "expected": "NAZAIR 50 µG — 1 FLACON 100 DOSE"
+  },
+  {
+   "label": "NEOMOX ^^ 1G/ 14 CPS DISP (CT)",
+   "ppv_cents": 5990,
+   "expected": "NEOMOX 1 G — 1 BOITE 14 COMPRIME"
+  },
+  {
+   "label": "NURAVIT ^^SIROP FL 125ML (CT)",
+   "ppv_cents": 1960,
+   "expected": "NURAVIT 0.08 G / 0.012 G — 1 FLACON 125 ML"
+  },
+  {
+   "label": "OEDES ^^COMP 20MG BT 14 (CT)",
+   "ppv_cents": 4930,
+   "expected": "OEDES 20 MG — 1 BOITE 14 GELULE"
+  },
+  {
+   "label": "PECTRYL ^^PM SIROP FL 150ML",
+   "ppv_cents": 2120,
+   "expected": "PECTRYL 40 MG / 4 G — 1 FLACON 150 ML"
+  },
+  {
+   "label": "PULMOFLUIDE ^^AD SIROP FL",
+   "ppv_cents": 1680,
+   "expected": "PULMOFLUIDE AD 2000 MG / 250 MG — 1 FLACON 150 ML"
+  },
+  {
+   "label": "SPASFON ^^COMP 80MG/80MG BT",
+   "ppv_cents": 2570,
+   "expected": "SPASFON 80 MG / 80 MG — 1 BOITE 30 COMPRIME ENROBE"
+  },
+  {
+   "label": "STORIXIA ** 90MG CP BT 7 (CT)",
+   "ppv_cents": 6590,
+   "expected": null
+  },
+  {
+   "label": "ACLAV ^^1G SACH BT 12 (CT)",
+   "ppv_cents": 9250,
+   "expected": "ACLAV 1 G / 125 MG — 1 BOITE 12 SACHET"
+  },
+  {
+   "label": "AMEP ** 5 MM COMP 5MG BT 28",
+   "ppv_cents": 4830,
+   "expected": "AMEP 5 5 MG — 1 BOITE 28 COMPRIME"
+  },
+  {
+   "label": "AMOXIL ^^250MG SP FL 60ML",
+   "ppv_cents": 2700,
+   "expected": "AMOXIL 250 MG — 1 FLACON 60 ML"
+  },
+  {
+   "label": "ANTIBIO ^^SYNALAR G.ORL FL",
+   "ppv_cents": 1810,
+   "expected": "ANTIBIO-SYNALAR 2.5 MG / 0.1 MUI — 1 FLACON 10 ML"
+  },
+  {
+   "label": "AXIMYCINE 1G DISP PM COMP",
+   "ppv_cents": 5990,
+   "expected": "AXIMYCINE 1 G — 1 BOITE 14 COMPRIME DISPERSIBLE"
+  },
+  {
+   "label": "AZ ^^500MG BT 3 (CT)",
+   "ppv_cents": 5610,
+   "expected": "AZ 500 MG — 1 BOITE 3 COMPRIME"
+  },
+  {
+   "label": "DEPAKINE ^^SP 200MG FL 150ML",
+   "ppv_cents": 4750,
+   "expected": "DEPAKINE 200 MG/ML — 1 FLACON 150 ML"
+  },
+  {
+   "label": "FAZOL ^^CR 2% TB 20 GR (CT)",
+   "ppv_cents": 2280,
+   "expected": "FAZOL 2 % — 1 TUBE 20 G"
+  },
+  {
+   "label": "FUCIDINE ^^CR 2% TB 15GR (CT)",
+   "ppv_cents": 3710,
+   "expected": "FUCIDINE 2 % — 1 TUBE 15 G"
+  },
+  {
+   "label": "LIFONGID ^^ PM CREME TB 15GR",
+   "ppv_cents": 3320,
+   "expected": "LIFONGID 1 % — 1 TUBE 15 G"
+  },
+  {
+   "label": "OEDES ^^COMP 20MG BT 28 (CT)",
+   "ppv_cents": 9250,
+   "expected": "OEDES 20 MG — 1 BOITE 28 GELULE"
+  },
+  {
+   "label": "PONSTYL CP COMP 500MG BT 20",
+   "ppv_cents": 2700,
+   "expected": "PONSTYL 500 MG — 1 BOITE 20 COMPRIME"
+  },
+  {
+   "label": "RHUMIX ^^SACH BT 10 (CT)",
+   "ppv_cents": 2060,
+   "expected": null
+  },
+  {
+   "label": "SEPCEN 500 COMP 500MG BT 10",
+   "ppv_cents": 7480,
+   "expected": "SEPCEN 500 MG — 1 BOITE 10 COMPRIME"
+  },
+  {
+   "label": "VENTOLINE ** AERO 100UG FL",
+   "ppv_cents": 4220,
+   "expected": "VENTOLINE 100 µG — 1 FLACON 200 DOSE"
+  },
+  {
+   "label": "VOLTARENE ** 75 SR COMP 75MG",
+   "ppv_cents": 5840,
+   "expected": "VOLTARENE SR 75 MG — 1 BOITE 20 COMPRIME"
+  },
+  {
+   "label": "VOLTARENE ^^ SUPPO 100MG BT",
+   "ppv_cents": 4860,
+   "expected": "VOLTARENE 100 MG — 1 BOITE 10 SUPPOSITOIRE"
+  },
+  {
+   "label": "VOLTARENE ^^ SUPPO 100MG/5",
+   "ppv_cents": 2520,
+   "expected": "VOLTARENE 100 MG — 1 BOITE 5 SUPPOSITOIRE"
+  },
+  {
+   "label": "VOLTARENE ^^100 LP COMP BT",
+   "ppv_cents": 4800,
+   "expected": "VOLTARENE LP 100 MG — 1 BOITE 10 COMPRIME"
+  }
+ ]
+}
