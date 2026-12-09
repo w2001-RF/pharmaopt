@@ -49,7 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function updateProfile({ fullName }) {
     const normalizedName = String(fullName || '').trim()
     if (!normalizedName) throw new Error('Le nom complet est obligatoire')
-    const updated = db.constructor.name === 'SupabaseAdapter' || db.isSynced
+    const updated = db.engine === 'supabase' || db.isSynced
       ? await db.rpc('update_my_profile', { profile_full_name: normalizedName })
       : await db.update('profiles', user.value.id, { full_name: normalizedName })
     user.value = { ...user.value, fullName: updated.full_name || normalizedName }

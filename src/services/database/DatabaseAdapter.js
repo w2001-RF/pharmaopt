@@ -43,6 +43,12 @@ export class DatabaseAdapter {
   async count(_resource, _filters = {}) { throw this._e('count') }
 
   /**
+   * Moteur de l'adapter ('supabase', null pour les bases locales). À utiliser au lieu de
+   * constructor.name, que la minification du build de production renomme.
+   */
+  get engine() { return null }
+
+  /**
    * Recherche texte / code-barres dans TOUS les produits de la base (pas seulement ceux
    * chargés à l'écran). Par défaut : lecture de la table puis filtrage, ce qui convient
    * aux bases locales ; Supabase surcharge pour filtrer côté serveur.
