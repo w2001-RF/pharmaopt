@@ -297,7 +297,9 @@ CREATE TABLE IF NOT EXISTS public.products (
   -- NULL = inconnu (référence importée, jamais inventoriée).
   stock INTEGER DEFAULT 0,
   low_stock_threshold INTEGER CHECK (low_stock_threshold IS NULL OR low_stock_threshold >= 0),
-  image_url TEXT,
+  image_url TEXT,              -- photo complète (lue à la demande : jamais dans la liste)
+  image_thumb TEXT CHECK (image_thumb IS NULL OR length(image_thumb) <= 40000), -- miniature de la liste
+  has_image BOOLEAN GENERATED ALWAYS AS (image_url IS NOT NULL) STORED,
   source TEXT,                 -- origine de la fiche : saisie, import, liste officielle…
   source_ref TEXT,
   -- Fiche réglementaire (facultative ; vide tant qu'une source autorisée ou le pharmacien ne la remplit pas)
@@ -321,6 +323,31 @@ CREATE INDEX IF NOT EXISTS products_category_idx ON public.products(category_id)
 DROP TRIGGER IF EXISTS products_updated_at ON public.products;
 CREATE TRIGGER products_updated_at BEFORE UPDATE ON public.products
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- Une miniature ne survit pas à sa photo : photo retirée ou remplacée sans nouvelle
+-- miniature (ex. fiche Open Food Facts validée) → miniature effacée. Une photo en ligne
+-- (https) sert elle-même de miniature : l'application en demande la petite taille.
+CREATE OR REPLACE FUNCTION public.products_image_thumb_guard()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.image_url IS NULL THEN
+    NEW.image_thumb := NULL;
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.image_url IS DISTINCT FROM OLD.image_url
+     AND NEW.image_thumb IS NOT DISTINCT FROM OLD.image_thumb THEN
+    NEW.image_thumb := NULL;
+  END IF;
+  IF NEW.image_thumb IS NULL AND NEW.image_url ~ '^https?://' AND length(NEW.image_url) <= 2000 THEN
+    NEW.image_thumb := NEW.image_url;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS products_image_thumb_guard ON public.products;
+CREATE TRIGGER products_image_thumb_guard BEFORE INSERT OR UPDATE OF image_url, image_thumb ON public.products
+  FOR EACH ROW EXECUTE FUNCTION public.products_image_thumb_guard();
 
 -- =====================================================================
 -- 3. Journal des ventes simplifié et audit (phase 2)

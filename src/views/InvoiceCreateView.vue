@@ -52,7 +52,10 @@
             @click="add(p)"
           >
             <span v-if="cartQty(p.id)" class="qty-badge">{{ cartQty(p.id) }}</span>
-            <span class="t-name" dir="auto">{{ p.name }}</span>
+            <span class="t-top">
+              <ProductImage :product="p" size="tile" :interactive="false" />
+              <span class="t-name" dir="auto">{{ p.name }}</span>
+            </span>
             <span class="t-meta" dir="auto">{{ [p.dci, p.dosage].filter(Boolean).join(' · ') || p.barcode || '' }}</span>
             <span class="t-foot">
               <strong class="t-price">{{ Number(p.price) > 0 ? formatMoney(p.price) : '—' }}</strong>
@@ -179,6 +182,7 @@ import BarcodeScanner from '../components/scanner/BarcodeScanner.vue'
 import ClientSearchDialog from '../components/pos/ClientSearchDialog.vue'
 import PaymentDialog from '../components/pos/PaymentDialog.vue'
 import ReceiptTicket from '../components/pos/ReceiptTicket.vue'
+import ProductImage from '../components/catalog/ProductImage.vue'
 import { formatMoney } from '../utils/format.js'
 import { printReceipt } from '../utils/printReceipt.js'
 
@@ -426,6 +430,8 @@ onBeforeUnmount(() => {
 .tile:active:not(:disabled) { transform: scale(.98); }
 .tile.incart { border-color: var(--brand); background: linear-gradient(var(--brand-soft), var(--brand-soft)) top / 100% 4px no-repeat, var(--surface); }
 .tile:disabled { cursor: not-allowed; opacity: .55; }
+.t-top { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.t-top .t-name { flex: 1; min-width: 0; }
 .t-name { font-weight: 650; font-size: .9rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .t-meta { color: var(--muted); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }

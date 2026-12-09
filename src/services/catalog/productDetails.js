@@ -12,7 +12,7 @@ export const PRODUCT_NATURES = ['Médicament', 'Dispositif médical', 'Compléme
 export const ATC_PATTERN = /^[A-Z](\d{2}([A-Z]([A-Z](\d{2})?)?)?)?$/
 
 const TEXT_FIELDS = [
-  'name', 'barcode', 'description', 'image_url', 'dci', 'composition', 'dosage', 'dosage_form',
+  'name', 'barcode', 'description', 'image_url', 'image_thumb', 'dci', 'composition', 'dosage', 'dosage_form',
   'presentation', 'laboratory', 'therapeutic_class', 'product_nature'
 ]
 const FLAG_FIELDS = ['is_medicine', 'is_generic', 'is_reimbursable', 'requires_prescription']
@@ -126,7 +126,7 @@ export function toProductForm(product) {
 //  * stock : jamais inventé ; la copie commence en stock inconnu.
 //  * source, source_ref : la copie n'est pas une référence officielle.
 //  * dates, organisation, champs de synchronisation : posés à l'enregistrement.
-const CLONE_OMIT = ['id', 'barcode', 'source', 'source_ref', 'created_at', 'updated_at', 'organization_id', 'field_clock', 'sync_txid', 'active']
+const CLONE_OMIT = ['id', 'barcode', 'source', 'source_ref', 'created_at', 'updated_at', 'organization_id', 'field_clock', 'sync_txid', 'active', 'has_image']
 
 /** Formulaire « Dupliquer » : les informations de la fiche, prêtes à modifier et enregistrer comme nouvelle fiche. */
 export function cloneProductForm(product, copySuffix = '') {

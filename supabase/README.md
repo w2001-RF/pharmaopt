@@ -143,3 +143,19 @@ $$);
 
 Réglages facultatifs : `CATALOG_SYNC_PAGES_PER_RUN` (15), `CATALOG_SYNC_REFRESH_DAYS` (7).
 Le code commun aux fonctions et à l'application est dans `functions/_shared/`.
+
+## Photos produit (migration `20261209120000_product_image_thumb.sql`)
+
+La liste des produits ne lit plus la photo complète (`image_url`) : elle lit
+`image_thumb` (miniature de quelques Ko, 40 000 caractères au plus) et `has_image`
+(colonne calculée). La photo complète n'est demandée, produit par produit, qu'à
+l'ouverture de la loupe ou de la fiche (`src/services/catalog/productImage.js`).
+
+- Un déclencheur garde la miniature cohérente : photo retirée ou remplacée sans
+  miniature → miniature effacée ; photo en ligne (https) → elle sert de miniature.
+- Les photos importées avant cette migration n'ont pas de miniature : l'application
+  lit leur photo complète seulement quand le produit apparaît à l'écran. Les enregistrer
+  à nouveau (changer la photo) crée la miniature.
+- **Ordre de déploiement** : appliquer la migration (`supabase db push`) **avant** de
+  publier l'application. Un poste synchronisé envoie la colonne `image_thumb`, que le
+  serveur refuserait sans elle.

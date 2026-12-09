@@ -236,6 +236,7 @@ import { formatCents } from '../utils/money.js'
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import { db } from '../services/database/index.js'
+import { productListSelect } from '../services/catalog/productImage.js'
 import { isLowStock } from '../stores/products.js'
 import { formatMoney } from '../utils/format.js'
 import { useI18n } from 'vue-i18n'
@@ -306,7 +307,8 @@ async function refreshDashboard() {
   try {
     const now = new Date()
     journal.value = journalKpis((await db.find('sales_entries')) || [], now)
-    const products = (await db.find('products')) || []
+    // Sans les photos complètes : le tableau de bord n'en a pas besoin.
+    const products = (await db.find('products', { select: productListSelect(db) })) || []
     catalog.value = catalogKpis(products)
     lowStockProducts.value = products.filter(isLowStock).slice(0, 8)
     // Tables de caisse / facturation : seulement si la fonction est active.

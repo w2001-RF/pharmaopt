@@ -583,6 +583,20 @@ export const pharmaMessages = {
       reviewHint: 'Le stock n\'augmente que pour les produits dont le stock est compté. Un prix de vente différent part dans « Prix à valider ».',
       managerOnly: 'Seul un titulaire ou un responsable peut valider.'
     },
+    productImage: {
+      open: 'Voir la photo de {name}',
+      hint: 'Survolez la photo pour la loupe ; appui long sur écran tactile.',
+      price: 'Prix',
+      photo: 'Photo du produit',
+      choose: 'Prendre ou choisir une photo',
+      replace: 'Changer la photo',
+      remove: 'Retirer la photo',
+      urlLabel: 'ou adresse d’une photo en ligne',
+      preparing: 'Préparation de la photo…',
+      unreadable: 'Photo illisible : choisissez une image JPEG, PNG ou WebP.',
+      tooLarge: 'Photo trop volumineuse (20 Mo au plus).',
+      weight: 'Miniature {thumb} Ko · photo {full} Ko'
+    },
     backup: {
       storageWarning: 'Les données sont stockées dans ce navigateur, sur ce poste, pour cette adresse. « Effacer les données du site » les supprime : exportez régulièrement une copie hors du poste.',
       exportTitle: 'Exporter une sauvegarde',
@@ -1186,6 +1200,20 @@ export const pharmaMessages = {
       rejected: 'رُفض الوصل.',
       reviewHint: 'لا يرتفع المخزون إلا للمنتجات المحسوب مخزونها. ثمن البيع المختلف يذهب إلى « أسعار للمصادقة ».',
       managerOnly: 'فقط الصيدلي أو المسؤول يمكنه المصادقة.'
+    },
+    productImage: {
+      open: 'عرض صورة {name}',
+      hint: 'مرّر المؤشر على الصورة لتظهر العدسة؛ ضغطة مطوّلة على الشاشة اللمسية.',
+      price: 'السعر',
+      photo: 'صورة المنتج',
+      choose: 'التقاط صورة أو اختيارها',
+      replace: 'تغيير الصورة',
+      remove: 'إزالة الصورة',
+      urlLabel: 'أو رابط صورة على الإنترنت',
+      preparing: 'جارٍ تجهيز الصورة…',
+      unreadable: 'تعذّرت قراءة الصورة: اختر صورة JPEG أو PNG أو WebP.',
+      tooLarge: 'الصورة كبيرة جداً (20 ميغابايت كحد أقصى).',
+      weight: 'المصغّرة {thumb} ك.ب · الصورة {full} ك.ب'
     },
     backup: {
       storageWarning: 'البيانات محفوظة في هذا المتصفح، على هذا الجهاز، لهذا العنوان. «مسح بيانات الموقع» يحذفها: صدّر نسخة بانتظام خارج الجهاز.',

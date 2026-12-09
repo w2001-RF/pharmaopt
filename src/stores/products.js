@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { db } from '../services/database/index.js'
 import { useAuthStore } from './auth.js'
 import { APP_CONFIG } from '../config/index.js'
+import { forgetFullImage, productListSelect } from '../services/catalog/productImage.js'
 
 export function isLowStock(product) {
   const threshold = product?.low_stock_threshold ?? APP_CONFIG.lowStockThreshold
@@ -16,6 +17,13 @@ export function isDuplicateKeyError(e) {
   return e?.code === '23505' || /duplicate key|UNIQUE constraint failed/i.test(e?.message || '')
 }
 
+/** has_image est calculée par le serveur : elle ne s'écrit jamais. */
+function writable(data) {
+  if (!data || !('has_image' in data)) return data
+  const { has_image: _computed, ...rest } = data
+  return rest
+}
+
 export const useProductsStore = defineStore('products', () => {
   const items = ref([])
   const loading = ref(false)
@@ -26,8 +34,10 @@ export const useProductsStore = defineStore('products', () => {
   async function fetchAll(options = {}) {
     loading.value = true
     try {
+      // Sans la photo complète : la liste ne lit que la miniature (voir productImage.js).
       items.value = await db.find('products', {
         orderBy: { field: 'name', ascending: true },
+        select: productListSelect(db),
         ...options
       })
     } catch (e) { error.value = e.message }
@@ -36,7 +46,7 @@ export const useProductsStore = defineStore('products', () => {
 
   /** Recherche texte / code-barres dans la base entière (et non dans `items`). */
   async function search(term) {
-    return await db.searchProducts(term, { orderBy: { field: 'name', ascending: true } })
+    return await db.searchProducts(term, { orderBy: { field: 'name', ascending: true }, select: productListSelect(db) })
   }
 
   async function findByBarcode(barcode) {
@@ -55,13 +65,14 @@ export const useProductsStore = defineStore('products', () => {
   }
 
   async function create(data) {
-    const created = await db.create('products', data)
+    const created = await db.create('products', writable(data))
     items.value.push(created)
     return created
   }
 
   async function update(id, data) {
-    const updated = await db.update('products', id, data)
+    const updated = await db.update('products', id, writable(data))
+    forgetFullImage(id)
     const idx = items.value.findIndex(p => p.id === id)
     if (idx !== -1) items.value[idx] = updated
     return updated
