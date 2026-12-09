@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js'
 import { DatabaseAdapter } from './DatabaseAdapter.js'
 
 export class SupabaseAdapter extends DatabaseAdapter {
+  get engine() { return 'supabase' }
+
   constructor(config) {
     super()
     // config.fetch : fetch avec délai maximal (mode hors ligne : une connexion faible ne doit

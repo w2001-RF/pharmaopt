@@ -6,7 +6,7 @@ import { useAuthStore } from './auth.js'
 import { useTenantStore } from './tenant.js'
 
 const LOCAL_ID = 'local'
-const isSupabase = () => db.constructor.name === 'SupabaseAdapter'
+const isSupabase = () => db.engine === 'supabase'
 
 /**
  * Réglages de caisse de la pharmacie : qui vend, qui fait une remise, qui annule,

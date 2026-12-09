@@ -40,6 +40,12 @@ export class DatabaseAdapter {
   async delete(_resource, _id) { throw this._e('delete') }
   async count(_resource, _filters = {}) { throw this._e('count') }
 
+  /**
+   * Moteur de l'adapter ('supabase', null pour les bases locales). À utiliser au lieu de
+   * constructor.name, que la minification du build de production renomme.
+   */
+  get engine() { return null }
+
   // ============== REAL-TIME ==============
   subscribe(_resource, _callback) { throw this._e('subscribe') }
   unsubscribe(_channel) { throw this._e('unsubscribe') }
