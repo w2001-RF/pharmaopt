@@ -4,7 +4,9 @@ import { DatabaseAdapter } from './DatabaseAdapter.js'
 export class SupabaseAdapter extends DatabaseAdapter {
   constructor(config) {
     super()
-    this.client = createClient(config.url, config.anonKey)
+    // config.fetch : fetch avec délai maximal (mode hors ligne : une connexion faible ne doit
+    // pas bloquer la synchronisation indéfiniment).
+    this.client = createClient(config.url, config.anonKey, config.fetch ? { global: { fetch: config.fetch } } : undefined)
     this._authCallbacks = new Set()
   }
 

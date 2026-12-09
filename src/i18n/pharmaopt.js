@@ -22,6 +22,50 @@ export const pharmaMessages = {
         photo: 'Aucun code lu sur la photo. Reprenez-la plus près, bien nette et sans reflet, ou saisissez le code.'
       }
     },
+    sync: {
+      label: 'Synchronisation',
+      status: {
+        idle: 'Synchronisé',
+        syncing: 'Synchronisation…',
+        offline: 'Hors ligne',
+        signed_out: 'Reconnexion requise',
+        error: 'Erreur de synchronisation'
+      },
+      detail: {
+        idle: 'Les opérations de ce poste sont enregistrées sur le serveur.',
+        syncing: 'Envoi des opérations de ce poste et réception des changements des autres postes.',
+        offline: 'Vous pouvez continuer à travailler : les opérations restent sur ce poste et partiront au retour de la connexion.',
+        signed_out: 'Reconnectez-vous avec Internet pour reprendre la synchronisation. Les opérations restent gardées sur ce poste.',
+        error: 'La synchronisation a échoué. Nouvel essai automatique ; les opérations restent gardées sur ce poste.'
+      },
+      pending: '{count} opération(s) en attente d’envoi',
+      blocked: '{count} opération(s) refusée(s) par le serveur',
+      conflicts: '{count} conflit(s) résolu(s) à consulter',
+      lastSync: 'Dernière synchronisation : {time}',
+      never: 'Pas encore synchronisé sur ce poste',
+      syncNow: 'Synchroniser maintenant',
+      retry: 'Renvoyer les opérations refusées',
+      blockedTitle: 'Opérations refusées',
+      conflictsTitle: 'Conflits résolus',
+      markReviewed: 'Marquer comme vus',
+      deviceValue: 'Poste',
+      serverValue: 'Autre valeur',
+      resolution: {
+        server_kept: 'Une modification plus récente a été gardée ; celle-ci est conservée ici.',
+        device_applied: 'Cette modification, plus récente, a remplacé l’autre valeur.',
+        deactivated: 'Suppression impossible (historique lié) : la fiche est désactivée.'
+      },
+      kinds: { insert: 'ajout', update: 'modification', delete: 'suppression' },
+      tables: {
+        products: 'Produit', categories: 'Catégorie', clients: 'Client', invoices: 'Vente',
+        invoice_items: 'Ligne de vente', payments: 'Paiement', stock_adjustments: 'Mouvement de stock',
+        stock_movements: 'Mouvement de stock', sales_entries: 'Ligne du journal', import_batches: 'Import',
+        audit_log: 'Trace d’audit', pos_settings: 'Réglages de caisse'
+      },
+      progressPush: 'Envoi de {count} opération(s)…',
+      progressPull: 'Réception : {table} ({count})',
+      offlineFirstLogin: 'Pas de connexion Internet. La première connexion sur ce poste doit se faire en ligne ; ensuite, la connexion hors ligne est possible.'
+    },
     pos: {
       proceedPayment: 'Procéder au paiement', amountReceived: 'Montant reçu', changeDue: 'Monnaie à rendre',
       cash: 'Espèces', processingPayment: 'Validation…', unitPrice: 'Prix unit.'
@@ -135,7 +179,7 @@ export const pharmaMessages = {
     },
     pagination: { perPage: 'Par page', previous: 'Précédent', next: 'Suivant', page: 'Page {page} / {total}' },
     brand: { name: 'PharmaOpt', tagline: 'gestion de pharmacie' },
-    layout: { mainMenu: 'Menu principal', online: 'en ligne', offline: 'hors ligne', local: 'Local', cloud: 'Cloud' },
+    layout: { mainMenu: 'Menu principal', online: 'en ligne', offline: 'hors ligne', local: 'Local', cloud: 'Cloud', synced: 'Local + synchro' },
     nav: {
       newSale: 'Nouvelle vente',
       invoices: 'Ventes',
@@ -235,6 +279,10 @@ export const pharmaMessages = {
       new: 'Nouvelle référence',
       newTitle: 'Nouvelle référence',
       edit: 'Modifier la référence',
+      duplicate: 'Dupliquer',
+      duplicateTitle: 'Nouvelle référence copiée de « {name} »',
+      copySuffix: '(copie)',
+      duplicateHint: 'Informations reprises de la fiche d’origine. Scannez le code-barres de la nouvelle boîte ; le stock reste inconnu tant qu’il n’est pas saisi.',
       noProducts: 'Aucune référence',
       importing: 'Importer des références'
     },
@@ -469,6 +517,50 @@ export const pharmaMessages = {
         photo: 'لم تتم قراءة أي رمز في الصورة. أعد التقاطها عن قرب وبوضوح ودون انعكاس، أو أدخل الرمز.'
       }
     },
+    sync: {
+      label: 'المزامنة',
+      status: {
+        idle: 'تمت المزامنة',
+        syncing: 'جارٍ المزامنة…',
+        offline: 'غير متصل',
+        signed_out: 'يلزم تسجيل الدخول من جديد',
+        error: 'خطأ في المزامنة'
+      },
+      detail: {
+        idle: 'عمليات هذا الجهاز محفوظة على الخادم.',
+        syncing: 'إرسال عمليات هذا الجهاز واستقبال تغييرات الأجهزة الأخرى.',
+        offline: 'يمكنك مواصلة العمل: تبقى العمليات على هذا الجهاز وتُرسل عند عودة الاتصال.',
+        signed_out: 'سجّل الدخول مع اتصال بالإنترنت لاستئناف المزامنة. تبقى العمليات محفوظة على هذا الجهاز.',
+        error: 'فشلت المزامنة. ستُعاد المحاولة تلقائياً؛ تبقى العمليات محفوظة على هذا الجهاز.'
+      },
+      pending: '{count} عملية في انتظار الإرسال',
+      blocked: '{count} عملية رفضها الخادم',
+      conflicts: '{count} تعارض تمت تسويته للمراجعة',
+      lastSync: 'آخر مزامنة: {time}',
+      never: 'لم تتم المزامنة بعد على هذا الجهاز',
+      syncNow: 'زامن الآن',
+      retry: 'أعد إرسال العمليات المرفوضة',
+      blockedTitle: 'العمليات المرفوضة',
+      conflictsTitle: 'التعارضات التي تمت تسويتها',
+      markReviewed: 'تمت المراجعة',
+      deviceValue: 'الجهاز',
+      serverValue: 'القيمة الأخرى',
+      resolution: {
+        server_kept: 'تم الاحتفاظ بتعديل أحدث؛ وهذا التعديل محفوظ هنا.',
+        device_applied: 'هذا التعديل أحدث، فحلّ محل القيمة الأخرى.',
+        deactivated: 'تعذّر الحذف (سجل مرتبط): تم تعطيل البطاقة.'
+      },
+      kinds: { insert: 'إضافة', update: 'تعديل', delete: 'حذف' },
+      tables: {
+        products: 'منتج', categories: 'فئة', clients: 'زبون', invoices: 'بيع',
+        invoice_items: 'سطر بيع', payments: 'أداء', stock_adjustments: 'حركة مخزون',
+        stock_movements: 'حركة مخزون', sales_entries: 'سطر السجل', import_batches: 'استيراد',
+        audit_log: 'أثر تدقيق', pos_settings: 'إعدادات الصندوق'
+      },
+      progressPush: 'إرسال {count} عملية…',
+      progressPull: 'استقبال: {table} ({count})',
+      offlineFirstLogin: 'لا يوجد اتصال بالإنترنت. يجب أن يتم أول تسجيل دخول على هذا الجهاز عبر الإنترنت؛ بعد ذلك يصبح الدخول دون اتصال ممكناً.'
+    },
     register: {
       searchPlaceholder: 'امسح الرمز الشريطي أو ابحث (الاسم، المادة الفعالة)',
       camera: 'الكاميرا',
@@ -578,7 +670,7 @@ export const pharmaMessages = {
     },
     pagination: { perPage: 'لكل صفحة', previous: 'السابق', next: 'التالي', page: 'صفحة {page} / {total}' },
     brand: { name: 'PharmaOpt', tagline: 'تسيير الصيدلية' },
-    layout: { mainMenu: 'القائمة الرئيسية', online: 'متصل', offline: 'غير متصل', local: 'محلي', cloud: 'سحابي' },
+    layout: { mainMenu: 'القائمة الرئيسية', online: 'متصل', offline: 'غير متصل', local: 'محلي', cloud: 'سحابي', synced: 'محلي + مزامنة' },
     nav: {
       newSale: 'بيع جديد',
       invoices: 'المبيعات',
@@ -678,6 +770,10 @@ export const pharmaMessages = {
       new: 'مرجع جديد',
       newTitle: 'مرجع جديد',
       edit: 'تعديل المرجع',
+      duplicate: 'نسخ',
+      duplicateTitle: 'مرجع جديد منسوخ من «{name}»',
+      copySuffix: '(نسخة)',
+      duplicateHint: 'المعلومات مأخوذة من البطاقة الأصلية. امسح الرمز الشريطي للعلبة الجديدة؛ يبقى المخزون غير معروف حتى يُدخل.',
       noProducts: 'لا توجد مراجع',
       importing: 'استيراد المراجع'
     },

@@ -120,3 +120,21 @@ export function toProductForm(product) {
   for (const key of FLAG_FIELDS) form[key] = product[key] === null || product[key] === undefined ? null : Boolean(product[key])
   return form
 }
+
+// Champs propres à une fiche : une copie ne les reprend jamais.
+//  * id, code-barres : uniques ; le code-barres de la nouvelle boîte se scanne.
+//  * stock : jamais inventé ; la copie commence en stock inconnu.
+//  * source, source_ref : la copie n'est pas une référence officielle.
+//  * dates, organisation, champs de synchronisation : posés à l'enregistrement.
+const CLONE_OMIT = ['id', 'barcode', 'source', 'source_ref', 'created_at', 'updated_at', 'organization_id', 'field_clock', 'sync_txid', 'active']
+
+/** Formulaire « Dupliquer » : les informations de la fiche, prêtes à modifier et enregistrer comme nouvelle fiche. */
+export function cloneProductForm(product, copySuffix = '') {
+  const form = toProductForm(product)
+  for (const key of CLONE_OMIT) delete form[key]
+  form.barcode = ''
+  form.stock = null
+  const name = String(product.name || '').trim()
+  form.name = copySuffix ? `${name} ${copySuffix}`.trim() : name
+  return form
+}

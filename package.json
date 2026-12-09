@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "dev:mobile": "vite --host --mode mobile",
+    "preview:mobile": "vite build && vite preview --host --mode mobile",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
@@ -17,7 +19,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
-    "firebase": "^10.13.0",
+    "firebase": "^10.14.1",
     "html5-qrcode": "^2.3.8",
     "pinia": "^2.2.0",
     "sql.js": "^1.13.0",
@@ -29,6 +31,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@rushstack/eslint-patch": "^1.16.1",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/test-utils": "^2.5.0",

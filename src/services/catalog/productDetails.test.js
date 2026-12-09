@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeProductDetails, parseFlag, toProductForm } from './productDetails.js'
+import { cloneProductForm, normalizeProductDetails, parseFlag, toProductForm } from './productDetails.js'
 
 describe('normalizeProductDetails', () => {
   it('keeps empty fields unknown instead of inventing values', () => {
@@ -49,5 +49,32 @@ describe('parseFlag / toProductForm', () => {
   it('shows stored prices in DH and SQLite 0/1 flags as booleans', () => {
     const form = toProductForm({ ppv_cents: 1400, hospital_price_cents: null, is_generic: 0, is_reimbursable: null })
     expect(form).toMatchObject({ ppv: 14, hospital_price: null, is_generic: false, is_reimbursable: null })
+  })
+})
+
+describe('cloneProductForm', () => {
+  const product = {
+    id: 'p1', name: 'Doliprane 500 mg', barcode: '6111234567890', price: 25.5, stock: 40, low_stock_threshold: 5,
+    category_id: 'c1', dci: 'Paracétamol', laboratory: 'Sanofi', ppv_cents: 2550, hospital_price_cents: null,
+    is_medicine: 1, is_generic: 0, source: 'cnops', source_ref: 'X1', created_at: '2026-01-01', updated_at: '2026-01-02',
+    field_clock: '{}', sync_txid: '12', organization_id: 'o1', active: 1
+  }
+
+  it('reprend les informations et marque le nom comme copie', () => {
+    const form = cloneProductForm(product, '(copie)')
+    expect(form.name).toBe('Doliprane 500 mg (copie)')
+    expect(form).toMatchObject({ price: 25.5, low_stock_threshold: 5, category_id: 'c1', dci: 'Paracétamol', laboratory: 'Sanofi', ppv: 25.5, is_medicine: true, is_generic: false })
+  })
+
+  it('ne recopie ni l’identifiant, ni le code-barres, ni le stock, ni la source', () => {
+    const form = cloneProductForm(product, '(copie)')
+    expect(form.id).toBeUndefined()
+    expect(form.barcode).toBe('')
+    expect(form.stock).toBeNull()
+    for (const key of ['source', 'source_ref', 'created_at', 'updated_at', 'organization_id', 'field_clock', 'sync_txid', 'active']) expect(form).not.toHaveProperty(key)
+    const { value, error } = normalizeProductDetails({ ...form, barcode: '6119999999999' })
+    expect(error).toBeNull()
+    expect(value.id).toBeUndefined()
+    expect(product.barcode).toBe('6111234567890')
   })
 })

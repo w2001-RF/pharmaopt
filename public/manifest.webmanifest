@@ -1,20 +1,25 @@
 {
+  "id": "./",
   "name": "PharmaOpt",
   "short_name": "PharmaOpt",
-  "description": "Gestion et aide à la décision pour pharmacie : journal des ventes, catalogue, sauvegarde.",
-  "start_url": ".",
-  "scope": ".",
+  "description": "Gestion de pharmacie : caisse, journal des ventes, catalogue. Fonctionne sans Internet et se synchronise au retour de la connexion.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#0a7a4b",
   "lang": "fr",
+  "dir": "auto",
+  "categories": ["business", "medical", "productivity"],
   "icons": [
-    {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nouvelle vente", "short_name": "Vente", "url": "./#/invoices/new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Journal des ventes", "short_name": "Journal", "url": "./#/journal", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -2,6 +2,9 @@ import { SupabaseAdapter } from './SupabaseAdapter.js'
 import { FirebaseAdapter } from './FirebaseAdapter.js'
 import { SQLiteAdapter, DEFAULT_DB_NAME } from './SQLiteAdapter.js'
 import { LocalAdapter } from './LocalAdapter.js'
+import { SyncedAdapter } from './SyncedAdapter.js'
+import { getDeviceId } from '../sync/device.js'
+import { fetchWithTimeout } from '../sync/syncMapping.js'
 
 /**
  * Base de départ livrée avec l'application (data/pharmaopt.db : schéma complet, catégories,
@@ -45,6 +48,21 @@ export function createDatabase() {
         appId: import.meta.env.VITE_FIREBASE_APP_ID
       })
 
+    // ---------- Hors ligne + synchronisation (web et mobile) ----------
+    // Base SQLite sur le poste (fonctionne sans Internet) synchronisée avec Supabase
+    // dès que la connexion revient. Voir docs/architecture.md, « Hors ligne ».
+    case 'sync':
+      return new SyncedAdapter({
+        dbName: import.meta.env.VITE_SQLITE_DB_NAME || DEFAULT_DB_NAME,
+        initialData: loadInitialDatabase,
+        deviceId: getDeviceId(),
+        remote: new SupabaseAdapter({
+          url: import.meta.env.VITE_SUPABASE_URL,
+          anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          fetch: fetchWithTimeout(30000)
+        })
+      })
+
     // ---------- Développement local ----------
     case 'sqlite':
       return new SQLiteAdapter({
@@ -58,7 +76,7 @@ export function createDatabase() {
     // ---------- Fallback ----------
     default:
       console.warn(
-        `[DB] Adapter "${type}" inconnu. Options : supabase | firebase | sqlite | local. ` +
+        `[DB] Adapter "${type}" inconnu. Options : sync | supabase | firebase | sqlite | local. ` +
         `Fallback sur "sqlite" pour le développement.`
       )
       return new SQLiteAdapter({ initialData: loadInitialDatabase })

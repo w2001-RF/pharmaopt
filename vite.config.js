@@ -1,10 +1,15 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import basicSsl from '@vitejs/plugin-basic-ssl'
+import { precachePlugin } from './scripts/vite-plugin-precache.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [vue()],
+    // npm run dev:mobile (mode « mobile ») ou VITE_HTTPS=true : HTTPS avec un certificat auto-signé, pour
+    // ouvrir l'application depuis un téléphone du réseau local (stockage hors ligne,
+    // Web Crypto et service worker n'existent qu'en contexte sécurisé).
+    plugins: [vue(), precachePlugin(), ...(mode === 'mobile' || env.VITE_HTTPS === 'true' ? [basicSsl()] : [])],
     base: env.VITE_BASE_PATH || '/',
     // ✅ Force Vite à pré-packager ces dépendances
     optimizeDeps: {

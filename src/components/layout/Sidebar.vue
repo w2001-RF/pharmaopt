@@ -46,6 +46,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../../stores/auth.js'
 import { APP_CONFIG } from '../../config/index.js'
+import { db } from '../../services/database/index.js'
 import AppIcon from '../common/AppIcon.vue'
 
 defineProps({ open: Boolean, rail: Boolean })
@@ -56,7 +57,8 @@ const pos = APP_CONFIG.features.pos
 const legacySales = APP_CONFIG.features.legacySales
 const version = APP_CONFIG.version
 const supabase = (import.meta.env.VITE_DB_ADAPTER || 'sqlite').toLowerCase() === 'supabase'
-const storageLabel = computed(() => supabase ? t('layout.cloud') : t('layout.local'))
+const synced = !!db.isSynced
+const storageLabel = computed(() => synced ? t('layout.synced') : supabase ? t('layout.cloud') : t('layout.local'))
 
 const online = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
 const setOnline = () => { online.value = navigator.onLine }

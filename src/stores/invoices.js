@@ -5,6 +5,8 @@ import { useProductsStore } from './products.js'
 import { useAuthStore } from './auth.js'
 import { usePosSettingsStore } from './posSettings.js'
 import { checkDiscount, computeTotals, newInvoiceNumber, planStock } from '../services/pos/posRules.js'
+import { deviceCode } from '../services/sync/device.js'
+import { uuid } from '../utils/uuid.js'
 
 export function computePaymentSummary({
   totalAmount,
@@ -127,7 +129,7 @@ export const useInvoicesStore = defineStore('invoices', () => {
 
   function newDraft() {
     current.value = {
-      invoice_number: newInvoiceNumber(),
+      invoice_number: newInvoiceNumber(new Date(), Math.random, db.isSynced ? deviceCode() : null),
       client_id: null,
       customer_name: '',
       lines: [],
@@ -256,7 +258,7 @@ export const useInvoicesStore = defineStore('invoices', () => {
       if (errors.length) throw new PosError('stock', errors[0])
       const tracked = new Set(moves.map(m => m.product_id))
 
-      const invoiceId = crypto.randomUUID()
+      const invoiceId = uuid()
       const now = new Date().toISOString()
       const recorded = Math.min(paid, summary.totalAmount) // la monnaie rendue n'est pas un encaissement
       const ops = [{

@@ -9,6 +9,7 @@
         <h1 class="topbar-title">{{ pageTitle }}</h1>
 
         <div class="tools" v-if="auth.user">
+          <SyncStatus />
           <time class="clock" :datetime="now.toISOString()">
             <span class="day">{{ dayLabel }}</span>
             <strong>{{ timeLabel }}</strong>
@@ -53,6 +54,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../../stores/auth.js'
 import { useTenantStore } from '../../stores/tenant.js'
 import Sidebar from './Sidebar.vue'
+import SyncStatus from './SyncStatus.vue'
 import AppIcon from '../common/AppIcon.vue'
 import { setLocale, supportedLocales } from '../../i18n/index.js'
 import { useTheme } from '../../composables/useTheme.js'

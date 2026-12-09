@@ -1,5 +1,6 @@
 import { DatabaseAdapter } from './DatabaseAdapter.js'
 import { STORAGE_KEYS } from '../../config/index.js'
+import { uuid } from '../../utils/uuid.js'
 
 export const DEFAULT_DB_NAME = 'pharmaopt.db'
 
@@ -533,9 +534,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
 
   // ============== Utilitaires ==============
   _uid() {
-    return crypto.randomUUID
-      ? crypto.randomUUID()
-      : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2)
+    return uuid()
   }
 
   // Hash simple pour démo uniquement - NE PAS UTILISER EN PRODUCTION

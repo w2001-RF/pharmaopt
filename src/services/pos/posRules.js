@@ -104,9 +104,12 @@ export function planStock(lines, products) {
   return { moves, errors }
 }
 
-/** Numéro de facture lisible et trié : F-AAAAMMJJ-HHMMSS-xxx (unique par poste). */
-export function newInvoiceNumber(date = new Date(), random = Math.random) {
+/**
+ * Numéro de facture lisible et trié : F-AAAAMMJJ-HHMMSS-xxx, ou F-AAAAMMJJ-HHMMSS-POSTE-xxx
+ * avec le code du poste : deux postes hors ligne ne peuvent pas produire le même numéro.
+ */
+export function newInvoiceNumber(date = new Date(), random = Math.random, device = null) {
   const p = (n, l = 2) => String(n).padStart(l, '0')
   const stamp = `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`
-  return `F-${stamp}-${p(Math.floor(random() * 1000), 3)}`
+  return `F-${stamp}-${device ? `${device}-` : ''}${p(Math.floor(random() * 1000), 3)}`
 }

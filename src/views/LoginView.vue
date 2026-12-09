@@ -31,15 +31,17 @@
           <label>{{ $t('login.password') }}</label>
           <input v-model="form.password" type="password" required autocomplete="current-password" :minlength="mode === 'signup' ? 6 : undefined" />
         </div>
-        <div v-if="auth.error" class="error" aria-live="polite" role="alert">{{ auth.error }}</div>
+        <div v-if="auth.error" class="error" aria-live="polite" role="alert">{{ auth.errorCode === 'offline_first_login' ? $t('sync.offlineFirstLogin') : auth.error }}</div>
         <button class="btn-primary" :disabled="auth.loading" type="submit">
           {{ auth.loading ? $t('login.wait') : (mode === 'login' ? $t('login.submitSignIn') : $t('login.submitSignUp')) }}
         </button>
       </form>
 
       <div class="demo-info">
-        <p>🔑 <strong>{{ $t('login.demo') }} :</strong></p>
-        <p>manager@demo.com / demo1234</p>
+        <template v-if="demoAccounts">
+          <p>🔑 <strong>{{ $t('login.demo') }} :</strong></p>
+          <p>manager@demo.com / demo1234</p>
+        </template>
         <p class="env-hint">{{ $t('login.adapter') }} : <code>{{ currentAdapter }}</code></p>
       </div>
     </div>
@@ -52,7 +54,9 @@ import { useAuthStore } from '../stores/auth.js'
 import { useRouter } from 'vue-router'
 
 const mode = ref('login')
-const form = reactive({ email: 'manager@demo.com', password: 'demo1234', fullName: '', role: 'agent' })
+// Comptes de démonstration : seulement avec la base locale seule (sqlite, local).
+const demoAccounts = ['sqlite', 'local'].includes((import.meta.env.VITE_DB_ADAPTER || 'sqlite').toLowerCase())
+const form = reactive({ email: demoAccounts ? 'manager@demo.com' : '', password: demoAccounts ? 'demo1234' : '', fullName: '', role: 'agent' })
 const auth = useAuthStore()
 const router = useRouter()
 const currentAdapter = import.meta.env.VITE_DB_ADAPTER || 'sqlite'
