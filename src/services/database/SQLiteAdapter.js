@@ -83,7 +83,9 @@ export const PRODUCT_REFERENCE_COLUMNS = [
   ['tableau', "TEXT CHECK (tableau IS NULL OR tableau IN ('A', 'B', 'C'))"],
   ['product_nature', 'TEXT'],
   ['is_reimbursable', 'INTEGER'],
-  ['notice_url', 'TEXT']
+  ['notice_url', 'TEXT'],
+  // Miniature de la photo (la photo complète reste dans image_url)
+  ['image_thumb', 'TEXT']
 ]
 
 /**

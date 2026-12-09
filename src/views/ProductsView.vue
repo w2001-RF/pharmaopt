@@ -87,8 +87,13 @@
           <tr v-for="p in paginated" :key="p.id" :class="{ selected: selectedIds.has(p.id) }">
             <td class="cb"><input type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" /></td>
             <td class="t-product">
-              <strong dir="auto">{{ p.name }}</strong>
-              <small v-if="p.dci || p.dosage" dir="auto">{{ [p.dci, p.dosage].filter(Boolean).join(' · ') }}</small>
+              <div class="t-cell">
+                <ProductImage :product="p" size="row" />
+                <div class="t-text">
+                  <strong dir="auto">{{ p.name }}</strong>
+                  <small v-if="p.dci || p.dosage" dir="auto">{{ [p.dci, p.dosage].filter(Boolean).join(' · ') }}</small>
+                </div>
+              </div>
             </td>
             <td class="hide-md" dir="auto">{{ p.laboratory || '—' }}</td>
             <td class="mono hide-sm">{{ p.barcode || '—' }}</td>
@@ -109,8 +114,11 @@
       <li v-for="p in paginated" :key="p.id" class="product-row" :class="{ selected: selectedIds.has(p.id) }">
         <input type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" />
         <div class="r-main">
-          <strong dir="auto">{{ p.name }}</strong>
-          <small dir="auto">{{ [p.dci, p.laboratory, getCategoryName(p.category_id)].filter(Boolean).join(' · ') || (p.barcode || $t('productsView.noBarcode')) }}</small>
+          <ProductImage :product="p" size="row" />
+          <div class="r-text">
+            <strong dir="auto">{{ p.name }}</strong>
+            <small dir="auto">{{ [p.dci, p.laboratory, getCategoryName(p.category_id)].filter(Boolean).join(' · ') || (p.barcode || $t('productsView.noBarcode')) }}</small>
+          </div>
         </div>
         <span class="badge" :class="{ low: isLowStock(p) }">{{ stockLabel(p) }}</span>
         <strong class="r-price">{{ formatMoney(p.price) }}</strong>
@@ -125,10 +133,12 @@
     <div v-else class="products-grid">
       <div v-for="p in paginated" :key="p.id" class="product-card">
         <input class="select-item" type="checkbox" :checked="selectedIds.has(p.id)" :aria-label="`Sélectionner ${p.name}`" @change="toggleSelection(p.id)" />
-        <img v-if="p.image_url" :src="p.image_url" :alt="p.name" class="product-image" />
-        <div class="product-head">
-          <h3 dir="auto">{{ p.name }}</h3>
-          <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock === null || p.stock === undefined ? $t('productsView.stockUnknown') : `${p.stock} ${$t('productsView.inStock')}` }}</span>
+        <div class="product-head" :class="{ 'with-photo': hasImage(p) }">
+          <ProductImage :product="p" size="card" vignette />
+          <div class="ph-title">
+            <h3 dir="auto">{{ p.name }}</h3>
+            <span class="badge" :class="{ low: isLowStock(p) }">{{ p.stock === null || p.stock === undefined ? $t('productsView.stockUnknown') : `${p.stock} ${$t('productsView.inStock')}` }}</span>
+          </div>
         </div>
         <p v-if="p.dci" class="dci" dir="auto">💊 {{ p.dci }}</p>
         <p v-if="p.laboratory" class="dci" dir="auto">🏭 {{ p.laboratory }}</p>
@@ -190,10 +200,22 @@
           <label>{{ $t('common.description') }}</label>
           <textarea v-model="form.description" rows="2"></textarea>
         </div>
-        <div class="form-group">
-          <label>{{ $t('productsView.imageUrl') }}</label>
-          <input v-model="form.image_url" type="url" placeholder="https://..." />
-          <input type="file" accept="image/*" @change="loadImage" />
+        <div class="form-group photo-field" data-testid="photo-field">
+          <label>{{ $t('productImage.photo') }}</label>
+          <div class="photo-row">
+            <ProductImage v-if="formImageSrc" :product="formPreviewProduct" :preview-src="formImageSrc" size="form" :interactive="false" vignette />
+            <div class="photo-actions">
+              <label class="btn-secondary photo-pick">
+                <AppIcon name="camera" :size="16" /> {{ formImageSrc ? $t('productImage.replace') : $t('productImage.choose') }}
+                <input type="file" accept="image/*" data-testid="photo-input" @change="loadImage" />
+              </label>
+              <button v-if="formImageSrc" type="button" class="btn-secondary" data-testid="photo-remove" @click="removeImage">{{ $t('productImage.remove') }}</button>
+              <small v-if="imageBusy" class="field-hint" aria-live="polite">{{ $t('productImage.preparing') }}</small>
+              <small v-else-if="imageWeight" class="field-hint" data-testid="photo-weight">{{ $t('productImage.weight', imageWeight) }}</small>
+            </div>
+          </div>
+          <label for="pf-image-url" class="photo-url-label">{{ $t('productImage.urlLabel') }}</label>
+          <input id="pf-image-url" v-model="remoteImageUrl" type="url" inputmode="url" dir="ltr" placeholder="https://..." />
         </div>
         <details class="product-sheet" :open="hasSheetData(form)">
           <summary>{{ $t('productDetails.title') }}</summary>
@@ -381,6 +403,8 @@ import { usePagination } from '../composables/usePagination.js'
 import { useDebouncedRef } from '../composables/useDebounce.js'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../components/common/AppIcon.vue'
+import ProductImage from '../components/catalog/ProductImage.vue'
+import { hasImage, imageFieldsForSave, loadFullImage, makeProductImages, productListSelect } from '../services/catalog/productImage.js'
 
 const store = useProductsStore()
 const categoriesStore = useCategoriesStore()
@@ -501,7 +525,8 @@ async function runSearch() {
 }
 watch(debouncedSearch, runSearch)
 // Après création / modification / suppression, la recherche en cours est relancée.
-watch(() => store.items, () => { if (debouncedSearch.value.trim()) runSearch() })
+// deep: 1 : une fiche remplacée dans la liste (modification) compte aussi, pas seulement un ajout.
+watch(() => store.items, () => { if (debouncedSearch.value.trim()) runSearch() }, { deep: 1 })
 const searched = computed(() => searchResults.value ?? store.items)
 const filtered = computed(() => filterProducts(searched.value, filters.value, { isLowStock }))
 const referenceCount = computed(() => store.items.filter(p => p.source === 'cnops-2014' || p.source === 'ammps').length)
@@ -616,8 +641,15 @@ const isolatedCloneName = computed(() => String.fromCharCode(0x2068) + cloneOf.v
 
 function openClone(p) {
   form.value = cloneProductForm(p, t('productsView.copySuffix'))
+  formOriginal.value = {}
   cloneOf.value = p.name
   formError.value = ''
+  resetImageState()
+  // La copie reprend la photo : en mode Supabase, la liste n'a que la miniature.
+  if (hasImage(p) && p.image_url === undefined) {
+    const formRef = form.value
+    loadFullImage(p).then(url => { if (form.value === formRef && url && form.value.image_url === undefined) form.value.image_url = url }).catch(() => {})
+  }
   showForm.value = true
 }
 
@@ -626,34 +658,81 @@ function openForm(p = null) {
   form.value = p
     ? toProductForm(p)
     : { name: '', barcode: '', price: 0, stock: null, low_stock_threshold: null, category_id: null, description: '', image_url: '', ppv: null, hospital_price: null, is_medicine: null, is_generic: null, is_reimbursable: null, requires_prescription: null, market_status: null, tableau: null }
+  formOriginal.value = p ? { image_url: p.image_url, image_thumb: p.image_thumb } : {}
   formError.value = ''
+  resetImageState()
+  // Photo complète lue pour l'aperçu seulement : elle n'est renvoyée que si elle change.
+  if (p && hasImage(p) && p.image_url === undefined) {
+    const formRef = form.value
+    loadFullImage(p).then(url => { if (form.value === formRef) storedImage.value = url }).catch(() => {})
+  }
   showForm.value = true
 }
 
-function loadImage(event) {
+// ----- Photo du produit (formulaire) -----
+// Fiche ouverte telle qu'enregistrée (photo et miniature) : sert à savoir ce qui a changé.
+const formOriginal = ref({})
+// Photo complète déjà enregistrée, lue pour l'aperçu quand la liste ne l'a pas chargée.
+const storedImage = ref(null)
+const imageBusy = ref(false)
+const imageWeight = ref(null)
+
+function resetImageState() {
+  storedImage.value = null
+  imageBusy.value = false
+  imageWeight.value = null
+}
+
+/** Photo montrée dans le formulaire : nouvelle photo, adresse saisie ou photo enregistrée. */
+const formImageSrc = computed(() => {
+  if (form.value.image_url === null || form.value.image_url === '') return null
+  return form.value.image_url || storedImage.value || null
+})
+// PPV saisi en DH dans le formulaire : la vignette de l'aperçu l'affiche déjà.
+const formPreviewProduct = computed(() => {
+  const ppv = Number(String(form.value.ppv ?? '').replace(',', '.'))
+  return { ...form.value, ppv_cents: Number.isFinite(ppv) && ppv > 0 ? Math.round(ppv * 100) : null }
+})
+// Adresse d'une photo en ligne ; une photo importée (data URL) n'est pas affichée dans ce champ.
+const remoteImageUrl = computed({
+  get: () => (typeof form.value.image_url === 'string' && !form.value.image_url.startsWith('data:') ? form.value.image_url : ''),
+  set: value => {
+    const url = String(value || '').trim()
+    form.value.image_url = url || null
+    form.value.image_thumb = null
+    imageWeight.value = null
+  }
+})
+
+const kb = dataUrl => Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024))
+
+async function loadImage(event) {
   const file = event.target.files?.[0]
+  event.target.value = ''
   if (!file) return
-  if (file.size > 5 * 1024 * 1024) {
-    formError.value = "L'image est trop volumineuse (max 5 Mo)."
-    event.target.value = ''
+  formError.value = ''
+  if (file.size > 20 * 1024 * 1024) {
+    formError.value = t('productImage.tooLarge')
     return
   }
-  const reader = new FileReader()
-  reader.onload = () => {
-    const img = new Image()
-    img.onload = () => {
-      const maxDimension = 800
-      const scale = Math.min(1, maxDimension / Math.max(img.width, img.height))
-      const canvas = document.createElement('canvas')
-      canvas.width = img.width * scale
-      canvas.height = img.height * scale
-      const ctx = canvas.getContext('2d')
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      form.value.image_url = canvas.toDataURL('image/jpeg', 0.8)
-    }
-    img.src = reader.result
+  imageBusy.value = true
+  try {
+    const { full, thumb } = await makeProductImages(file)
+    form.value.image_url = full
+    form.value.image_thumb = thumb
+    imageWeight.value = { thumb: thumb ? kb(thumb) : 0, full: kb(full) }
+  } catch {
+    formError.value = t('productImage.unreadable')
+  } finally {
+    imageBusy.value = false
   }
-  reader.readAsDataURL(file)
+}
+
+function removeImage() {
+  form.value.image_url = null
+  form.value.image_thumb = null
+  storedImage.value = null
+  imageWeight.value = null
 }
 
 async function createRows(rows, onProgress = () => {}) {
@@ -668,7 +747,7 @@ async function createRows(rows, onProgress = () => {}) {
   // la longueur maximale d'URL de PostgREST.
   const existingProducts = []
   for (let i = 0; i < barcodes.length && !existingProducts.length; i += 200) {
-    existingProducts.push(...await db.find('products', { where: { barcode: ['in', barcodes.slice(i, i + 200)] } }))
+    existingProducts.push(...await db.find('products', { select: productListSelect(db), where: { barcode: ['in', barcodes.slice(i, i + 200)] } }))
   }
   if (existingProducts.length) {
     const existingBarcode = existingProducts[0].barcode
@@ -689,7 +768,7 @@ async function createRows(rows, onProgress = () => {}) {
 
 async function save() {
   formError.value = ''
-  const { value, error } = normalizeProductDetails(form.value)
+  const { value, error } = normalizeProductDetails(imageFieldsForSave(form.value, formOriginal.value))
   if (error) {
     formError.value = t(`productDetails.errors.${error}`)
     return
@@ -758,6 +837,14 @@ async function submitAdjust() {
 .low-stock-filter { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
 .filters-footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .88rem; }
 .filters-count { margin-inline-start: 6px; padding: 0 7px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .75rem; }
+.photo-field .photo-row { display: flex; align-items: center; gap: 22px; margin: 4px 0 8px; }
+.photo-field .photo-row > .pimg { margin-block-end: 8px; }
+.photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.photo-actions .field-hint { flex-basis: 100%; margin: 0; }
+.photo-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.photo-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.photo-pick:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.photo-url-label { font-weight: 400 !important; font-size: .8rem; color: var(--muted); }
 .product-sheet { margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .product-sheet summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .price-source { color: var(--muted); font-weight: 400; font-size: .75rem; }
@@ -779,9 +866,12 @@ async function submitAdjust() {
 }
 .product-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(16, 48, 34,.12); }
 .select-item { align-self: flex-start; width: 16px; height: 16px; }
-.product-image { width: 100%; height: 140px; object-fit: scale-down; border-radius: 8px; background: var(--surface-2); }
-.product-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.product-head { display: flex; align-items: flex-start; gap: 18px; }
 .product-head h3 { margin: 0; font-size: 1rem; }
+.ph-title { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+/* Avec photo : nom et stock l'un sous l'autre, à côté de la boîte (la vignette déborde en bas). */
+.product-head.with-photo { padding-block-end: 8px; }
+.product-head.with-photo .ph-title { flex-direction: column; justify-content: flex-start; gap: 6px; padding-block-start: 2px; }
 .badge { background: var(--success-soft); color: var(--success-ink); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
 .badge.low { background: var(--danger-soft); color: var(--danger-ink); }
 .barcode, .category { margin: 0; font-size: 0.85rem; color: var(--muted); }
@@ -834,7 +924,9 @@ async function submitAdjust() {
 .products-table .arrow { font-size: .7rem; opacity: .7; }
 .products-table th.num, .products-table td.num { text-align: end; }
 .products-table td.num small { display: block; color: var(--muted); font-size: .7rem; }
-.products-table .t-product { display: flex; flex-direction: column; gap: 2px; min-width: 220px; }
+.products-table .t-product { min-width: 220px; }
+.products-table .t-cell { display: flex; align-items: center; gap: 10px; }
+.products-table .t-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .products-table .t-product small { color: var(--muted); font-size: .78rem; }
 .products-table .mono { font-variant-numeric: tabular-nums; font-size: .84rem; color: var(--muted); unicode-bidi: isolate; direction: ltr; }
 .products-table .num strong, .product-row .r-price, .price .amount { unicode-bidi: isolate; direction: ltr; white-space: nowrap; }
@@ -848,7 +940,8 @@ tr.selected, .product-row.selected { background: var(--brand-soft) !important; }
 .products-list { list-style: none; margin: 0 0 16px; padding: 0; overflow: hidden; }
 .product-row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .product-row:last-child { border-bottom: 0; }
-.product-row .r-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.product-row .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.product-row .r-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .product-row .r-main strong, .product-row .r-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .product-row .r-main small { color: var(--muted); font-size: .8rem; }
 .product-row .r-price { min-width: 92px; text-align: end; }

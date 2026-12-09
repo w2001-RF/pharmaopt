@@ -4,10 +4,13 @@
  * schéma `auth` minimal imitant Supabase, puis vérifie l'isolation entre pharmacies,
  * les rôles et les règles du journal. Aucun accès réseau.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
+
+vi.mock('../src/services/database/index.js', () => ({ db: {} }))
+const { PRODUCT_LIST_COLUMNS } = await import('../src/services/catalog/productImage.js')
 
 const dir = path.resolve(process.cwd(), 'supabase')
 const schema = readFileSync(path.join(dir, 'schema.sql'), 'utf8')
@@ -238,5 +241,31 @@ describe('caisse (POS)', () => {
     expect((await pg.query(`SELECT stock FROM products WHERE id = $1`, [known])).rows[0].stock).toBe(before + 1)
     const { rows: audit } = await pg.query(`SELECT action FROM audit_log WHERE entity = 'invoice' AND entity_id = $1 ORDER BY performed_at, action`, [inv.id])
     expect(audit.map(a => a.action).sort()).toEqual(['cancel', 'create'])
+  })
+
+  it('lists every product column but the full photo (and the sync fields)', async () => {
+    const { rows } = await pg.query(`SELECT column_name FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'products'`)
+    const all = rows.map(r => r.column_name).sort()
+    expect([...PRODUCT_LIST_COLUMNS].sort()).toEqual(all.filter(c => !['image_url', 'field_clock', 'sync_txid'].includes(c)))
+  })
+
+  it('keeps the photo thumbnail in step with the photo', async () => {
+    const thumbOf = async id => (await pg.query('SELECT image_thumb, has_image FROM products WHERE id = $1', [id])).rows[0]
+    const online = 'https://images.openfoodfacts.org/images/products/611/000/000/0000/front_fr.3.400.jpg'
+    const { rows: [p] } = await pg.query(
+      `INSERT INTO products (organization_id, name, price, image_url) VALUES ($1, 'Photo en ligne', 10, $2) RETURNING id`, [DEFAULT_ORG, online]
+    )
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: online, has_image: true })
+    // Photo importée avec sa miniature, puis photo remplacée sans miniature : l'ancienne est effacée.
+    await pg.query(`UPDATE products SET image_url = 'data:image/webp;base64,FULL', image_thumb = 'data:image/webp;base64,T' WHERE id = $1`, [p.id])
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: 'data:image/webp;base64,T', has_image: true })
+    await pg.query(`UPDATE products SET image_url = 'data:image/webp;base64,OTHER' WHERE id = $1`, [p.id])
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: null, has_image: true })
+    // Photo retirée : plus de miniature.
+    await pg.query(`UPDATE products SET image_url = NULL, image_thumb = 'data:x' WHERE id = $1`, [p.id])
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: null, has_image: false })
+    // Une miniature trop lourde est refusée : la liste reste légère.
+    await expect(pg.query(`UPDATE products SET image_url = 'data:y', image_thumb = repeat('x', 40001) WHERE id = $1`, [p.id])).rejects.toThrow(/check constraint/)
   })
 })
