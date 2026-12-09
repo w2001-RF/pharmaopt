@@ -664,7 +664,12 @@ async function createRows(rows, onProgress = () => {}) {
   const repeatedBarcode = barcodes.find((barcode, index) => barcode && barcodes.indexOf(barcode) !== index)
   if (repeatedBarcode) throw new Error(`Code-barres duplique dans le fichier : ${repeatedBarcode}`)
 
-  const existingProducts = await db.find('products', { where: { barcode: ['in', barcodes] } })
+  // Vérifié dans la base, par lots : une liste « in » de milliers de codes dépasserait
+  // la longueur maximale d'URL de PostgREST.
+  const existingProducts = []
+  for (let i = 0; i < barcodes.length && !existingProducts.length; i += 200) {
+    existingProducts.push(...await db.find('products', { where: { barcode: ['in', barcodes.slice(i, i + 200)] } }))
+  }
   if (existingProducts.length) {
     const existingBarcode = existingProducts[0].barcode
     throw new Error(`Ce code-barres existe deja : ${existingBarcode}. Supprimez-le du fichier ou utilisez un autre code.`)
