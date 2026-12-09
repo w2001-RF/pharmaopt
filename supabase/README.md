@@ -148,7 +148,7 @@ Le code commun aux fonctions et à l'application est dans `functions/_shared/`.
 
 La liste des produits ne lit plus la photo complète (`image_url`) : elle lit
 `image_thumb` (miniature de quelques Ko, 40 000 caractères au plus) et `has_image`
-(colonne calculée). La photo complète n'est demandée, produit par produit, qu'à
+(tenue par le serveur). La photo complète n'est demandée, produit par produit, qu'à
 l'ouverture de la loupe ou de la fiche (`src/services/catalog/productImage.js`).
 
 - Un déclencheur garde la miniature cohérente : photo retirée ou remplacée sans
@@ -159,3 +159,7 @@ l'ouverture de la loupe ou de la fiche (`src/services/catalog/productImage.js`).
 - **Ordre de déploiement** : appliquer la migration (`supabase db push`) **avant** de
   publier l'application. Un poste synchronisé envoie la colonne `image_thumb`, que le
   serveur refuserait sans elle.
+- `has_image` n'est plus une colonne calculée depuis `20261210000000_product_has_image_column.sql` :
+  Postgres refusait toute modification venant d'une application restée en cache (elle
+  renvoie la fiche entière, `has_image` compris). Le même déclencheur la recalcule à
+  chaque écriture de la photo et ignore la valeur envoyée.
