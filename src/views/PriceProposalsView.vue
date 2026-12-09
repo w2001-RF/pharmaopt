@@ -50,7 +50,7 @@
       </div>
 
       <div v-if="status === 'pending' && canDecide && visible.length" class="card actions">
-        <label class="check"><input type="checkbox" :checked="allSelected" @change="toggleAll($event.target.checked)" /> {{ $t('catalogReview.selectAll') }}</label>
+        <label class="check"><input type="checkbox" :checked="allSelected" @change="toggleAll($event.target.checked)" /> {{ $t('catalogReview.selectPage') }}</label>
         <span class="muted">{{ $t('catalogReview.selected', { n: selected.size }) }}</span>
         <input v-model="note" class="note" maxlength="200" :placeholder="$t('catalogReview.note')" :aria-label="$t('catalogReview.note')" />
         <button type="button" class="btn-primary" :disabled="busy || !selected.size" @click="decide('apply_now')">{{ $t('catalogReview.applyNow') }}</button>
@@ -76,7 +76,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in visible" :key="p.id" :class="{ picked: selected.has(p.id) }">
+            <tr v-for="p in paginated" :key="p.id" :class="{ picked: selected.has(p.id) }">
               <td v-if="selectable" class="sel">
                 <input type="checkbox" :checked="selected.has(p.id)" :aria-label="nameOf(p)" @change="toggle(p.id, $event.target.checked)" />
               </td>
@@ -107,6 +107,11 @@
           </tbody>
         </table>
       </div>
+      <Pagination
+        v-if="!loading && !error && visible.length"
+        :page="page" :total-pages="totalPages" :total-items="visible.length" :page-size="pageSize" :page-sizes="PAGE_SIZES"
+        data-testid="proposals-pagination" @change="goToPage" @update:page-size="changePageSize"
+      />
     </template>
   </div>
 </template>
@@ -117,6 +122,8 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth.js'
 import { useTenantStore } from '../stores/tenant.js'
 import { useToast } from '../composables/useToast.js'
+import { usePagination } from '../composables/usePagination.js'
+import Pagination from '../components/common/Pagination.vue'
 import { formatCents } from '../utils/money.js'
 import { formatDate } from '../utils/format.js'
 import { OFF_SOURCE, isValidBarcode } from '../../supabase/functions/_shared/openFoodFacts.js'
@@ -155,7 +162,14 @@ const setOnline = () => { online.value = navigator.onLine }
 const canDecide = computed(() => auth.isSuperAdmin || auth.isManager || tenant.isOwnerOrManager)
 const selectable = computed(() => status.value === 'pending' && canDecide.value)
 const visible = computed(() => proposals.value.filter(p => !source.value || p.source === source.value))
-const allSelected = computed(() => visible.value.length > 0 && visible.value.every(p => selected.value.has(p.id)))
+// Une page à la fois : on ne valide pas un prix qu'on n'a pas eu sous les yeux.
+const PAGE_SIZES = [10, 20, 50, 100]
+const { page, pageSize, totalPages, paginated, goToPage, resetPage } = usePagination(visible, 20)
+function changePageSize(size) {
+  pageSize.value = size
+  resetPage()
+}
+const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every(p => selected.value.has(p.id)))
 
 const syncText = computed(() => {
   const s = syncState.value
@@ -202,7 +216,13 @@ async function loadSyncState() {
 }
 
 function setStatus(tab) { status.value = tab }
-watch(status, refresh)
+watch(status, () => { resetPage(); refresh() })
+// Autre source : retour à la première page, et une ligne cachée ne reste pas sélectionnée.
+watch(source, () => {
+  resetPage()
+  const shown = new Set(visible.value.map(p => p.id))
+  selected.value = new Set([...selected.value].filter(id => shown.has(id)))
+})
 
 function toggle(id, on) {
   const next = new Set(selected.value)
@@ -210,7 +230,11 @@ function toggle(id, on) {
   selected.value = next
 }
 function toggleAll(on) {
-  selected.value = on ? new Set(visible.value.map(p => p.id)) : new Set()
+  const next = new Set(selected.value)
+  for (const p of paginated.value) {
+    if (on) next.add(p.id); else next.delete(p.id)
+  }
+  selected.value = next
 }
 
 async function decide(decision) {
