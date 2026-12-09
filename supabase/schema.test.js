@@ -265,6 +265,11 @@ describe('caisse (POS)', () => {
     // Photo retirée : plus de miniature.
     await pg.query(`UPDATE products SET image_url = NULL, image_thumb = 'data:x' WHERE id = $1`, [p.id])
     expect(await thumbOf(p.id)).toEqual({ image_thumb: null, has_image: false })
+    // Une application restée en cache renvoie has_image : la valeur est ignorée, l'écriture passe.
+    await pg.query(`UPDATE products SET name = 'Renommé', has_image = true WHERE id = $1`, [p.id])
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: null, has_image: false })
+    await pg.query(`UPDATE products SET image_url = $2, has_image = false WHERE id = $1`, [p.id, online])
+    expect(await thumbOf(p.id)).toEqual({ image_thumb: online, has_image: true })
     // Une miniature trop lourde est refusée : la liste reste légère.
     await expect(pg.query(`UPDATE products SET image_url = 'data:y', image_thumb = repeat('x', 40001) WHERE id = $1`, [p.id])).rejects.toThrow(/check constraint/)
   })

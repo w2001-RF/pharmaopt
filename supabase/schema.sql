@@ -299,7 +299,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   low_stock_threshold INTEGER CHECK (low_stock_threshold IS NULL OR low_stock_threshold >= 0),
   image_url TEXT,              -- photo complète (lue à la demande : jamais dans la liste)
   image_thumb TEXT CHECK (image_thumb IS NULL OR length(image_thumb) <= 40000), -- miniature de la liste
-  has_image BOOLEAN GENERATED ALWAYS AS (image_url IS NOT NULL) STORED,
+  has_image BOOLEAN NOT NULL DEFAULT false, -- tenu par products_image_thumb_guard (la valeur envoyée est ignorée)
   source TEXT,                 -- origine de la fiche : saisie, import, liste officielle…
   source_ref TEXT,
   -- Fiche réglementaire (facultative ; vide tant qu'une source autorisée ou le pharmacien ne la remplit pas)
@@ -330,6 +330,7 @@ CREATE TRIGGER products_updated_at BEFORE UPDATE ON public.products
 CREATE OR REPLACE FUNCTION public.products_image_thumb_guard()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
+  NEW.has_image := NEW.image_url IS NOT NULL;
   IF NEW.image_url IS NULL THEN
     NEW.image_thumb := NULL;
     RETURN NEW;
@@ -346,7 +347,7 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS products_image_thumb_guard ON public.products;
-CREATE TRIGGER products_image_thumb_guard BEFORE INSERT OR UPDATE OF image_url, image_thumb ON public.products
+CREATE TRIGGER products_image_thumb_guard BEFORE INSERT OR UPDATE OF image_url, image_thumb, has_image ON public.products
   FOR EACH ROW EXECUTE FUNCTION public.products_image_thumb_guard();
 
 -- =====================================================================
